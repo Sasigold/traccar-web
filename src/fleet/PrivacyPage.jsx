@@ -429,7 +429,7 @@ const ViewLogSection = ({ log }) => {
               {log.map((row) => (
                 <TableRow key={row.id}>
                   <TableCell>{formatTime(row.viewed_at, 'minutes')}</TableCell>
-                  <TableCell>{row.profiles?.full_name || '—'}</TableCell>
+                  <TableCell>{row.profiles?.full_name || row.actor || '—'}</TableCell>
                   <TableCell>{t(`privacyView${capitalize(row.view)}`)}</TableCell>
                   <TableCell>{names(row.traccar_device_ids)}</TableCell>
                   <TableCell>

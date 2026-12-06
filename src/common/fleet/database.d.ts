@@ -2509,6 +2509,8 @@ export type Database = {
           from_time: string | null;
           to_time: string | null;
           viewed_at: string;
+          api_key_id: string | null;
+          actor: string | null;
         };
         Insert: {
           id?: number;
@@ -2519,6 +2521,8 @@ export type Database = {
           from_time?: string | null;
           to_time?: string | null;
           viewed_at?: string;
+          api_key_id?: string | null;
+          actor?: string | null;
         };
         Update: {
           id?: number;
@@ -2529,6 +2533,8 @@ export type Database = {
           from_time?: string | null;
           to_time?: string | null;
           viewed_at?: string;
+          api_key_id?: string | null;
+          actor?: string | null;
         };
         Relationships: [];
       };
@@ -3765,6 +3771,26 @@ export type Database = {
       api_limits_overview: {
         Args: Record<PropertyKey, never>;
         Returns: Json[];
+      };
+      api_locations_context: {
+        Args: {
+          p_org: string;
+          p_device_ids: number[];
+          p_from: string;
+          p_to: string;
+        };
+        Returns: Json;
+      };
+      api_log_location_view: {
+        Args: {
+          p_org: string;
+          p_key: string;
+          p_device_ids: number[];
+          p_from: string;
+          p_to: string;
+          p_actor: string;
+        };
+        Returns: undefined;
       };
       api_usage_cleanup: {
         Args: Record<PropertyKey, never>;

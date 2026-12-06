@@ -1,6 +1,7 @@
 import { API_VERSION, DEFAULT_LIMIT, MAX_LIMIT, buildOpenApi } from './openapi.js';
 import { RESOURCES, resourceOf } from './resources.js';
 import { handleMcp } from './mcp.js';
+import { LOCATION_ROUTES, answerLocations, parseLocationQuery } from './locations.js';
 
 // The public API gateway (INT-01), without Deno: `handle(request, { rpc })` answers a standard
 // Request with a Response. `rpc(name, args)` calls a database function with the service role and
@@ -11,12 +12,13 @@ import { handleMcp } from './mcp.js';
 //   GET /v1/openapi.json       the OpenAPI document (?lang=he for Hebrew), no key needed
 //   GET /v1/<resource>         a page of rows: ?limit=&cursor=&updated_since=
 //   POST /v1/mcp               the same rows as MCP tools (AI-07, mcp.js)
+//   GET /v1/locations/<name>   vehicle locations, `locations` scope only (locations.js)
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
   'Access-Control-Allow-Headers':
-    'Authorization, X-API-Key, Content-Type, Accept, Mcp-Protocol-Version, Mcp-Session-Id',
+    'Authorization, X-API-Key, X-Actor, Content-Type, Accept, Mcp-Protocol-Version, Mcp-Session-Id',
   'Access-Control-Expose-Headers':
     'X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset, Retry-After',
 };
@@ -29,6 +31,8 @@ const MESSAGES = {
   not_found: 'No such resource.',
   method_not_allowed: 'Only GET is supported.',
   server_error: 'Something went wrong on our side. Try again later.',
+  not_configured: 'Locations are not configured on this server.',
+  upstream_error: 'The tracking server did not answer. Try again later.',
 };
 
 const json = (status, body, headers = {}) =>
@@ -146,6 +150,99 @@ const pageOf = async (rpc, orgId, resource, query) => {
 const rpcError = (id, code, message, status = 200) =>
   json(status, { jsonrpc: '2.0', id: id ?? null, error: { code, message } });
 
+// The answer to a failed api_authorize, or null when the key may go on.
+const authFailure = (auth) => {
+  const status = Number(auth?.status);
+  if (status === 401) {
+    return error(401, 'unauthorized', MESSAGES.unauthorized, {
+      'WWW-Authenticate': 'Bearer realm="viper fleet"',
+    });
+  }
+  if (status === 403) {
+    return error(403, 'forbidden');
+  }
+  if (status === 429) {
+    return error(429, 'rate_limited', MESSAGES.rate_limited, {
+      ...rateHeaders(auth),
+      'Retry-After': String(auth.retry_after ?? 60),
+    });
+  }
+  if (status !== 200 || !auth.org_id) {
+    return error(500, 'server_error');
+  }
+  return null;
+};
+
+// The person who looked, as the calling system names them (X-Actor, URL-encoded because a header
+// cannot carry Hebrew), for the view log.
+export const actorOf = (headers) => {
+  let value = headers.get('x-actor') || '';
+  try {
+    value = decodeURIComponent(value);
+  } catch {
+    // Not encoded: kept as sent.
+  }
+  value = [...value]
+    .map((c) => (c.charCodeAt(0) < 32 || c === '\u007f' ? ' ' : c))
+    .join('')
+    .trim();
+  return value ? value.slice(0, 120) : null;
+};
+
+// SEC-12: locations go only to a key with the `locations` scope, only for its organization's
+// vehicles, under its privacy rules, and every answer is recorded in the view log.
+const handleLocations = async (request, name, params, { rpc, traccar }) => {
+  if (!LOCATION_ROUTES.includes(name)) {
+    return error(404, 'not_found');
+  }
+  const query = parseLocationQuery(name, params);
+  if (query.error) {
+    return error(400, 'bad_request', query.error);
+  }
+  try {
+    const auth = await rpc('api_authorize', {
+      p_key: keyOf(request.headers),
+      p_scope: 'locations',
+    });
+    const failure = authFailure(auth);
+    if (failure) {
+      return failure;
+    }
+    if (!traccar) {
+      return error(503, 'not_configured');
+    }
+    const from = new Date(query.from).toISOString();
+    const to = new Date(query.to).toISOString();
+    const context = await rpc('api_locations_context', {
+      p_org: auth.org_id,
+      p_device_ids: query.deviceIds,
+      p_from: from,
+      p_to: to,
+    });
+    let answer;
+    try {
+      answer = await answerLocations(name, query, { context, traccar });
+    } catch {
+      return error(502, 'upstream_error');
+    }
+    if (!answer) {
+      return error(404, 'not_found', 'No such vehicle in this organization.');
+    }
+    const asked = (context?.vehicles || []).map((vehicle) => vehicle.traccar_device_id);
+    await rpc('api_log_location_view', {
+      p_org: auth.org_id,
+      p_key: auth.key_id ?? null,
+      p_device_ids: asked,
+      p_from: from,
+      p_to: to,
+      p_actor: actorOf(request.headers),
+    });
+    return json(200, answer, rateHeaders(auth));
+  } catch {
+    return error(500, 'server_error');
+  }
+};
+
 // AI-07: one JSON-RPC message per POST, answered with JSON (no event stream, no session).
 const handleMcpRequest = async (request, rpc) => {
   if (request.method !== 'POST') {
@@ -187,7 +284,7 @@ const handleMcpRequest = async (request, rpc) => {
   }
 };
 
-export const handle = async (request, { rpc, publicUrl = null }) => {
+export const handle = async (request, { rpc, traccar = null, publicUrl = null }) => {
   if (request.method === 'OPTIONS') {
     return new Response(null, { status: 204, headers: CORS });
   }
@@ -201,6 +298,12 @@ export const handle = async (request, { rpc, publicUrl = null }) => {
   }
   if (request.method !== 'GET') {
     return error(405, 'method_not_allowed', MESSAGES.method_not_allowed, { Allow: 'GET, OPTIONS' });
+  }
+  if (route.startsWith('locations/')) {
+    return handleLocations(request, route.slice('locations/'.length), url.searchParams, {
+      rpc,
+      traccar,
+    });
   }
 
   const base = publicBase(request, publicUrl);
@@ -231,23 +334,9 @@ export const handle = async (request, { rpc, publicUrl = null }) => {
 
   try {
     const auth = await rpc('api_authorize', { p_key: keyOf(request.headers), p_scope: 'read' });
-    const status = Number(auth?.status);
-    if (status === 401) {
-      return error(401, 'unauthorized', MESSAGES.unauthorized, {
-        'WWW-Authenticate': 'Bearer realm="viper fleet"',
-      });
-    }
-    if (status === 403) {
-      return error(403, 'forbidden');
-    }
-    if (status === 429) {
-      return error(429, 'rate_limited', MESSAGES.rate_limited, {
-        ...rateHeaders(auth),
-        'Retry-After': String(auth.retry_after ?? 60),
-      });
-    }
-    if (status !== 200 || !auth.org_id) {
-      return error(500, 'server_error');
+    const failure = authFailure(auth);
+    if (failure) {
+      return failure;
     }
 
     const page = await pageOf(rpc, auth.org_id, resource.name, query);

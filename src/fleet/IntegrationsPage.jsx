@@ -85,6 +85,10 @@ const KeyDialog = ({ onClose, onSaved }) => {
   const t = useTranslation();
   const [name, setName] = useState('');
   const [scope, setScope] = useState('read');
+  // SEC-12: vehicle locations for a linked system; only whoever answers for privacy hands them out
+  // (create_api_key checks privacy.manage too).
+  const canGiveLocations = useFleetPermission('privacy.manage');
+  const [locations, setLocations] = useState(false);
   const [months, setMonths] = useState(12);
   const [created, setCreated] = useState(null);
   const [keptKey, setKeptKey] = useState(false);
@@ -97,7 +101,10 @@ const KeyDialog = ({ onClose, onSaved }) => {
     const result = unwrap(
       await getFleetClient().rpc('create_api_key', {
         p_name: name.trim(),
-        p_scopes: scope === 'write' ? ['read', 'write'] : ['read'],
+        p_scopes: [
+          ...(scope === 'write' ? ['read', 'write'] : ['read']),
+          ...(locations ? ['locations'] : []),
+        ],
         p_expires_at: expires.toISOString(),
       }),
     );
@@ -150,6 +157,18 @@ const KeyDialog = ({ onClose, onSaved }) => {
                 </MenuItem>
               ))}
             </TextField>
+            {canGiveLocations && (
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    checked={locations}
+                    onChange={(event) => setLocations(event.target.checked)}
+                  />
+                }
+                label={t('fleetApiKeyLocations')}
+              />
+            )}
+            {locations && <Alert severity="info">{t('fleetApiKeyLocationsHelp')}</Alert>}
             <TextField
               select
               label={t('fleetApiKeyExpiry')}
