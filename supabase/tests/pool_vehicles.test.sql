@@ -18,8 +18,8 @@ insert into public.vehicles (id, org_id, plate_number, pool) values
   ('e9000000-0000-0000-0000-000000000002', 'a9000000-0000-0000-0000-000000000000', '22-222-22', true),
   ('e9000000-0000-0000-0000-000000000003', 'a9000000-0000-0000-0000-000000000000', '33-333-33', false);
 insert into public.document_types (key) values ('vehicle_test') on conflict do nothing;
-insert into public.documents (org_id, vehicle_id, document_type, expires_at) values
-  ('a9000000-0000-0000-0000-000000000000', 'e9000000-0000-0000-0000-000000000002', 'vehicle_test',
+insert into public.documents (org_id, entity, vehicle_id, document_type, expires_at) values
+  ('a9000000-0000-0000-0000-000000000000', 'vehicle', 'e9000000-0000-0000-0000-000000000002', 'vehicle_test',
    current_date + 1);
 
 -- The viewer asks for the first car tomorrow, and tries to approve it alone.

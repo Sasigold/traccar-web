@@ -567,8 +567,26 @@ explains it in the app, with a Power BI query that pages through a resource.
   `traccar-auth`, restarts the edge runtime, checks `/v1`; `sh deploy/functions.sh rollback` puts the previous
   copy back). Optional `PUBLIC_API_URL` on the functions container sets the address used in `next` links;
   otherwise the `X-Forwarded-*` headers are used.
-- *Not yet.* Writes (the `write` scope is stored but no endpoint writes), Traccar data (positions and trips
-  need a Traccar service account kept in Vault), an OData feed, and the MCP server (AI-07) on the same tools.
+- *Locations (SEC-12).* A key with the `locations` scope (created with "Also vehicle locations" in the
+  key dialog; `create_api_key` asks for `privacy.manage` as well) reads Traccar data for its
+  organization's vehicles only: `GET …/v1/locations/live?device_id=1,2` (last position, status),
+  `…/route?device_id=1&from=&to=` and `…/trips?device_id=1&from=&to=` (up to 7 days), and
+  `…/movement?device_id=1,2&since=&min_meters=300` (did it move since then: yes/no and the time of the first
+  position `min_meters` away from the first one; never a place, so it is answered in hidden time too;
+  `since` within 12 hours). Device IDs are Traccar's (`traccar_device_id` of `/v1/vehicles`). The edge
+  function asks Traccar with a read-only token and stores nothing; it hides what the app hides with the same
+  `privacy.js` (moved into the function folder; `src/common/fleet/privacy.js` re-exports it): no place
+  outside working hours or in private time, hidden route points counted, trip places blanked. Every answer is
+  recorded in `privacy_view_log` as kind `api`, with the key and the `X-Actor` header (URL-encoded name of
+  the person in the calling system), shown on `/fleet/privacy`. Code: `locations.js` (pure, tests
+  `__tests__/locations.test.js`); database: `api_locations_context`, `api_log_location_view` (service role
+  only, migration `20261206100000_api_locations.sql`, test `supabase/tests/api_locations.test.sql`). Needs
+  two secrets on the functions container: `TRACCAR_URL` (Traccar inside the docker network, as
+  `traccar-auth` uses it) and `TRACCAR_API_TOKEN` (the token of a read-only Traccar user that sees the
+  devices); without them these routes answer 503 `not_configured`. First consumer: ViperLogistics (vehicle
+  locations in its vehicle list and work board, and the "vehicle has not left before the shift" alert).
+- *Not yet.* Writes (the `write` scope is stored but no endpoint writes), locations in the OpenAPI document
+  and the MCP tools, and an OData feed.
 
 **Left out on purpose.**
 - *Per-customer branding (white label).* BRAND.md forbids changing, recoloring or replacing the viper fleet

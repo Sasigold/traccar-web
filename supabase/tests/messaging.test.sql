@@ -128,8 +128,8 @@ insert into public.document_types (key, label_he, label_en, applies_to)
 values ('vehicle_test', 'טסט', 'Vehicle test', 'vehicle') on conflict do nothing;
 insert into public.vehicles (id, org_id, traccar_device_id, plate_number)
 values ('e0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000000', 1, '12-345-67');
-insert into public.documents (org_id, vehicle_id, document_type, expires_at)
-values ('a0000000-0000-0000-0000-000000000000', 'e0000000-0000-0000-0000-000000000001', 'vehicle_test', current_date + 2);
+insert into public.documents (org_id, entity, vehicle_id, document_type, expires_at)
+values ('a0000000-0000-0000-0000-000000000000', 'vehicle', 'e0000000-0000-0000-0000-000000000001', 'vehicle_test', current_date + 2);
 insert into public.alert_recipients (org_id, name, channel, address) values
   ('a0000000-0000-0000-0000-000000000000', 'Ops WhatsApp', 'whatsapp', '0501234567'),
   ('a0000000-0000-0000-0000-000000000000', 'Ops SMS', 'sms', '0501234567'),

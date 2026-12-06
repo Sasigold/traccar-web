@@ -1069,46 +1069,49 @@ export type Database = {
         Row: {
           id: string;
           org_id: string;
+          entity: string;
           vehicle_id: string | null;
           driver_id: string | null;
           document_type: string | null;
           title: string | null;
           issued_at: string | null;
           expires_at: string | null;
-          storage_path: string | null;
+          file_path: string | null;
           file_name: string | null;
           notes: string | null;
-          created_by: string | null;
+          uploaded_by: string | null;
           created_at: string | null;
         };
         Insert: {
           id?: string;
           org_id: string;
+          entity: string;
           vehicle_id?: string | null;
           driver_id?: string | null;
           document_type?: string | null;
           title?: string | null;
           issued_at?: string | null;
           expires_at?: string | null;
-          storage_path?: string | null;
+          file_path?: string | null;
           file_name?: string | null;
           notes?: string | null;
-          created_by?: string | null;
+          uploaded_by?: string | null;
           created_at?: string | null;
         };
         Update: {
           id?: string;
           org_id?: string;
+          entity?: string;
           vehicle_id?: string | null;
           driver_id?: string | null;
           document_type?: string | null;
           title?: string | null;
           issued_at?: string | null;
           expires_at?: string | null;
-          storage_path?: string | null;
+          file_path?: string | null;
           file_name?: string | null;
           notes?: string | null;
-          created_by?: string | null;
+          uploaded_by?: string | null;
           created_at?: string | null;
         };
         Relationships: [];
@@ -2509,6 +2512,8 @@ export type Database = {
           from_time: string | null;
           to_time: string | null;
           viewed_at: string;
+          api_key_id: string | null;
+          actor: string | null;
         };
         Insert: {
           id?: number;
@@ -2519,6 +2524,8 @@ export type Database = {
           from_time?: string | null;
           to_time?: string | null;
           viewed_at?: string;
+          api_key_id?: string | null;
+          actor?: string | null;
         };
         Update: {
           id?: number;
@@ -2529,6 +2536,8 @@ export type Database = {
           from_time?: string | null;
           to_time?: string | null;
           viewed_at?: string;
+          api_key_id?: string | null;
+          actor?: string | null;
         };
         Relationships: [];
       };
@@ -3182,12 +3191,11 @@ export type Database = {
           id: string;
           org_id: string;
           traccar_device_id: number | null;
-          name: string | null;
           plate_number: string | null;
           vin: string | null;
           make: string | null;
           model: string | null;
-          model_year: number | null;
+          year: number | null;
           status: string | null;
           notes: string | null;
           created_at: string | null;
@@ -3213,12 +3221,11 @@ export type Database = {
           id?: string;
           org_id: string;
           traccar_device_id?: number | null;
-          name?: string | null;
           plate_number?: string | null;
           vin?: string | null;
           make?: string | null;
           model?: string | null;
-          model_year?: number | null;
+          year?: number | null;
           status?: string | null;
           notes?: string | null;
           created_at?: string | null;
@@ -3244,12 +3251,11 @@ export type Database = {
           id?: string;
           org_id?: string;
           traccar_device_id?: number | null;
-          name?: string | null;
           plate_number?: string | null;
           vin?: string | null;
           make?: string | null;
           model?: string | null;
-          model_year?: number | null;
+          year?: number | null;
           status?: string | null;
           notes?: string | null;
           created_at?: string | null;
@@ -3765,6 +3771,26 @@ export type Database = {
       api_limits_overview: {
         Args: Record<PropertyKey, never>;
         Returns: Json[];
+      };
+      api_locations_context: {
+        Args: {
+          p_org: string;
+          p_device_ids: number[];
+          p_from: string;
+          p_to: string;
+        };
+        Returns: Json;
+      };
+      api_log_location_view: {
+        Args: {
+          p_org: string;
+          p_key: string;
+          p_device_ids: number[];
+          p_from: string;
+          p_to: string;
+          p_actor: string;
+        };
+        Returns: undefined;
       };
       api_usage_cleanup: {
         Args: Record<PropertyKey, never>;

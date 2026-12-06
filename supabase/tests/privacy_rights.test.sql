@@ -26,8 +26,8 @@ insert into public.vehicle_driver_assignments (org_id, vehicle_id, driver_id, st
 values ('a6000000-0000-0000-0000-000000000000', 'e6000000-0000-0000-0000-000000000001',
         'd6000000-0000-0000-0000-000000000001', now() - interval '1 day');
 insert into public.document_types (key) values ('driver_license') on conflict do nothing;
-insert into public.documents (org_id, driver_id, document_type, storage_path, file_name)
-values ('a6000000-0000-0000-0000-000000000000', 'd6000000-0000-0000-0000-000000000001',
+insert into public.documents (org_id, entity, driver_id, document_type, file_path, file_name)
+values ('a6000000-0000-0000-0000-000000000000', 'driver', 'd6000000-0000-0000-0000-000000000001',
         'driver_license', 'a6000000/drivers/licence.pdf', 'licence.pdf');
 insert into public.dispatch_jobs (id, org_id, title, status, vehicle_id, driver_id, tracking_link, tracking_expires_at)
 values ('f6000000-0000-0000-0000-000000000001', 'a6000000-0000-0000-0000-000000000000', 'משלוח',

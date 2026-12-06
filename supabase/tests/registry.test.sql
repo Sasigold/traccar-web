@@ -11,9 +11,9 @@ insert into public.vehicles (id, org_id, traccar_device_id, plate_number) values
   ('e0000000-0000-0000-0000-000000000003', 'a0000000-0000-0000-0000-000000000000', 3, 'ABC'),
   ('e0000000-0000-0000-0000-000000000004', 'a0000000-0000-0000-0000-000000000000', 4, null);
 -- Vehicle 1 has a test date typed on its card (no file), vehicle 2 a scanned licence.
-insert into public.documents (org_id, vehicle_id, document_type, expires_at, storage_path) values
-  ('a0000000-0000-0000-0000-000000000000', 'e0000000-0000-0000-0000-000000000001', 'vehicle_test', '2026-01-01', null),
-  ('a0000000-0000-0000-0000-000000000000', 'e0000000-0000-0000-0000-000000000002', 'vehicle_test', '2026-06-01', 'org/vehicles/2/licence.pdf');
+insert into public.documents (org_id, entity, vehicle_id, document_type, expires_at, file_path) values
+  ('a0000000-0000-0000-0000-000000000000', 'vehicle', 'e0000000-0000-0000-0000-000000000001', 'vehicle_test', '2026-01-01', null),
+  ('a0000000-0000-0000-0000-000000000000', 'vehicle', 'e0000000-0000-0000-0000-000000000002', 'vehicle_test', '2026-06-01', 'org/vehicles/2/licence.pdf');
 
 do $$ begin
   assert public.gov_registry_request() = 4, 'two lookups (one per resource) for each vehicle with a valid plate';
