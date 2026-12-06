@@ -17,7 +17,7 @@ FLEET_DIR="${FLEET_DIR:-/docker/viper-fleet}"
 FLEET_URL="${FLEET_URL:?Set FLEET_URL to the fleet API address}"
 FUNCTIONS="public-api billing-documents fleet-ai"
 
-cd "$(dirname "$0")/..
+cd "$(dirname "$0")/.."
 . deploy/lib.sh
 remote() { ssh -o ConnectTimeout=30 "$HOST" "$@"; }
 
