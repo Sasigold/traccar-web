@@ -29,7 +29,7 @@ returns jsonb
 language plpgsql
 volatile
 security definer
-set search_path to 'public'
+set search_path to 'public', 'extensions'
 as $$
 declare
   v_org uuid := public.current_org_id();
@@ -92,7 +92,7 @@ as $$
       select jsonb_agg(jsonb_build_object(
                'vehicle_id', v.id,
                'traccar_device_id', v.traccar_device_id,
-               'name', v.name,
+               'name', nullif(concat_ws(' ', v.make, v.model), ''),
                'plate_number', v.plate_number)
              order by v.plate_number, v.traccar_device_id)
         from public.vehicles v

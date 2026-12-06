@@ -25,11 +25,11 @@ insert into public.profiles (id, org_id, role) values
 insert into public.user_permissions (user_id, permission, granted) values
   ('00000000-0000-0000-0000-0000000003a2', 'privacy.manage', false);
 
-insert into public.vehicles (id, org_id, traccar_device_id, plate_number, name) values
-  ('e3000000-0000-0000-0000-000000000001', 'a3000000-0000-0000-0000-000000000000', 701, '70-100-01', 'משאית'),
-  ('e3000000-0000-0000-0000-000000000002', 'a3000000-0000-0000-0000-000000000000', 702, '70-200-02', 'טנדר'),
-  ('e3000000-0000-0000-0000-000000000003', 'a3000000-0000-0000-0000-000000000000', null, '70-300-03', 'בלי מכשיר'),
-  ('e3000000-0000-0000-0000-000000000004', 'b3000000-0000-0000-0000-000000000000', 703, '70-400-04', 'של B');
+insert into public.vehicles (id, org_id, traccar_device_id, plate_number, make, model) values
+  ('e3000000-0000-0000-0000-000000000001', 'a3000000-0000-0000-0000-000000000000', 701, '70-100-01', 'וולוו', 'FH'),
+  ('e3000000-0000-0000-0000-000000000002', 'a3000000-0000-0000-0000-000000000000', 702, '70-200-02', null, null),
+  ('e3000000-0000-0000-0000-000000000003', 'a3000000-0000-0000-0000-000000000000', null, '70-300-03', null, null),
+  ('e3000000-0000-0000-0000-000000000004', 'b3000000-0000-0000-0000-000000000000', 703, '70-400-04', null, null);
 
 insert into public.privacy_policies (org_id, hide_outside_hours, work_start, work_end)
 values ('a3000000-0000-0000-0000-000000000000', true, '06:00', '18:00');
@@ -101,6 +101,8 @@ begin
   v := public.api_locations_context('a3000000-0000-0000-0000-000000000000', null,
          now() - interval '4 hours', now());
   assert jsonb_array_length(v->'vehicles') = 2, 'all of A''s vehicles with a device, not B''s';
+  assert v->'vehicles'->0->>'name' = 'וולוו FH', 'named by make and model';
+  assert v->'vehicles'->1->'name' = 'null'::jsonb, 'no make or model, no name';
   assert v->'policy'->>'hide_outside_hours' = 'true', 'the policy';
   assert not (v->'policy' ? 'org_id'), 'no org id in the policy';
   assert jsonb_array_length(v->'periods') = 1, 'only the private period that touches the range';

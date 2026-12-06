@@ -3,7 +3,9 @@
 -- supabase/migrations/*.sql to a plain local Postgres and run the RLS tests
 -- (supabase/tests/run.sh). Column lists cover what the migrations and the UI use.
 
-create extension if not exists pgcrypto;
+-- As on the server: pgcrypto is not in `public`, so functions must name the schema.
+create schema if not exists extensions;
+create extension if not exists pgcrypto schema extensions;
 
 do $$ begin
   create role anon nologin;
@@ -126,20 +128,28 @@ create table public.audit_log (
   id bigserial primary key, org_id uuid, user_id uuid, action text, table_name text, row_id text,
   old_data jsonb, new_data jsonb, created_at timestamptz default now()
 );
+-- The server's own version: it reads `id` and `org_id` from the row directly.
 create or replace function public.audit_row() returns trigger language plpgsql security definer
 set search_path to 'public' as $$
-declare rec jsonb := to_jsonb(coalesce(new, old));
 begin
-  insert into public.audit_log (org_id, user_id, action, table_name, row_id, old_data, new_data)
-  values ((rec->>'org_id')::uuid, auth.uid(), lower(tg_op), tg_table_name, rec->>'id',
-          case when tg_op <> 'INSERT' then to_jsonb(old) end, case when tg_op <> 'DELETE' then to_jsonb(new) end);
-  return null;
+  if tg_op = 'DELETE' then
+    insert into public.audit_log (org_id, user_id, action, table_name, row_id, old_data)
+    values (old.org_id, auth.uid(), 'delete', tg_table_name, old.id::text, to_jsonb(old));
+    return old;
+  elsif tg_op = 'UPDATE' then
+    insert into public.audit_log (org_id, user_id, action, table_name, row_id, old_data, new_data)
+    values (new.org_id, auth.uid(), 'update', tg_table_name, new.id::text, to_jsonb(old), to_jsonb(new));
+    return new;
+  end if;
+  insert into public.audit_log (org_id, user_id, action, table_name, row_id, new_data)
+  values (new.org_id, auth.uid(), 'insert', tg_table_name, new.id::text, to_jsonb(new));
+  return new;
 end $$;
 
 create table public.vehicles (
   id uuid primary key default gen_random_uuid(), org_id uuid not null references public.organizations (id),
-  traccar_device_id integer not null, name text, plate_number text, vin text, make text, model text,
-  model_year integer, status text, notes text, created_at timestamptz default now(),
+  traccar_device_id integer not null, plate_number text, vin text, make text, model text,
+  year smallint, status text, notes text, created_at timestamptz default now(),
   updated_at timestamptz default now()
 );
 create table public.drivers (
@@ -156,9 +166,12 @@ create table public.vehicle_driver_assignments (
 create table public.document_types (key text primary key, label_he text, label_en text, applies_to text);
 create table public.documents (
   id uuid primary key default gen_random_uuid(), org_id uuid not null references public.organizations (id),
-  vehicle_id uuid references public.vehicles (id), driver_id uuid references public.drivers (id),
+  entity text not null, vehicle_id uuid references public.vehicles (id), driver_id uuid references public.drivers (id),
   document_type text references public.document_types (key), title text, issued_at date,
-  expires_at date, storage_path text, file_name text, notes text, created_by uuid, created_at timestamptz default now()
+  expires_at date, file_path text, file_name text, notes text, uploaded_by uuid, created_at timestamptz default now(),
+  check ((entity = 'vehicle' and vehicle_id is not null and driver_id is null)
+      or (entity = 'driver' and driver_id is not null and vehicle_id is null)
+      or (entity = 'organization' and vehicle_id is null and driver_id is null))
 );
 
 alter table public.vehicles enable row level security;
