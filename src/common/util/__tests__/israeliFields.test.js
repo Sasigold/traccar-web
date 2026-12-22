@@ -9,7 +9,9 @@ import {
   isValidModelYear,
   isValidVin,
   looksLikeBadImei,
+  normalizeIccid,
   normalizeIsraeliId,
+  normalizeMsisdn,
   normalizePhone,
   samePlate,
 } from '../israeliFields';
@@ -61,6 +63,17 @@ describe('Israeli fields (ADM-06)', () => {
     expect(isValidModelYear(2027, now)).toBe(true);
     expect(isValidModelYear(2028, now)).toBe(false);
     expect(isValidModelYear(1949, now)).toBe(false);
+  });
+
+  it('checks a SIM number and its phone number by the database rules, without separators', () => {
+    expect(normalizeIccid(' 8997 2010-0000 0000 001f\u200f')).toBe('8997201000000000001F');
+    expect(fieldError('iccid', '8997201000000000001')).toBeNull();
+    expect(fieldError('iccid', '12345')).toBe('validationIccid');
+    expect(fieldError('iccid', '89972010000000000011111')).toBe('validationIccid');
+    expect(normalizeMsisdn('\u202a+972 (52) 123-4567')).toBe('+972521234567');
+    expect(fieldError('msisdn', '0521234567')).toBeNull();
+    expect(fieldError('msisdn', '052abc4567')).toBe('validationMsisdn');
+    expect(fieldError('msisdn', '123456')).toBe('validationMsisdn');
   });
 
   it('reports a translation key for invalid values, and accepts empty ones', () => {
