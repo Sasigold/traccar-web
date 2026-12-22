@@ -4,14 +4,17 @@ import {
   Alert,
   Button,
   Chip,
+  IconButton,
   MenuItem,
   TableBody,
   TableCell,
   TableHead,
   TableRow,
   TextField,
+  Tooltip,
 } from '@mui/material';
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
+import EditRoundedIcon from '@mui/icons-material/EditRounded';
 import SimCardRoundedIcon from '@mui/icons-material/SimCardRounded';
 import { useTranslation } from '../common/components/LocalizationProvider';
 import PageLayout from '../common/components/PageLayout';
@@ -21,7 +24,7 @@ import TableShimmer from '../common/components/TableShimmer';
 import FileInput from '../common/components/FileInput';
 import AdminMenu from './components/AdminMenu';
 import AdminGate from './components/AdminGate';
-import AddSimDialog from './components/AddSimDialog';
+import SimDialog from './components/SimDialog';
 import { useAdminAccess, useTraccarList } from './useAdmin';
 import { useAsyncTask, useCatch } from '../reactHelper';
 import { messagesActions } from '../store';
@@ -38,9 +41,9 @@ const statusColor = {
   cancelled: 'default',
 };
 
-// BIZ-05: the service's SIM cards: imported from the carrier's list or added by hand, put in a
-// device (then active), suspended or cancelled. Which device has which SIM, and which SIMs wait
-// in stock.
+// BIZ-05: the service's SIM cards: imported from the carrier's list or added by hand, edited,
+// put in a device (then active), suspended or cancelled. Which device has which SIM, and which SIMs
+// wait in stock.
 const SimsPage = () => {
   const t = useTranslation();
   const dispatch = useDispatch();
@@ -51,7 +54,8 @@ const SimsPage = () => {
   const [filter, setFilter] = useState('all');
   const [search, setSearch] = useState('');
   const [imported, setImported] = useState(null);
-  const [adding, setAdding] = useState(false);
+  // The card in the dialog: a row to edit, {} for a new one.
+  const [editing, setEditing] = useState(null);
 
   useAsyncTask(async () => {
     void reloadKey;
@@ -92,15 +96,10 @@ const SimsPage = () => {
     reload();
   });
 
-  const handleAdded = (iccid) => {
-    setAdding(false);
+  const handleSaved = (message) => {
+    setEditing(null);
     reload();
-    dispatch(
-      messagesActions.push({
-        message: t('adminSimAdded').replace('{0}', iccid),
-        severity: 'success',
-      }),
-    );
+    dispatch(messagesActions.push({ message, severity: 'success' }));
   };
 
   const manage = access.customersManage;
@@ -148,7 +147,7 @@ const SimsPage = () => {
                     variant="contained"
                     size="small"
                     startIcon={<AddRoundedIcon />}
-                    onClick={() => setAdding(true)}
+                    onClick={() => setEditing({})}
                     disabled={!rows}
                   >
                     {t('adminSimAdd')}
@@ -172,10 +171,11 @@ const SimsPage = () => {
             <TableCell>{t('adminSimCarrier')}</TableCell>
             <TableCell>{t('adminDevice')}</TableCell>
             <TableCell>{t('deviceStatus')}</TableCell>
+            {manage && <TableCell padding="none" />}
           </TableRow>
         </TableHead>
         <TableBody>
-          {rows == null && access.customersRead && <TableShimmer columns={5} />}
+          {rows == null && access.customersRead && <TableShimmer columns={manage ? 6 : 5} />}
           {filtered.map((row) => (
             <TableRow key={row.iccid} hover>
               <TableCell>
@@ -234,16 +234,30 @@ const SimsPage = () => {
                   />
                 )}
               </TableCell>
+              {manage && (
+                <TableCell padding="none">
+                  <Tooltip title={t('sharedEdit')}>
+                    <IconButton
+                      size="small"
+                      aria-label={`${t('sharedEdit')} ${row.iccid}`}
+                      onClick={() => setEditing(row)}
+                    >
+                      <EditRoundedIcon fontSize="small" />
+                    </IconButton>
+                  </Tooltip>
+                </TableCell>
+              )}
             </TableRow>
           ))}
         </TableBody>
       </DataTable>
-      {adding && (
-        <AddSimDialog
+      {editing && (
+        <SimDialog
+          sim={editing.iccid ? editing : undefined}
           sims={rows}
           devices={devices || []}
-          onClose={() => setAdding(false)}
-          onAdded={handleAdded}
+          onClose={() => setEditing(null)}
+          onSaved={handleSaved}
         />
       )}
     </PageLayout>

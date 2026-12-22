@@ -88,7 +88,7 @@ test('a SIM card is added by hand, on a phone too', async ({ page }) => {
     carrier: 'Partner',
     traccar_device_id: expect.any(Number),
   });
-  await expect(page.getByRole('cell', { name: '8997201000000000002' })).toBeVisible();
+  await expect(page.getByRole('cell', { name: '8997201000000000002', exact: true })).toBeVisible();
 });
 
 test('a card someone else listed meanwhile is reported on its field', async ({ page }) => {
@@ -122,4 +122,57 @@ test('a card someone else listed meanwhile is reported on its field', async ({ p
   await add.click();
   await expect(dialog.getByText('במכשיר הזה כבר יש כרטיס SIM')).toBeVisible();
   expect(fleet.tables.sim_cards).toHaveLength(0);
+});
+
+test('a SIM card is edited and deleted', async ({ page }) => {
+  await writeMode(page);
+  const fleet = await fakeFleet(page, {
+    users: { 1: platformAdmin },
+    tables: {
+      sim_cards: [
+        {
+          iccid: '8997201000000000001',
+          carrier: 'Partner',
+          status: 'active',
+          traccar_device_id: 1,
+        },
+        { iccid: '8997201000000000002', status: 'stock', traccar_device_id: null },
+      ],
+      customers: [],
+      customer_users: [],
+      device_registry: [],
+    },
+  });
+  await gotoReady(page, '/admin/sims');
+  await page.getByRole('button', { name: 'עריכה 8997201000000000001' }).click();
+  const dialog = page.getByRole('dialog', { name: 'עריכת כרטיס SIM' });
+  // Its own ICCID and device are not "taken"; another card's ICCID is.
+  await expect(dialog.getByRole('combobox', { name: 'מכשיר' })).toHaveValue(/Delivery Van/);
+  const save = dialog.getByRole('button', { name: 'שמירה' });
+  await expect(save).toBeEnabled();
+  await dialog.getByLabel('ICCID').fill('8997201000000000002');
+  await expect(save).toBeDisabled();
+  await dialog.getByLabel('ICCID').fill('8997201000000000003');
+  await dialog.getByLabel('טלפון').fill('0521234567');
+  await save.click();
+  await expect(page.getByText('כרטיס 8997201000000000003 נשמר')).toBeVisible();
+  expect(fleet.tables.sim_cards).toHaveLength(2);
+  expect(fleet.tables.sim_cards[0]).toMatchObject({
+    iccid: '8997201000000000003',
+    msisdn: '0521234567',
+    carrier: 'Partner',
+    status: 'active',
+    traccar_device_id: 1,
+  });
+
+  await page.getByRole('button', { name: 'עריכה 8997201000000000003' }).click();
+  await dialog.getByRole('button', { name: 'מחיקה' }).click();
+  const confirm = page.getByRole('dialog', { name: 'למחוק את כרטיס 8997201000000000003?' });
+  await expect(confirm.getByText('הכרטיס משויך למכשיר Delivery Van')).toBeVisible();
+  await confirm.getByRole('button', { name: 'ביטול' }).click();
+  expect(fleet.tables.sim_cards).toHaveLength(2);
+  await dialog.getByRole('button', { name: 'מחיקה' }).click();
+  await confirm.getByRole('button', { name: 'מחיקה' }).click();
+  await expect(page.getByText('כרטיס 8997201000000000003 נמחק')).toBeVisible();
+  expect(fleet.tables.sim_cards.map((row) => row.iccid)).toEqual(['8997201000000000002']);
 });
