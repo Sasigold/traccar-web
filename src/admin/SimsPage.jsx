@@ -1,6 +1,8 @@
 import { useMemo, useReducer, useState } from 'react';
+import { useDispatch } from 'react-redux';
 import {
   Alert,
+  Button,
   Chip,
   MenuItem,
   TableBody,
@@ -9,6 +11,7 @@ import {
   TableRow,
   TextField,
 } from '@mui/material';
+import AddRoundedIcon from '@mui/icons-material/AddRounded';
 import SimCardRoundedIcon from '@mui/icons-material/SimCardRounded';
 import { useTranslation } from '../common/components/LocalizationProvider';
 import PageLayout from '../common/components/PageLayout';
@@ -18,8 +21,10 @@ import TableShimmer from '../common/components/TableShimmer';
 import FileInput from '../common/components/FileInput';
 import AdminMenu from './components/AdminMenu';
 import AdminGate from './components/AdminGate';
+import AddSimDialog from './components/AddSimDialog';
 import { useAdminAccess, useTraccarList } from './useAdmin';
 import { useAsyncTask, useCatch } from '../reactHelper';
+import { messagesActions } from '../store';
 import { getFleetClient, unwrap } from '../common/fleet/client';
 import readSheet from '../common/util/readSheet';
 import { parseSims } from './simImport';
@@ -33,10 +38,12 @@ const statusColor = {
   cancelled: 'default',
 };
 
-// BIZ-05: the service's SIM cards: imported from the carrier's list, put in a device (then
-// active), suspended or cancelled. Which device has which SIM, and which SIMs wait in stock.
+// BIZ-05: the service's SIM cards: imported from the carrier's list or added by hand, put in a
+// device (then active), suspended or cancelled. Which device has which SIM, and which SIMs wait
+// in stock.
 const SimsPage = () => {
   const t = useTranslation();
+  const dispatch = useDispatch();
   const access = useAdminAccess();
   const [devices] = useTraccarList('api/devices?all=true');
   const [reloadKey, reload] = useReducer((k) => k + 1, 0);
@@ -44,6 +51,7 @@ const SimsPage = () => {
   const [filter, setFilter] = useState('all');
   const [search, setSearch] = useState('');
   const [imported, setImported] = useState(null);
+  const [adding, setAdding] = useState(false);
 
   useAsyncTask(async () => {
     void reloadKey;
@@ -84,6 +92,17 @@ const SimsPage = () => {
     reload();
   });
 
+  const handleAdded = (iccid) => {
+    setAdding(false);
+    reload();
+    dispatch(
+      messagesActions.push({
+        message: t('adminSimAdded').replace('{0}', iccid),
+        severity: 'success',
+      }),
+    );
+  };
+
   const manage = access.customersManage;
 
   return (
@@ -117,12 +136,24 @@ const SimsPage = () => {
             ))}
             actions={
               manage && (
-                <FileInput
-                  placeholder={t('adminSimsImport')}
-                  value={null}
-                  onChange={importFile}
-                  slotProps={{ htmlInput: { accept: '.csv,.xlsx,text/csv' } }}
-                />
+                <>
+                  <FileInput
+                    size="small"
+                    placeholder={t('adminSimsImport')}
+                    value={null}
+                    onChange={importFile}
+                    slotProps={{ htmlInput: { accept: '.csv,.xlsx,text/csv' } }}
+                  />
+                  <Button
+                    variant="contained"
+                    size="small"
+                    startIcon={<AddRoundedIcon />}
+                    onClick={() => setAdding(true)}
+                    disabled={!rows}
+                  >
+                    {t('adminSimAdd')}
+                  </Button>
+                </>
               )
             }
           />
@@ -207,6 +238,14 @@ const SimsPage = () => {
           ))}
         </TableBody>
       </DataTable>
+      {adding && (
+        <AddSimDialog
+          sims={rows}
+          devices={devices || []}
+          onClose={() => setAdding(false)}
+          onAdded={handleAdded}
+        />
+      )}
     </PageLayout>
   );
 };

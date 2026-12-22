@@ -6,7 +6,7 @@ import { useTranslation } from './LocalizationProvider';
 
 // ADM-24: a real button that says what to choose (reachable by keyboard), and the chosen file as
 // a chip that can be removed. `placeholder` is the button's label, as before.
-const FileInput = ({ placeholder, value, onChange, slotProps, disabled }) => {
+const FileInput = ({ placeholder, value, onChange, slotProps, disabled, size }) => {
   const t = useTranslation();
   const inputRef = useRef(null);
 
@@ -28,6 +28,7 @@ const FileInput = ({ placeholder, value, onChange, slotProps, disabled }) => {
       />
       <Button
         variant="outlined"
+        size={size}
         startIcon={<UploadFileRoundedIcon />}
         onClick={() => inputRef.current?.click()}
         disabled={disabled}

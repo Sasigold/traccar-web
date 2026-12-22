@@ -181,6 +181,7 @@ registry and billing.
 | `/admin/customers`, `/admin/customer/:id` | Customers with tabs: details, devices (assign / unassign, billable switch), users (link an existing Traccar user, create a new one, sync access), billing (plan, price overrides, discount, cycle, payment terms, the customer's bills) |
 | `/admin/devices` | Every device (`api/devices?all=true`) with its customer, status, model and SIM; filter by customer / status; bulk assign to a customer |
 | `/admin/device/:id`, `/admin/device` | Device setup in five steps: device (name, IMEI, model with the server port hint), SIM, customer and installation, vehicle (speed limit in km/h, odometer), sensors |
+| `/admin/sims` | The SIM card inventory: import the carrier's list (CSV or Excel) or add a card by hand, put a card in a device, change its state |
 | `/admin/users` | Every user with its customer and role; assign to a customer, log in as, disable / enable |
 | `/admin/billing` | Bills with filters and Excel export; monthly generation for all active subscriptions; draft → issued → paid / cancelled |
 | `/admin/plans` | Price lists (per device per month, base fee, setup fee, cycle) |

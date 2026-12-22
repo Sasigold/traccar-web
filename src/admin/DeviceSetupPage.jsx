@@ -37,6 +37,7 @@ import AdminGate from './components/AdminGate';
 import CustomerSelect from './components/CustomerSelect';
 import SensorsEditor, { sensorTitleKey } from './components/SensorsEditor';
 import { useAdminAccess, useAdminDirectory } from './useAdmin';
+import { simProviders } from './simImport';
 import {
   applySensors,
   computedForSensors,
@@ -94,16 +95,6 @@ const deviceModels = [
   { model: 'Meitrack T366', protocol: 'meitrack', port: 5020 },
   { model: 'Coban TK103', protocol: 'gps103', port: 5001 },
   { model: 'Traccar Client (OsmAnd)', protocol: 'osmand', port: 5055 },
-];
-
-const simProviders = [
-  'Pelephone',
-  'Cellcom',
-  'Partner',
-  'HOT mobile',
-  'Golan Telecom',
-  '019 Mobile',
-  'We4G',
 ];
 
 const KNOTS_PER_KMH = 1 / 1.852;

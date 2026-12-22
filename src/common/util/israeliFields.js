@@ -5,6 +5,8 @@
 //   companyId   ח.פ. / ע.מ.: 9 digits, the same check digit
 //   phone       Israeli mobile or landline, stored in E.164 (+972501234567) for WhatsApp and SMS
 //   imei        15 digits with the Luhn check digit
+//   iccid       a SIM card's number: 18-22 digits, sometimes with a closing F
+//   msisdn      a SIM card's phone number, Israeli or not: 7-15 digits, as the carrier writes it
 //   vin         17 characters, no I, O or Q
 //   year        a model year between 1950 and next year
 
@@ -113,6 +115,19 @@ export const isValidImei = (value) => {
 export const looksLikeBadImei = (value) =>
   /^\d{15}$/.test(String(value ?? '').trim()) && !isValidImei(value);
 
+// The same rules as the database (sim_cards). \p{Cf}: the invisible direction marks that come with
+// a number copied from Hebrew text.
+export const normalizeIccid = (value) =>
+  String(value ?? '')
+    .replace(/[\s-]|\p{Cf}/gu, '')
+    .toUpperCase();
+
+export const isValidIccid = (value) => /^\d{18,22}F?$/.test(normalizeIccid(value));
+
+export const normalizeMsisdn = (value) => String(value ?? '').replace(/[\s().-]|\p{Cf}/gu, '');
+
+export const isValidMsisdn = (value) => /^\+?\d{7,15}$/.test(normalizeMsisdn(value));
+
 export const isValidVin = (value) =>
   /^[A-HJ-NPR-Z0-9]{17}$/.test(
     String(value ?? '')
@@ -159,6 +174,17 @@ export const FIELD_KINDS = {
     type: 'email',
     normalize: (value) => String(value).trim(),
     error: (value) => (isValidEmail(value) ? null : 'validationEmail'),
+  },
+  iccid: {
+    inputMode: 'numeric',
+    normalize: normalizeIccid,
+    error: (value) => (isValidIccid(value) ? null : 'validationIccid'),
+  },
+  msisdn: {
+    inputMode: 'tel',
+    type: 'tel',
+    normalize: normalizeMsisdn,
+    error: (value) => (isValidMsisdn(value) ? null : 'validationMsisdn'),
   },
   vin: {
     normalize: (value) => String(value).trim().toUpperCase(),
