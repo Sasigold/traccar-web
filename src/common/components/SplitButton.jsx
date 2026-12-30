@@ -25,9 +25,10 @@ const SplitButton = ({
             {options[selected]}
           </Typography>
         </Button>
+        {/* The arrow keeps the group's size, so both halves share one height and one line. */}
         <Button
           fullWidth={false}
-          size="small"
+          sx={{ flex: 'none', minWidth: 44, paddingInline: 0.5 }}
           aria-label={t('a11yMoreActions')}
           aria-haspopup="menu"
           aria-expanded={Boolean(menuAnchorEl)}
