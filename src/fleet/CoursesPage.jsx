@@ -348,7 +348,7 @@ const CoursesPage = () => {
                   <TableCell>{`${passed} / ${drivers}`}</TableCell>
                   <TableCell>{formatTime(course.created_at, 'date')}</TableCell>
                   {canWrite && (
-                    <TableCell align="right">
+                    <TableCell sx={{ textAlign: 'end' }}>
                       <Button size="small" onClick={() => setEditing(course)}>
                         {t('sharedEdit')}
                       </Button>

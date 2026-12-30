@@ -120,7 +120,7 @@ const VendorPricesDialog = ({ vendor, onClose }) => {
                   <TableCell className={classes.number}>{money(row.unit_price)}</TableCell>
                   <TableCell className={classes.number}>{`${row.tolerance_pct}%`}</TableCell>
                   {canWrite && (
-                    <TableCell align="right">
+                    <TableCell sx={{ textAlign: 'end' }}>
                       <IconButton
                         size="small"
                         aria-label={`${t('sharedRemove')} ${row.description}`}

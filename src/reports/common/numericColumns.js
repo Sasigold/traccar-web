@@ -1,5 +1,5 @@
-// BRD-04: the report columns that hold figures; they line up at the end of the cell (MUI's
-// "right" becomes the left in RTL), like in the newer reports.
+// BRD-04: the report columns that hold figures. They line up on the right of the cell in both
+// directions: the theme keeps MUI's "right" on the right in RTL (MuiTableCell in components.js).
 export const NUMERIC_COLUMNS = new Set([
   'distance',
   'averageSpeed',

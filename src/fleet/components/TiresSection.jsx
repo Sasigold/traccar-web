@@ -404,7 +404,7 @@ const TiresSection = ({ device, position }) => {
                       {perKm == null ? '—' : money(perKm * 1000)}
                     </TableCell>
                     {canWrite && (
-                      <TableCell align="right">
+                      <TableCell sx={{ textAlign: 'end' }}>
                         <Button size="small" onClick={() => setDialog({ type: 'tire', tire })}>
                           {t('tireReplace')}
                         </Button>
