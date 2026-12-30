@@ -385,7 +385,7 @@ const EventReportPage = () => {
             </ReportFilter>
           </div>
           {!loading && <ReportKpis items={kpis} />}
-          <DataTable variant="flush">
+          <DataTable variant="card">
             <TableHead>
               <TableRow>
                 <TableCell className={classes.columnAction} />
@@ -400,8 +400,8 @@ const EventReportPage = () => {
               </TableRow>
             </TableHead>
             <TableBody>
-              {!loading && queried && !items.length && (
-                <ReportEmptyRow colSpan={columns.length + 2} />
+              {!loading && !items.length && (
+                <ReportEmptyRow colSpan={columns.length + 2} prompt={!queried} />
               )}
               {!loading ? (
                 sortedItems.map((item) => (

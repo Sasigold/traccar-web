@@ -44,7 +44,7 @@ const useStyles = makeStyles()((theme) => ({
   },
   paper: {
     ...glass(theme, 0.94),
-    borderRadius: theme.tokens.radius.xl,
+    borderRadius: theme.tokens.radius.lg,
   },
   panel: {
     width: theme.spacing(42),
@@ -60,7 +60,7 @@ const useStyles = makeStyles()((theme) => ({
     overflowY: 'auto',
     paddingBottom: theme.spacing(1),
     '& .MuiListItemButton-root': {
-      borderRadius: theme.tokens.radius.md,
+      borderRadius: theme.tokens.radius.sm,
     },
   },
 }));

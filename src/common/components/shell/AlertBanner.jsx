@@ -34,7 +34,7 @@ const useStyles = makeStyles()((theme) => ({
     gap: theme.spacing(1, 1.5),
     maxWidth: 720,
     padding: theme.spacing(1.25, 1.5, 1.25, 2),
-    borderRadius: theme.tokens.radius.lg,
+    borderRadius: theme.tokens.radius.md,
     backgroundColor: theme.palette.error.main,
     color: theme.palette.error.contrastText,
     boxShadow: theme.shadows[6],

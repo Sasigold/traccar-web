@@ -68,7 +68,7 @@ const useStyles = makeStyles()((theme) => ({
     gap: theme.spacing(1.25),
     minHeight: ROW - 4,
     padding: theme.spacing(0.5, 0.75),
-    borderRadius: theme.tokens.radius.md,
+    borderRadius: theme.tokens.radius.sm,
     textAlign: 'start',
     color: 'inherit',
     '&:hover, &:focus-visible': {

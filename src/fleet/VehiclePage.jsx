@@ -63,18 +63,39 @@ const useStyles = makeStyles()((theme) => ({
     padding: theme.spacing(0, 3, 3),
     maxWidth: 1180,
     [theme.breakpoints.down('md')]: {
-      padding: theme.spacing(0, 2, 2),
+      padding: theme.spacing(2),
     },
+  },
+  // The vehicle and its figures are one card: who it is on top, the month's numbers under it.
+  hero: {
+    overflow: 'hidden',
+    borderRadius: theme.tokens.radius.lg,
   },
   head: {
     display: 'flex',
     alignItems: 'center',
     gap: theme.spacing(2),
     flexWrap: 'wrap',
+    padding: theme.spacing(2.5),
+    [theme.breakpoints.down('md')]: {
+      padding: theme.spacing(2),
+    },
+  },
+  // A plate reads as a plate: framed, left to right, with tabular digits.
+  plate: {
+    alignSelf: 'flex-start',
+    padding: theme.spacing(0.25, 1.25),
+    borderRadius: theme.tokens.radius.sm,
+    border: `1px solid ${theme.palette.surface.borderStrong}`,
+    fontVariantNumeric: 'tabular-nums',
+    letterSpacing: '0.02em',
   },
   identity: {
     flex: 1,
     minWidth: 200,
+    display: 'flex',
+    flexDirection: 'column',
+    gap: theme.spacing(0.75),
   },
   status: {
     display: 'flex',
@@ -95,12 +116,23 @@ const useStyles = makeStyles()((theme) => ({
   },
   tiles: {
     display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))',
-    gap: theme.spacing(1.5),
+    gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
+    // 1px gaps over the border color draw the dividers, however the tiles wrap.
+    gap: 1,
+    borderTop: `1px solid ${theme.palette.surface.border}`,
+    backgroundColor: theme.palette.surface.border,
+    [theme.breakpoints.down('lg')]: {
+      gridTemplateColumns: 'repeat(6, minmax(0, 1fr))',
+      '& > *': { gridColumn: 'span 2' },
+      '& > :nth-of-type(n + 4)': { gridColumn: 'span 3' },
+    },
+    [theme.breakpoints.down('sm')]: {
+      '& > *, & > :nth-of-type(n + 4)': { gridColumn: 'span 3' },
+      '& > :first-of-type': { gridColumn: '1 / -1' },
+    },
   },
   tile: {
-    padding: theme.spacing(1.5, 2),
-    borderRadius: theme.tokens.radius.lg,
+    padding: theme.spacing(1.75, 2.5),
     backgroundColor: theme.palette.surface.tint,
     display: 'flex',
     flexDirection: 'column',
@@ -112,19 +144,30 @@ const useStyles = makeStyles()((theme) => ({
     color: theme.palette.surface.textSecondaryOnTint,
   },
   tileValue: {
-    fontWeight: 700,
+    fontWeight: 600,
     fontVariantNumeric: 'tabular-nums',
   },
   panel: {
-    padding: theme.spacing(2),
-    borderRadius: theme.tokens.radius.xl,
+    padding: theme.spacing(2.5),
+    borderRadius: theme.tokens.radius.lg,
     border: `1px solid ${theme.palette.divider}`,
     overflowX: 'auto',
   },
   facts: {
     display: 'grid',
-    gridTemplateColumns: 'max-content 1fr',
-    gap: theme.spacing(1, 3),
+    gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))',
+    gap: theme.spacing(2.5, 3),
+    margin: 0,
+    '& dt': {
+      ...theme.typography.body2,
+      color: theme.palette.text.secondary,
+    },
+    '& dd': {
+      ...theme.typography.body1,
+      fontWeight: 500,
+      margin: 0,
+      overflowWrap: 'anywhere',
+    },
   },
 }));
 
@@ -292,6 +335,13 @@ const RowsTable = ({ head, rows, empty }) => {
   );
 };
 
+const Fact = ({ label, ltr = false, children }) => (
+  <div>
+    <dt>{label}</dt>
+    <dd>{ltr ? <bdi dir="ltr">{children}</bdi> : children}</dd>
+  </div>
+);
+
 // /fleet/vehicle/:id (ADM-12): one vehicle at a glance. Who drives it, where it is, what it costs,
 // what is open and what is due, with the detail in tabs. Editing stays in the vehicle form.
 const VehiclePage = () => {
@@ -362,79 +412,81 @@ const VehiclePage = () => {
       title={device.name}
     >
       <div className={classes.root}>
-        <div className={classes.head}>
-          <DeviceTile category={device.category} status={device.status} size={56} />
-          <div className={classes.identity}>
-            {plate && (
-              <Typography variant="h6" component="p" dir="ltr" sx={{ textAlign: 'start' }}>
-                {plate}
+        <Paper elevation={0} className={classes.hero}>
+          <div className={classes.head}>
+            <DeviceTile category={device.category} status={device.status} size={56} />
+            <div className={classes.identity}>
+              {plate && (
+                <Typography variant="h6" component="p" dir="ltr" className={classes.plate}>
+                  {plate}
+                </Typography>
+              )}
+              <Typography variant="body2" className={classes.status}>
+                <span className={classes.dot} style={{ backgroundColor: toneColor(theme, tone) }} />
+                {activity}
+                {fleet?.driverName && ` · ${t('sharedDriver')}: ${fleet.driverName}`}
               </Typography>
-            )}
-            <Typography variant="body2" className={classes.status}>
-              <span className={classes.dot} style={{ backgroundColor: toneColor(theme, tone) }} />
-              {activity}
-              {fleet?.driverName && ` · ${t('sharedDriver')}: ${fleet.driverName}`}
-            </Typography>
-          </div>
-          <div className={classes.actions}>
-            <Button startIcon={<MapRoundedIcon />} onClick={showOnMap}>
-              {t('vehicleShowOnMap')}
-            </Button>
-            <Button
-              startIcon={<RouteRoundedIcon />}
-              component={RouterLink}
-              to={`/replay?deviceId=${deviceId}`}
-            >
-              {t('reportReplay')}
-            </Button>
-            {fleet?.vehicle?.checkin_code && canWriteVehicles && (
-              <Button startIcon={<QrCode2RoundedIcon />} onClick={() => setQrOpen(true)}>
-                {t('checkinQrTitle')}
+            </div>
+            <div className={classes.actions}>
+              <Button startIcon={<MapRoundedIcon />} onClick={showOnMap}>
+                {t('vehicleShowOnMap')}
               </Button>
-            )}
-            <Button
-              variant="outlined"
-              startIcon={<EditRoundedIcon />}
-              component={RouterLink}
-              to={`/settings/device/${deviceId}`}
-            >
-              {t('vehicleEdit')}
-            </Button>
+              <Button
+                startIcon={<RouteRoundedIcon />}
+                component={RouterLink}
+                to={`/replay?deviceId=${deviceId}`}
+              >
+                {t('reportReplay')}
+              </Button>
+              {fleet?.vehicle?.checkin_code && canWriteVehicles && (
+                <Button startIcon={<QrCode2RoundedIcon />} onClick={() => setQrOpen(true)}>
+                  {t('checkinQrTitle')}
+                </Button>
+              )}
+              <Button
+                variant="outlined"
+                startIcon={<EditRoundedIcon />}
+                component={RouterLink}
+                to={`/settings/device/${deviceId}`}
+              >
+                {t('vehicleEdit')}
+              </Button>
+            </div>
           </div>
-        </div>
 
-        <div className={classes.tiles}>
-          <Tile
-            label={t('vehicleKmMonth')}
-            value={
-              traccar.distance == null ? dash : formatDistance(traccar.distance, distanceUnit, t)
-            }
-          />
-          <Tile
-            label={t('vehicleCostMonth')}
-            value={cost == null ? dash : money(cost) || money(0)}
-          />
-          <Tile label={t('vehicleOpenWorkOrders')} value={open == null ? dash : open.length} />
-          <Tile
-            label={t('vehicleNextMaintenance')}
-            value={maintenance ? maintenance.maintenance.name : dash}
-            hint={
-              maintenance && maintenance.state.status !== 'unknown'
-                ? t(`vehicleMaintenance${capitalize(maintenance.state.status)}`)
-                : undefined
-            }
-          />
-          <Tile
-            label={t('vehicleValidity')}
-            value={expiry ? t(expiry.labelKey) : t('vehicleValidityNone')}
-            hint={
-              expiry &&
-              (expiry.days < 0
-                ? `${t('fleetViolationOverdue')} ${formatDays(expiry.days, t)}`
-                : t('fleetViolationDaysLeft').replace('{0}', formatDays(expiry.days, t)))
-            }
-          />
-        </div>
+          <div className={classes.tiles}>
+            <Tile
+              label={t('vehicleKmMonth')}
+              value={
+                traccar.distance == null ? dash : formatDistance(traccar.distance, distanceUnit, t)
+              }
+            />
+            <Tile
+              label={t('vehicleCostMonth')}
+              value={cost == null ? dash : money(cost) || money(0)}
+            />
+            <Tile label={t('vehicleOpenWorkOrders')} value={open == null ? dash : open.length} />
+            <Tile
+              label={t('vehicleNextMaintenance')}
+              value={maintenance ? maintenance.maintenance.name : dash}
+              hint={
+                maintenance && maintenance.state.status !== 'unknown'
+                  ? t(`vehicleMaintenance${capitalize(maintenance.state.status)}`)
+                  : undefined
+              }
+            />
+            <Tile
+              label={t('vehicleValidity')}
+              value={expiry ? t(expiry.labelKey) : t('vehicleValidityNone')}
+              hint={
+                expiry &&
+                (expiry.days < 0
+                  ? `${t('fleetViolationOverdue')} ${formatDays(expiry.days, t)}`
+                  : t('fleetViolationDaysLeft').replace('{0}', formatDays(expiry.days, t)))
+              }
+            />
+          </div>
+        </Paper>
 
         <Tabs
           value={tab}
@@ -450,42 +502,34 @@ const VehiclePage = () => {
 
         {tab === 'overview' && (
           <Paper elevation={0} className={classes.panel}>
-            <div className={classes.facts}>
-              <Typography color="textSecondary">{t('deviceStatus')}</Typography>
-              <Typography>{activity}</Typography>
-              <Typography color="textSecondary">{t('positionAddress')}</Typography>
-              <Typography>
+            <dl className={classes.facts}>
+              <Fact label={t('deviceStatus')}>{activity}</Fact>
+              <Fact label={t('positionAddress')}>
                 {position?.address ||
                   (position
                     ? `${position.latitude.toFixed(5)}, ${position.longitude.toFixed(5)}`
                     : dash)}
-              </Typography>
-              <Typography color="textSecondary">{t('deviceLastUpdate')}</Typography>
-              <Typography>
+              </Fact>
+              <Fact label={t('deviceLastUpdate')}>
                 {device.lastUpdate ? formatTime(device.lastUpdate, 'minutes') : dash}
-              </Typography>
-              <Typography color="textSecondary">{t('deviceIdentifier')}</Typography>
-              <Typography dir="ltr" sx={{ justifySelf: 'start' }}>
+              </Fact>
+              <Fact label={t('deviceIdentifier')} ltr>
                 {device.uniqueId}
-              </Typography>
+              </Fact>
               {FACT_FIELDS.map(
                 ({ key, labelKey }) =>
-                  device.attributes?.[key] && [
-                    <Typography key={`${key}-label`} color="textSecondary">
-                      {t(labelKey)}
-                    </Typography>,
-                    <Typography key={key}>{device.attributes[key]}</Typography>,
-                  ],
+                  device.attributes?.[key] && (
+                    <Fact key={key} label={t(labelKey)}>
+                      {device.attributes[key]}
+                    </Fact>
+                  ),
               )}
-              {benefit != null && [
-                <Typography key="benefit-label" color="textSecondary">
-                  {t('fleetMonthlyBenefit')}
-                </Typography>,
-                <Typography key="benefit">
+              {benefit != null && (
+                <Fact label={t('fleetMonthlyBenefit')}>
                   {`${money(benefit)} · ${t('fleetMonthlyBenefitHint')}`}
-                </Typography>,
-              ]}
-            </div>
+                </Fact>
+              )}
+            </dl>
           </Paper>
         )}
 

@@ -179,10 +179,10 @@ export const radius = {
 // The brand is flat: shadows are soft, navy-tinted and only lift floating UI.
 export const shadows = {
   light: {
-    sm: '0 1px 2px rgba(10, 28, 48, 0.06)',
-    md: '0 4px 14px rgba(10, 28, 48, 0.07)',
-    lg: '0 12px 32px rgba(10, 28, 48, 0.10)',
-    xl: '0 24px 56px rgba(10, 28, 48, 0.14)',
+    sm: '0 1px 2px rgba(10, 28, 48, 0.05)',
+    md: '0 1px 2px rgba(10, 28, 48, 0.05), 0 4px 12px rgba(10, 28, 48, 0.06)',
+    lg: '0 2px 4px rgba(10, 28, 48, 0.04), 0 10px 28px rgba(10, 28, 48, 0.10)',
+    xl: '0 4px 8px rgba(10, 28, 48, 0.05), 0 24px 56px rgba(10, 28, 48, 0.16)',
   },
   dark: {
     sm: '0 1px 2px rgba(0, 0, 0, 0.35)',

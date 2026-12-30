@@ -35,14 +35,14 @@ const useStyles = makeStyles()((theme) => ({
   },
   item: {
     gap: theme.spacing(1.5),
-    borderRadius: theme.tokens.radius.lg,
+    borderRadius: theme.tokens.radius.md,
     marginBlock: 2,
   },
   icon: {
     width: 34,
     height: 34,
     flexShrink: 0,
-    borderRadius: theme.tokens.radius.md,
+    borderRadius: theme.tokens.radius.sm,
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',

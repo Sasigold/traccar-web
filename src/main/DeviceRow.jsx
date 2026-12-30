@@ -55,11 +55,11 @@ dayjs.extend(relativeTime);
 const useStyles = makeStyles()((theme) => ({
   row: {
     height: 64,
-    marginBlock: 4,
+    marginBlock: 2,
     marginInline: theme.spacing(1),
     paddingInline: theme.spacing(1.25),
     gap: theme.spacing(1),
-    borderRadius: theme.tokens.radius.lg,
+    borderRadius: theme.tokens.radius.md,
     border: '1px solid transparent',
     transition: 'background-color 140ms ease, border-color 140ms ease',
     '&:hover': {
@@ -81,7 +81,7 @@ const useStyles = makeStyles()((theme) => ({
     ...brandTile(),
     width: 42,
     height: 42,
-    borderRadius: theme.tokens.radius.md,
+    borderRadius: theme.tokens.radius.sm,
     border:
       theme.palette.mode === 'dark' ? `1px solid ${theme.palette.surface.borderStrong}` : 'none',
   },
@@ -136,19 +136,21 @@ const useStyles = makeStyles()((theme) => ({
   },
   indicators: {
     display: 'flex',
-    gap: 4,
+    alignItems: 'center',
+    gap: 6,
     flexShrink: 0,
   },
   // LIV-30: the battery level is also written, not only drawn.
   batteryText: {
     fontSize: '0.6875rem',
     fontWeight: 600,
-    paddingInlineEnd: 4,
+    color: theme.palette.text.secondary,
+    minWidth: 28,
+    textAlign: 'end',
     fontVariantNumeric: 'tabular-nums',
   },
   batteryIndicator: {
     width: 'auto',
-    minWidth: 30,
   },
   disabledChip: {
     height: 22,
@@ -158,11 +160,8 @@ const useStyles = makeStyles()((theme) => ({
     display: 'inline-flex',
     alignItems: 'center',
     justifyContent: 'center',
-    width: 30,
-    height: 30,
-    borderRadius: theme.tokens.radius.sm,
-    border: `1px solid ${theme.palette.surface.border}`,
-    backgroundColor: theme.palette.surface.sunken,
+    width: 22,
+    height: 24,
   },
   icon: {
     width: 22,

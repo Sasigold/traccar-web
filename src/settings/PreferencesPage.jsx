@@ -78,7 +78,7 @@ const useStyles = makeStyles()((theme) => ({
   toggle: {
     margin: 0,
     paddingInline: theme.spacing(0.5, 1.5),
-    borderRadius: theme.tokens.radius.md,
+    borderRadius: theme.tokens.radius.sm,
     border: `1px solid ${theme.palette.surface.border}`,
     backgroundColor: theme.palette.surface.sunken,
   },
@@ -98,7 +98,7 @@ const useStyles = makeStyles()((theme) => ({
   },
   infoTile: {
     padding: theme.spacing(1.5, 2),
-    borderRadius: theme.tokens.radius.lg,
+    borderRadius: theme.tokens.radius.md,
     border: `1px solid ${theme.palette.surface.border}`,
     backgroundColor: theme.palette.surface.sunken,
     display: 'flex',

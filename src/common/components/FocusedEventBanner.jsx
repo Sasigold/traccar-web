@@ -21,7 +21,7 @@ const useStyles = makeStyles()((theme) => ({
   root: {
     margin: theme.spacing(0, 2, 1),
     padding: theme.spacing(1, 1, 1, 1.25),
-    borderRadius: theme.tokens.radius.md,
+    borderRadius: theme.tokens.radius.sm,
     borderInlineStart: `3px solid ${theme.palette.primary.main}`,
     backgroundColor: theme.palette.surface.sunken,
     display: 'flex',

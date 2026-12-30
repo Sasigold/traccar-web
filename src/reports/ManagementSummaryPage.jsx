@@ -51,7 +51,7 @@ const useStyles = makeStyles()((theme) => ({
     maxWidth: 960,
     margin: theme.spacing(0, 3, 3),
     padding: theme.spacing(3),
-    borderRadius: theme.tokens.radius.xl,
+    borderRadius: theme.tokens.radius.lg,
     display: 'flex',
     flexDirection: 'column',
     gap: theme.spacing(2.5),

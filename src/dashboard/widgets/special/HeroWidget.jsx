@@ -13,7 +13,7 @@ const useStyles = makeStyles()((theme) => ({
     position: 'absolute',
     inset: 0,
     ...brandPanel(),
-    borderRadius: theme.tokens.radius.lg,
+    borderRadius: theme.tokens.radius.md,
     padding: theme.spacing(2, 2.5),
     display: 'flex',
     flexDirection: 'column',

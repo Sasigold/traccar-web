@@ -59,7 +59,7 @@ const useStyles = makeStyles()((theme) => ({
   },
   preview: {
     padding: theme.spacing(1.5, 2),
-    borderRadius: theme.tokens.radius.md,
+    borderRadius: theme.tokens.radius.sm,
     backgroundColor: theme.palette.surface.tint,
     color: theme.palette.text.primary,
     fontWeight: 600,

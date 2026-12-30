@@ -63,7 +63,7 @@ const useStyles = makeStyles()((theme) => ({
     alignSelf: 'flex-start',
     maxWidth: '85%',
     padding: theme.spacing(1, 1.5),
-    borderRadius: theme.tokens.radius.lg,
+    borderRadius: theme.tokens.radius.md,
     backgroundColor: theme.palette.surface.sunken,
     whiteSpace: 'pre-wrap',
   },
@@ -77,7 +77,7 @@ const useStyles = makeStyles()((theme) => ({
   },
   table: {
     border: `1px solid ${theme.palette.divider}`,
-    borderRadius: theme.tokens.radius.md,
+    borderRadius: theme.tokens.radius.sm,
     overflowX: 'auto',
   },
   chips: {

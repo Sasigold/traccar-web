@@ -23,7 +23,7 @@ const useStyles = makeStyles()((theme) => ({
     flexDirection: 'column',
     minHeight: 0,
     height: '100%',
-    borderRadius: theme.tokens.radius.xl,
+    borderRadius: theme.tokens.radius.lg,
     overflow: 'hidden',
     border: `1px solid ${theme.palette.surface.border}`,
   },

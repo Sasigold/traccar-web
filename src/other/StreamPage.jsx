@@ -32,7 +32,7 @@ const useStyles = makeStyles()((theme) => ({
     alignItems: 'center',
     justifyContent: 'center',
     margin: theme.spacing(0, 3, 3),
-    borderRadius: theme.tokens.radius.xl,
+    borderRadius: theme.tokens.radius.lg,
     backgroundColor: theme.palette.brand.ink,
     color: theme.palette.brand.paper,
     overflow: 'hidden',
@@ -83,7 +83,7 @@ const useStyles = makeStyles()((theme) => ({
     '& > *': {
       margin: 0,
       minHeight: 160,
-      borderRadius: theme.tokens.radius.lg,
+      borderRadius: theme.tokens.radius.md,
     },
   },
   label: {

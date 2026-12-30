@@ -11,7 +11,7 @@ import { brandTile } from '../../common/theme/surfaces';
 // a title, a short description and a chevron. Rows are split by hairlines.
 const useStyles = makeStyles()((theme) => ({
   card: {
-    borderRadius: theme.tokens.radius.lg,
+    borderRadius: theme.tokens.radius.md,
     overflow: 'hidden',
   },
   row: {
@@ -34,7 +34,7 @@ const useStyles = makeStyles()((theme) => ({
     width: 36,
     height: 36,
     flexShrink: 0,
-    borderRadius: theme.tokens.radius.md,
+    borderRadius: theme.tokens.radius.sm,
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',

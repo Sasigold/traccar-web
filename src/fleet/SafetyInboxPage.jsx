@@ -49,7 +49,7 @@ const useStyles = makeStyles()((theme) => ({
   tile: {
     minWidth: 120,
     padding: theme.spacing(1.5, 2),
-    borderRadius: theme.tokens.radius.lg,
+    borderRadius: theme.tokens.radius.md,
     backgroundColor: theme.palette.surface.sunken,
   },
   value: {

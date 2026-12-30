@@ -14,7 +14,7 @@ import { fleetActions } from '../../store';
 const useStyles = makeStyles()((theme) => ({
   card: {
     padding: theme.spacing(2, 2.5),
-    borderRadius: theme.tokens.radius.xl,
+    borderRadius: theme.tokens.radius.lg,
     display: 'flex',
     flexDirection: 'column',
     gap: theme.spacing(1.5),
@@ -29,7 +29,7 @@ const useStyles = makeStyles()((theme) => ({
     overflowY: 'auto',
     whiteSpace: 'pre-wrap',
     padding: theme.spacing(1.5),
-    borderRadius: theme.tokens.radius.md,
+    borderRadius: theme.tokens.radius.sm,
     backgroundColor: theme.palette.surface.sunken,
   },
 }));

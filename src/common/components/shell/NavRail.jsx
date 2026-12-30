@@ -56,14 +56,15 @@ const useStyles = makeStyles()((theme, { collapsed }) => ({
     flexDirection: 'column',
     // Collapsed: every item sits on the rail's center line.
     alignItems: collapsed ? 'center' : 'stretch',
-    gap: 4,
+    gap: 2,
     overflowY: 'auto',
     overflowX: 'hidden',
   },
   item: {
     flex: '0 0 auto',
-    width: collapsed ? 48 : 'auto',
-    height: collapsed ? 48 : 44,
+    marginInline: 0,
+    width: collapsed ? 44 : 'auto',
+    height: collapsed ? 44 : 40,
     minHeight: 0,
     gap: theme.spacing(1.5),
     paddingInline: collapsed ? 0 : theme.spacing(1.5),
@@ -79,6 +80,9 @@ const useStyles = makeStyles()((theme, { collapsed }) => ({
       color: theme.palette.chrome.activeText,
       '& .MuiListItemIcon-root': {
         color: theme.palette.chrome.activeText,
+      },
+      '& .MuiListItemText-primary': {
+        fontWeight: 600,
       },
     },
     '&.Mui-selected::before': {
@@ -101,14 +105,14 @@ const useStyles = makeStyles()((theme, { collapsed }) => ({
     justifyContent: 'center',
     color: 'inherit',
     '& svg': {
-      fontSize: 22,
+      fontSize: 20,
     },
   },
   label: {
     margin: 0,
     whiteSpace: 'nowrap',
     '& .MuiListItemText-primary': {
-      fontSize: '0.9375rem',
+      fontSize: '0.875rem',
       fontWeight: 500,
     },
   },
@@ -146,11 +150,11 @@ const NavRail = () => {
     <nav className={`${classes.root} app-rail`} aria-label={t('shellNavigation')}>
       <div className={classes.brand}>
         {collapsed ? (
-          <BrandSymbol size={30} color={theme.palette.brand.aqua} title="viper fleet" />
+          <BrandSymbol size={28} color={theme.palette.brand.aqua} title="viper fleet" />
         ) : logo ? (
           <img className={classes.logoImage} src={logo} alt="" />
         ) : (
-          <BrandLogo variant="reverse" height={34} />
+          <BrandLogo variant="reverse" height={30} />
         )}
       </div>
       {/* LIV-16: a plain list inside the one navigation landmark. */}

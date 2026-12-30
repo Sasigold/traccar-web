@@ -12,7 +12,7 @@ const useStyles = makeStyles()((theme, { size, radius }) => ({
     width: size,
     height: size,
     flexShrink: 0,
-    borderRadius: radius ?? theme.tokens.radius.md,
+    borderRadius: radius ?? theme.tokens.radius.sm,
     display: 'inline-flex',
     alignItems: 'center',
     justifyContent: 'center',

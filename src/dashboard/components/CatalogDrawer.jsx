@@ -62,7 +62,7 @@ const useStyles = makeStyles()((theme) => ({
     alignItems: 'flex-start',
     gap: theme.spacing(1.5),
     padding: theme.spacing(1.25),
-    borderRadius: theme.tokens.radius.lg,
+    borderRadius: theme.tokens.radius.md,
     textAlign: 'start',
     border: '1px solid transparent',
     '&:hover, &:focus-visible': {
@@ -77,7 +77,7 @@ const useStyles = makeStyles()((theme) => ({
     width: 40,
     height: 40,
     flexShrink: 0,
-    borderRadius: theme.tokens.radius.md,
+    borderRadius: theme.tokens.radius.sm,
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',

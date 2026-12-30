@@ -77,7 +77,7 @@ const useStyles = makeStyles()((theme) => ({
     width: theme.dimensions.devicePanelWidth,
     maxHeight: `calc(100% - ${theme.dimensions.panelGap * 2}px)`,
     ...glass(theme, 0.92),
-    borderRadius: theme.tokens.radius.xxl,
+    borderRadius: theme.tokens.radius.xl,
     overflow: 'hidden',
     // LIV-10: on a phone the panel is a sheet at the bottom, so the route stays in view above it.
     [theme.breakpoints.down('md')]: {
@@ -86,7 +86,7 @@ const useStyles = makeStyles()((theme) => ({
       bottom: 0,
       width: '100%',
       maxHeight: '60%',
-      borderRadius: `${theme.tokens.radius.xl}px ${theme.tokens.radius.xl}px 0 0`,
+      borderRadius: `${theme.tokens.radius.lg}px ${theme.tokens.radius.lg}px 0 0`,
     },
   },
   header: {

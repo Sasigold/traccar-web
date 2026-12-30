@@ -38,7 +38,7 @@ const useStyles = makeStyles()((theme) => ({
   frame: {
     position: 'relative',
     height: 'min(56vh, 420px)',
-    borderRadius: theme.tokens.radius.md,
+    borderRadius: theme.tokens.radius.sm,
     overflow: 'hidden',
     border: `1px solid ${theme.palette.surface.border}`,
   },

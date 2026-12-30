@@ -14,7 +14,7 @@ const useStyles = makeStyles()((theme) => ({
     gap: theme.spacing(1),
     margin: theme.spacing(0, 2, 1.5),
     padding: theme.spacing(1, 1.5),
-    borderRadius: theme.tokens.radius.md,
+    borderRadius: theme.tokens.radius.sm,
     backgroundColor: theme.palette.surface.tint,
     color: theme.palette.text.primary,
     fontWeight: 600,

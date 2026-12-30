@@ -13,7 +13,7 @@ const useStyles = makeStyles()((theme) => ({
     maxWidth: 480,
     boxSizing: 'border-box',
     padding: theme.spacing(4, 3),
-    borderRadius: theme.tokens.radius.xl,
+    borderRadius: theme.tokens.radius.lg,
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'center',

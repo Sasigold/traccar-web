@@ -25,7 +25,7 @@ const useStyles = makeStyles()((theme) => ({
     textAlign: 'start',
     gap: 2,
     padding: theme.spacing(1, 1, 1.25),
-    borderRadius: theme.tokens.radius.lg,
+    borderRadius: theme.tokens.radius.md,
     overflow: 'hidden',
     border: '1px solid transparent',
     backgroundColor: theme.palette.surface.tint,

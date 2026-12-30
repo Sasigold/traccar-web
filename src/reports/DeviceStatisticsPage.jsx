@@ -57,7 +57,7 @@ const DeviceStatisticsPage = () => {
           </div>
         </ReportFilter>
       </div>
-      <DataTable variant="flush">
+      <DataTable variant="card">
         <TableHead>
           <TableRow>
             {deviceColumns.map(([key, label]) => (

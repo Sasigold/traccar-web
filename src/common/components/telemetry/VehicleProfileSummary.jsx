@@ -13,7 +13,7 @@ const useStyles = makeStyles()((theme) => ({
     flexDirection: 'column',
     gap: theme.spacing(1),
     padding: theme.spacing(1.5, 2),
-    borderRadius: theme.tokens.radius.md,
+    borderRadius: theme.tokens.radius.sm,
     border: `1px solid ${theme.palette.surface.border}`,
     backgroundColor: theme.palette.surface.sunken,
   },

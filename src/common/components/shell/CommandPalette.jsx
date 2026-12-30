@@ -63,7 +63,7 @@ const useStyles = makeStyles()((theme) => ({
     ...glass(theme, 0.94),
     width: theme.dimensions.commandPaletteWidth,
     maxWidth: 'calc(100vw - 32px)',
-    borderRadius: theme.tokens.radius.xxl,
+    borderRadius: theme.tokens.radius.xl,
     overflow: 'hidden',
     margin: 0,
     marginTop: '10vh',
@@ -111,7 +111,7 @@ const useStyles = makeStyles()((theme) => ({
     backgroundColor: 'transparent',
   },
   item: {
-    borderRadius: theme.tokens.radius.md,
+    borderRadius: theme.tokens.radius.sm,
     marginInline: 0,
     gap: theme.spacing(1),
     '&.Mui-selected, &.Mui-selected:hover, &.Mui-selected.Mui-focusVisible': {

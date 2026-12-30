@@ -39,7 +39,7 @@ const useStyles = makeStyles()((theme) => ({
     justifyContent: 'space-between',
     gap: theme.spacing(1),
     paddingInlineStart: theme.spacing(0.5),
-    borderRadius: theme.tokens.radius.md,
+    borderRadius: theme.tokens.radius.sm,
     border: `1px solid ${theme.palette.surface.border}`,
     backgroundColor: theme.palette.surface.sunken,
     '& .MuiFormControlLabel-root': {

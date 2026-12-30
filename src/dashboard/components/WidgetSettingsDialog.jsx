@@ -63,7 +63,7 @@ const useStyles = makeStyles()((theme) => ({
     alignItems: 'center',
     gap: theme.spacing(0.5),
     padding: theme.spacing(1.25, 0.5),
-    borderRadius: `${theme.tokens.radius.md}px !important`,
+    borderRadius: `${theme.tokens.radius.sm}px !important`,
     border: `1px solid ${theme.palette.surface.border} !important`,
     textTransform: 'none',
     ...theme.typography.caption,
@@ -94,7 +94,7 @@ const useStyles = makeStyles()((theme) => ({
   previewBox: {
     position: 'relative',
     height: 300,
-    borderRadius: theme.tokens.radius.xl,
+    borderRadius: theme.tokens.radius.lg,
     border: `1px solid ${theme.palette.surface.border}`,
     backgroundColor: theme.palette.background.paper,
     padding: theme.spacing(1.5, 2),

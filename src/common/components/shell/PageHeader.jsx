@@ -13,6 +13,7 @@ import useNavItems from './navItems';
 const crumbLinks = {
   settingsTitle: '/settings',
   reportTitle: '/reports',
+  fleetTitle: '/fleet',
 };
 
 const useStyles = makeStyles()((theme) => ({
@@ -20,7 +21,7 @@ const useStyles = makeStyles()((theme) => ({
     display: 'flex',
     alignItems: 'center',
     gap: theme.spacing(1.5),
-    padding: theme.spacing(2.5, 3, 1.5),
+    padding: theme.spacing(3, 3, 2),
     flexShrink: 0,
     [theme.breakpoints.down('md')]: {
       padding: theme.spacing(1.25, 1.5),
@@ -53,8 +54,8 @@ const useStyles = makeStyles()((theme) => ({
     },
   },
   crumb: {
-    fontSize: '0.75rem',
-    fontWeight: 600,
+    fontSize: '0.8125rem',
+    fontWeight: 500,
     color: theme.palette.text.secondary,
   },
   actions: {
@@ -126,7 +127,7 @@ const PageHeader = ({ breadcrumbs, title, description, actions, onOpenMenu, back
         )}
         <Typography
           id="page-title"
-          variant={desktop ? 'h4' : 'h6'}
+          variant={desktop ? 'h3' : 'h6'}
           component="h1"
           className={classes.title}
           noWrap

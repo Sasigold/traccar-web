@@ -19,7 +19,7 @@ const useStyles = makeStyles()((theme) => ({
     gap: theme.spacing(1),
     padding: theme.spacing(1.5),
     textAlign: 'start',
-    borderRadius: theme.tokens.radius.lg,
+    borderRadius: theme.tokens.radius.md,
     border: `1px solid ${theme.palette.surface.border}`,
     backgroundColor: theme.palette.background.paper,
     '&:hover, &.Mui-focusVisible': {
@@ -31,7 +31,7 @@ const useStyles = makeStyles()((theme) => ({
     flexDirection: 'column',
     gap: 3,
     padding: 6,
-    borderRadius: theme.tokens.radius.md,
+    borderRadius: theme.tokens.radius.sm,
     backgroundColor: theme.palette.surface.sunken,
   },
   row: {

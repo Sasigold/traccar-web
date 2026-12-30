@@ -26,7 +26,7 @@ const useStyles = makeStyles()((theme) => ({
   },
   card: {
     padding: theme.spacing(2),
-    borderRadius: theme.tokens.radius.xl,
+    borderRadius: theme.tokens.radius.lg,
     display: 'flex',
     flexDirection: 'column',
     gap: theme.spacing(2),
@@ -35,7 +35,7 @@ const useStyles = makeStyles()((theme) => ({
     width: '100%',
     maxHeight: 220,
     objectFit: 'contain',
-    borderRadius: theme.tokens.radius.lg,
+    borderRadius: theme.tokens.radius.md,
     backgroundColor: theme.palette.surface.sunken,
   },
 }));

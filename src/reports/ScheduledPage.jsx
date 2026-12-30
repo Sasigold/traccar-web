@@ -131,7 +131,7 @@ const ScheduledPage = () => {
   return (
     <PageLayout menu={<ReportsMenu />} breadcrumbs={['reportTitle', 'reportScheduled']}>
       <DataTable
-        variant="flush"
+        variant="card"
         toolbar={<ReportIntro padded />}
         empty={!loading && items.length === 0}
         emptyState={{

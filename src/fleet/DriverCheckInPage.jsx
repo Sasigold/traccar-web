@@ -20,13 +20,13 @@ const useStyles = makeStyles()((theme) => ({
   },
   scanner: {
     padding: theme.spacing(2),
-    borderRadius: theme.tokens.radius.xl,
+    borderRadius: theme.tokens.radius.lg,
     display: 'flex',
     flexDirection: 'column',
     gap: theme.spacing(1.5),
   },
   video: {
-    borderRadius: theme.tokens.radius.lg,
+    borderRadius: theme.tokens.radius.md,
     overflow: 'hidden',
   },
 }));

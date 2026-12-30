@@ -16,7 +16,7 @@ const useStyles = makeStyles()((theme) => ({
     maxWidth: 420,
     height: 160,
     border: `1px solid ${theme.palette.surface.border}`,
-    borderRadius: theme.tokens.radius.md,
+    borderRadius: theme.tokens.radius.sm,
     backgroundColor: theme.palette.background.paper,
     touchAction: 'none',
     cursor: 'crosshair',

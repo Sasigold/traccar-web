@@ -63,7 +63,7 @@ const useStyles = makeStyles()((theme) => ({
   card: {
     ...glass(theme, 0.96),
     padding: theme.spacing(1.5, 2),
-    borderRadius: theme.tokens.radius.lg,
+    borderRadius: theme.tokens.radius.md,
     display: 'flex',
     flexDirection: 'column',
     gap: theme.spacing(0.5),

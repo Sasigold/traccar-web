@@ -14,7 +14,7 @@ const useStyles = makeStyles()((theme) => ({
     flexDirection: 'column',
     gap: theme.spacing(0.5),
     padding: theme.spacing(1.25, 1.5),
-    borderRadius: theme.tokens.radius.lg,
+    borderRadius: theme.tokens.radius.md,
     backgroundColor: theme.palette.surface.tint,
     overflow: 'hidden',
     transition: `opacity ${theme.tokens.motion.duration.base}ms`,

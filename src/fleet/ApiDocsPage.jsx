@@ -53,7 +53,7 @@ const useStyles = makeStyles()((theme) => ({
   code: {
     margin: 0,
     padding: theme.spacing(1.5, 2),
-    borderRadius: theme.tokens.radius.md,
+    borderRadius: theme.tokens.radius.sm,
     backgroundColor: theme.palette.surface.tint,
     color: theme.palette.text.primary,
     fontFamily: theme.tokens.font.mono,
@@ -91,7 +91,7 @@ const useStyles = makeStyles()((theme) => ({
   },
   figure: {
     padding: theme.spacing(1.5, 2),
-    borderRadius: theme.tokens.radius.md,
+    borderRadius: theme.tokens.radius.sm,
     backgroundColor: theme.palette.surface.tint,
   },
   figureLabel: {

@@ -11,7 +11,7 @@ import usePersistedState from '../common/util/usePersistedState';
 import GroupHeaderRow from './GroupHeaderRow';
 import { groupRows, rowOfDevice } from './groupRows';
 
-const ROW_HEIGHT = 72;
+const ROW_HEIGHT = 68;
 const HEADER_HEIGHT = 44;
 
 const useStyles = makeStyles()((theme) => ({

@@ -22,17 +22,11 @@ const useStyles = makeStyles()((theme) => ({
     },
   },
   search: {
-    width: 300,
+    width: 280,
     maxWidth: '100%',
     [theme.breakpoints.down('sm')]: {
       flex: '1 1 100%',
       width: 'auto',
-    },
-    '& .MuiOutlinedInput-root': {
-      backgroundColor: theme.palette.surface.sunken,
-      '&.Mui-focused': {
-        backgroundColor: theme.palette.background.paper,
-      },
     },
   },
   spacer: {

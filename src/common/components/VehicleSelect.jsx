@@ -20,7 +20,7 @@ const useStyles = makeStyles()((theme) => ({
     width: 32,
     height: 32,
     flexShrink: 0,
-    borderRadius: theme.tokens.radius.md,
+    borderRadius: theme.tokens.radius.sm,
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',

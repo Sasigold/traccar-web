@@ -55,7 +55,7 @@ const useStyles = makeStyles()((theme) => ({
     },
   },
   panel: {
-    borderRadius: theme.tokens.radius.xl,
+    borderRadius: theme.tokens.radius.lg,
     overflow: 'hidden',
     display: 'flex',
     flexDirection: 'column',

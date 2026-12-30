@@ -12,7 +12,7 @@ const useStyles = makeStyles()((theme, { tone }) => {
   return {
     // Direction A card: a titled header split from the body by a hairline.
     root: {
-      borderRadius: theme.tokens.radius.lg,
+      borderRadius: theme.tokens.radius.md,
       display: 'flex',
       flexDirection: 'column',
       ...(tone === 'danger' && {
@@ -34,7 +34,7 @@ const useStyles = makeStyles()((theme, { tone }) => {
       width: 34,
       height: 34,
       flexShrink: 0,
-      borderRadius: theme.tokens.radius.md,
+      borderRadius: theme.tokens.radius.sm,
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
@@ -87,7 +87,7 @@ const useStyles = makeStyles()((theme, { tone }) => {
           '& > .MuiInputBase-root': {
             flex: '0 1 auto',
             maxWidth: '58%',
-            borderRadius: theme.tokens.radius.md,
+            borderRadius: theme.tokens.radius.sm,
             backgroundColor: 'transparent',
             '& fieldset': {
               border: 0,

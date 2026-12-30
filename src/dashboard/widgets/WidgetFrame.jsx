@@ -33,7 +33,7 @@ const useStyles = makeStyles()((theme) => ({
     flexDirection: 'column',
     backgroundColor: theme.palette.background.paper,
     border: `1px solid ${theme.palette.surface.border}`,
-    borderRadius: theme.tokens.radius.xl,
+    borderRadius: theme.tokens.radius.lg,
     overflow: 'hidden',
     transition: `border-color ${theme.tokens.motion.duration.base}ms, box-shadow ${theme.tokens.motion.duration.base}ms`,
     '&:hover .widget-actions, &:focus-within .widget-actions': {

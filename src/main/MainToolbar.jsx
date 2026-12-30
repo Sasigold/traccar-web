@@ -52,10 +52,10 @@ const useStyles = makeStyles()((theme) => ({
     width: 40,
     height: 40,
     flexShrink: 0,
-    borderRadius: theme.tokens.radius.lg,
+    borderRadius: theme.tokens.radius.sm,
     color: theme.palette.text.primary,
-    border: `1px solid ${theme.palette.surface.borderStrong}`,
-    backgroundColor: theme.palette.surface.sunken,
+    border: `1px solid ${theme.palette.surface.border}`,
+    backgroundColor: theme.palette.background.paper,
     '&:hover': {
       backgroundColor: alpha(theme.palette.primary.main, 0.1),
       borderColor: alpha(theme.palette.primary.main, 0.35),
@@ -68,8 +68,8 @@ const useStyles = makeStyles()((theme) => ({
     width: 40,
     height: 40,
     flexShrink: 0,
-    borderRadius: theme.tokens.radius.lg,
-    border: `1px solid ${theme.palette.surface.borderStrong}`,
+    borderRadius: theme.tokens.radius.sm,
+    border: `1px solid ${theme.palette.surface.border}`,
     color: theme.palette.primary.main,
     backgroundColor: theme.palette.background.paper,
     transition: 'background-color 160ms ease',
@@ -87,21 +87,14 @@ const useStyles = makeStyles()((theme) => ({
   },
   search: {
     height: 40,
-    borderRadius: theme.tokens.radius.lg,
-    backgroundColor: theme.palette.surface.sunken,
-    '& .MuiOutlinedInput-notchedOutline': {
-      borderColor: theme.palette.surface.borderStrong,
-    },
-    '&.Mui-focused': {
-      backgroundColor: theme.palette.background.paper,
-    },
+    borderRadius: theme.tokens.radius.sm,
   },
   searchIcon: {
     color: theme.palette.text.secondary,
   },
   popover: {
     ...glass(theme, 0.94),
-    borderRadius: theme.tokens.radius.xl,
+    borderRadius: theme.tokens.radius.lg,
   },
   filterPanel: {
     display: 'flex',
@@ -119,7 +112,7 @@ const useStyles = makeStyles()((theme) => ({
   },
   more: {
     justifyContent: 'center',
-    borderRadius: theme.tokens.radius.md,
+    borderRadius: theme.tokens.radius.sm,
     margin: theme.spacing(0.5, 1, 1),
   },
 }));

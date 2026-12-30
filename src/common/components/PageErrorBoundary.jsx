@@ -20,7 +20,7 @@ const useStyles = makeStyles()((theme) => ({
     alignItems: 'center',
     gap: theme.spacing(1.5),
     padding: theme.spacing(4, 3),
-    borderRadius: theme.tokens.radius.xl,
+    borderRadius: theme.tokens.radius.lg,
     backgroundColor: theme.palette.background.paper,
     border: `1px solid ${theme.palette.surface.border}`,
     textAlign: 'center',

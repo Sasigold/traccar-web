@@ -12,7 +12,7 @@ import { capitalize } from '../../util/stringUtils';
 const useStyles = makeStyles()((theme) => ({
   card: {
     padding: theme.spacing(2, 2.5, 2.5),
-    borderRadius: theme.tokens.radius.xl,
+    borderRadius: theme.tokens.radius.lg,
     border: `1px solid ${theme.palette.surface.border}`,
     backgroundColor: theme.palette.background.paper,
     [theme.breakpoints.down('sm')]: {
@@ -72,7 +72,7 @@ const useStyles = makeStyles()((theme) => ({
     gap: 2,
     minWidth: 0,
     padding: theme.spacing(1, 1.25),
-    borderRadius: theme.tokens.radius.md,
+    borderRadius: theme.tokens.radius.sm,
     border: `1px solid ${theme.palette.surface.border}`,
     backgroundColor: theme.palette.surface.sunken,
   },

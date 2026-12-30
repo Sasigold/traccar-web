@@ -32,7 +32,7 @@ const useStyles = makeStyles()((theme) => ({
   },
   card: {
     padding: theme.spacing(2),
-    borderRadius: theme.tokens.radius.lg,
+    borderRadius: theme.tokens.radius.md,
     border: `1px solid ${theme.palette.divider}`,
     display: 'flex',
     flexDirection: 'column',

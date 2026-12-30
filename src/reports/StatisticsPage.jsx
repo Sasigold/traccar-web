@@ -82,7 +82,7 @@ const StatisticsPage = () => {
           <ColumnSelect columns={columns} setColumns={setColumns} columnsArray={columnsArray} />
         </ReportFilter>
       </div>
-      <DataTable variant="flush">
+      <DataTable variant="card">
         <TableHead>
           <TableRow>
             {columns.map((key) => (

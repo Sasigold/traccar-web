@@ -49,7 +49,7 @@ const LogsPage = () => {
 
   return (
     <PageLayout menu={<ReportsMenu />} breadcrumbs={['reportTitle', 'sharedLogs']}>
-      <DataTable variant="flush" toolbar={<ReportIntro padded />}>
+      <DataTable variant="card" toolbar={<ReportIntro padded />}>
         <TableHead>
           <TableRow>
             <TableCell className={classes.columnAction} />

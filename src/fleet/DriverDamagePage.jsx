@@ -51,7 +51,7 @@ const useStyles = makeStyles()((theme) => ({
   },
   card: {
     padding: theme.spacing(2),
-    borderRadius: theme.tokens.radius.xl,
+    borderRadius: theme.tokens.radius.lg,
     display: 'flex',
     flexDirection: 'column',
     gap: theme.spacing(2),
@@ -71,7 +71,7 @@ const useStyles = makeStyles()((theme) => ({
   photo: {
     position: 'relative',
     aspectRatio: '1',
-    borderRadius: theme.tokens.radius.md,
+    borderRadius: theme.tokens.radius.sm,
     overflow: 'hidden',
     '& img': {
       width: '100%',
@@ -99,7 +99,7 @@ const useStyles = makeStyles()((theme) => ({
       minHeight: 80,
       flexDirection: 'column',
       gap: theme.spacing(0.5),
-      borderRadius: `${theme.tokens.radius.lg}px !important`,
+      borderRadius: `${theme.tokens.radius.md}px !important`,
       border: `1px solid ${theme.palette.divider} !important`,
       margin: '0 !important',
     },

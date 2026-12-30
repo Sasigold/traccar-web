@@ -17,8 +17,10 @@ const useStyles = makeStyles()((theme) => ({
     minHeight: 0,
   },
   card: {
-    borderRadius: theme.tokens.radius.xl,
+    borderRadius: theme.tokens.radius.lg,
     overflow: 'hidden',
+    // The card is as tall as its rows, and scrolls inside once they pass the page.
+    flex: '0 1 auto',
     margin: theme.spacing(0.5, 3, 3),
     [theme.breakpoints.down('md')]: {
       margin: theme.spacing(0, 0, 2),
@@ -31,9 +33,10 @@ const useStyles = makeStyles()((theme) => ({
     },
   },
   container: {
-    flex: 1,
+    flex: '1 1 auto',
     minHeight: 0,
     overflow: 'auto',
+    borderRadius: 0,
     '@media print': {
       overflow: 'visible',
     },
@@ -44,7 +47,11 @@ const useStyles = makeStyles()((theme) => ({
       paddingInline: theme.spacing(2),
     },
     '& .MuiTableCell-head': {
-      paddingBlock: theme.spacing(1.25),
+      paddingBlock: theme.spacing(1),
+    },
+    // The card's own edge closes the last row.
+    '& > tbody:last-child > tr:last-child > td': {
+      borderBottom: 0,
     },
   },
   flush: {

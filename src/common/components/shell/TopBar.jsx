@@ -48,12 +48,12 @@ const useStyles = makeStyles()((theme) => ({
     display: 'flex',
     alignItems: 'center',
     gap: theme.spacing(1),
-    width: 300,
-    height: 38,
+    width: 360,
+    height: 36,
     paddingInline: theme.spacing(1.5),
-    borderRadius: theme.tokens.radius.md,
-    border: `1px solid ${theme.palette.surface.borderStrong}`,
-    backgroundColor: theme.palette.surface.sunken,
+    borderRadius: theme.tokens.radius.sm,
+    border: `1px solid ${theme.palette.surface.border}`,
+    backgroundColor: theme.palette.background.default,
     color: theme.palette.text.secondary,
     fontSize: '0.875rem',
     fontFamily: theme.typography.fontFamily,
@@ -69,7 +69,7 @@ const useStyles = makeStyles()((theme) => ({
   },
   triggerText: {
     flex: 1,
-    color: theme.palette.surface.textSecondaryOnTint,
+    color: theme.palette.text.secondary,
     overflow: 'hidden',
     textOverflow: 'ellipsis',
     whiteSpace: 'nowrap',
@@ -82,11 +82,11 @@ const useStyles = makeStyles()((theme) => ({
     padding: '0 6px',
     borderRadius: theme.tokens.radius.xs,
     fontSize: '0.6875rem',
-    fontWeight: 700,
+    fontWeight: 600,
     fontFamily: theme.tokens.font.mono,
     fontVariantNumeric: 'tabular-nums',
     color: theme.palette.text.secondary,
-    border: `1px solid ${theme.palette.surface.borderStrong}`,
+    border: `1px solid ${theme.palette.surface.border}`,
     backgroundColor: theme.palette.background.paper,
   },
   spacer: {
@@ -96,6 +96,17 @@ const useStyles = makeStyles()((theme) => ({
     display: 'flex',
     alignItems: 'center',
     gap: theme.spacing(0.5),
+    '& .MuiIconButton-root': {
+      color: theme.palette.text.secondary,
+      '&:hover': {
+        color: theme.palette.text.primary,
+      },
+    },
+    [theme.breakpoints.up('md')]: {
+      '& .MuiIconButton-root .MuiSvgIcon-root': {
+        fontSize: 20,
+      },
+    },
   },
 }));
 

@@ -66,7 +66,7 @@ const useStyles = makeStyles()((theme) => ({
     alignItems: 'center',
     gap: theme.spacing(1.5),
     padding: theme.spacing(1.5, 2),
-    borderRadius: theme.tokens.radius.lg,
+    borderRadius: theme.tokens.radius.md,
     border: `1px solid ${alpha(theme.palette.error.main, 0.35)}`,
     backgroundColor: alpha(theme.palette.error.main, 0.08),
     color: theme.palette.text.primary,
@@ -81,7 +81,7 @@ const useStyles = makeStyles()((theme) => ({
   },
   hero: {
     padding: theme.spacing(2.5),
-    borderRadius: theme.tokens.radius.xl,
+    borderRadius: theme.tokens.radius.lg,
     border: `1px solid ${theme.palette.surface.border}`,
     backgroundColor: theme.palette.background.paper,
     [theme.breakpoints.down('sm')]: {

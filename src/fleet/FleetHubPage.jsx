@@ -19,9 +19,23 @@ const useStyles = makeStyles()((theme) => ({
     gap: theme.spacing(3),
     maxWidth: 1180,
     width: '100%',
-    marginInline: 'auto',
     [theme.breakpoints.down('md')]: {
       padding: theme.spacing(2, 2, 4),
+    },
+  },
+  // One row of figures: the tiles of both components share this grid.
+  figures: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(6, minmax(0, 1fr))',
+    gap: theme.spacing(1.5),
+    [theme.breakpoints.down('xl')]: {
+      gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+    },
+    [theme.breakpoints.down('sm')]: {
+      gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+    },
+    '& > div': {
+      display: 'contents',
     },
   },
   heading: {
@@ -48,8 +62,10 @@ const FleetHubPage = () => {
     >
       <div className={classes.root}>
         <FleetSetupCard />
-        <ExpiryTiles />
-        <FleetKpis />
+        <div className={classes.figures}>
+          <ExpiryTiles />
+          <FleetKpis />
+        </div>
         <BenchmarkCard />
         {sections.map((section) => (
           <section key={section.id} aria-labelledby={`fleet-hub-${section.id}`}>

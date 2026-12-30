@@ -12,7 +12,6 @@ const useStyles = makeStyles()((theme, { maxWidth }) => ({
   form: {
     width: '100%',
     maxWidth,
-    marginInline: 'auto',
     padding: theme.spacing(1, 3, 3),
     display: 'flex',
     flexDirection: 'column',
