@@ -66,6 +66,7 @@ const baseUrl = args.url.replace(/\/+$/, '');
 // FND-04: demo vehicles on the production server skew the admin KPIs, "devices without a customer"
 // and the billing counts. Use the staging server; production only on explicit request.
 const PRODUCTION_TRACCAR = [
+  'fleet.viper-tech.co.il',
   'traccar-ovjj.srv2122641.hstgr.cloud',
   ...(process.env.PRODUCTION_TRACCAR_HOSTS || '').split(',').filter(Boolean),
 ];

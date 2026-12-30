@@ -2,7 +2,7 @@
 
 export const site = {
   // Where "כניסה למערכת" points: the viper fleet web app.
-  appUrl: 'https://traccar-ovjj.srv2122641.hstgr.cloud/',
+  appUrl: 'https://fleet.viper-tech.co.il/',
   // Demo requests. The form tries, in this order:
   //   leadEndpoint: an HTTPS URL that accepts a JSON POST and answers 2xx (a Supabase edge
   //     function, Make / Zapier webhook or form service). This is the only channel that delivers
