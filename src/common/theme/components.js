@@ -17,6 +17,37 @@ const ctaStyles = (theme) => ({
   },
 });
 
+const STATUS_COLORS = ['success', 'warning', 'error', 'info'];
+
+// A status label is a pale tint of its status color with a dot (or the label's own icon) in the
+// full color. The words stay in the text color, so amber and aqua keep AA contrast.
+const statusChip = (theme, color) => {
+  const { main } = theme.palette[color];
+  const tint = alpha(main, theme.palette.mode === 'dark' ? 0.18 : 0.12);
+  return {
+    backgroundColor: tint,
+    color: theme.palette.text.primary,
+    '&.MuiChip-clickable:hover, &.Mui-focusVisible': {
+      backgroundColor: alpha(main, 0.24),
+    },
+    '& .MuiChip-icon, & .MuiChip-deleteIcon': {
+      color: main,
+    },
+    '&:not(:has(> .MuiChip-icon))::before': {
+      content: '""',
+      width: 6,
+      height: 6,
+      flexShrink: 0,
+      marginInlineStart: 8,
+      borderRadius: '50%',
+      backgroundColor: main,
+    },
+    '&:not(:has(> .MuiChip-icon)) .MuiChip-label': {
+      paddingInlineStart: 6,
+    },
+  };
+};
+
 export default {
   MuiUseMediaQuery: {
     defaultProps: {
@@ -95,6 +126,7 @@ export default {
         backgroundImage: 'none',
         border: `1px solid ${theme.palette.surface.border}`,
       }),
+      rounded: { borderRadius: radius.md },
       elevation0: { boxShadow: 'none' },
       elevation1: ({ theme }) => ({ boxShadow: tokenShadows(theme).sm }),
       elevation2: ({ theme }) => ({ boxShadow: tokenShadows(theme).md }),
@@ -105,7 +137,7 @@ export default {
   MuiCard: {
     styleOverrides: {
       root: {
-        borderRadius: radius.xl,
+        borderRadius: radius.lg,
       },
     },
   },
@@ -120,7 +152,7 @@ export default {
         },
       }),
       paper: ({ theme }) => ({
-        borderRadius: radius.xl,
+        borderRadius: radius.lg,
         boxShadow: tokenShadows(theme).xl,
         backgroundImage: 'none',
         // ADM-24, ADM-29: on a phone a form dialog (fullWidth) is a bottom sheet across the
@@ -161,7 +193,7 @@ export default {
   MuiDialogTitle: {
     styleOverrides: {
       root: ({ theme }) => ({
-        fontWeight: 700,
+        fontWeight: 600,
         fontSize: '1.125rem',
         padding: theme.spacing(2.5, 3, 1.5),
       }),
@@ -186,13 +218,13 @@ export default {
     styleOverrides: {
       root: ({ theme }) => ({
         backgroundColor: theme.palette.background.paper,
-        borderRadius: radius.md,
+        borderRadius: radius.sm,
         transition: 'box-shadow 160ms ease, border-color 160ms ease',
         '& .MuiOutlinedInput-notchedOutline': {
           borderColor: theme.palette.surface.borderStrong,
         },
         '&:hover .MuiOutlinedInput-notchedOutline': {
-          borderColor: alpha(theme.palette.primary.main, 0.5),
+          borderColor: alpha(theme.palette.primary.main, 0.4),
         },
         '&.Mui-focused': {
           boxShadow: focusRing(theme),
@@ -241,7 +273,7 @@ export default {
     },
     styleOverrides: {
       root: ({ theme }) => ({
-        borderRadius: radius.md,
+        borderRadius: radius.sm,
         fontWeight: 600,
         letterSpacing: 0,
         paddingInline: theme.spacing(2),
@@ -267,7 +299,14 @@ export default {
       contained: ({ theme, ownerState }) => {
         const color = ownerState?.color ?? 'primary';
         if (color === 'primary') {
-          return brandPrimary(theme) ? ctaStyles(theme) : {};
+          return {
+            ...(brandPrimary(theme) && ctaStyles(theme)),
+            // A disabled main action stays in the brand's own tint instead of a neutral gray.
+            '&.Mui-disabled': {
+              backgroundColor: theme.palette.surface.tint,
+              color: theme.palette.surface.textDisabled,
+            },
+          };
         }
         if (color === 'secondary') {
           return { color: theme.palette.secondary.contrastText };
@@ -292,7 +331,7 @@ export default {
   MuiIconButton: {
     styleOverrides: {
       root: ({ theme }) => ({
-        borderRadius: radius.md,
+        borderRadius: radius.sm,
         transition: 'background-color 160ms ease, color 160ms ease',
         '&:hover': {
           backgroundColor: alpha(theme.palette.text.primary, 0.06),
@@ -312,7 +351,7 @@ export default {
     styleOverrides: {
       root: ({ theme }) => ({
         position: 'relative',
-        borderRadius: radius.md,
+        borderRadius: radius.sm,
         marginInline: theme.spacing(1),
         paddingInline: theme.spacing(1.5),
         width: 'auto',
@@ -353,7 +392,7 @@ export default {
         fontSize: '0.75rem',
         fontWeight: 600,
         lineHeight: '32px',
-        marginTop: theme.spacing(0.5),
+        marginTop: theme.spacing(0.25),
         paddingInline: theme.spacing(2.5),
       }),
     },
@@ -361,8 +400,8 @@ export default {
   MuiTabs: {
     styleOverrides: {
       indicator: {
-        height: 3,
-        borderRadius: 3,
+        height: 2,
+        borderRadius: 2,
       },
     },
   },
@@ -381,10 +420,13 @@ export default {
   },
   MuiChip: {
     styleOverrides: {
-      root: {
+      root: ({ theme, ownerState }) => ({
         fontWeight: 600,
         borderRadius: radius.sm,
-      },
+        ...(ownerState?.variant !== 'outlined' &&
+          STATUS_COLORS.includes(ownerState?.color) &&
+          statusChip(theme, ownerState.color)),
+      }),
     },
   },
   MuiBadge: {
@@ -400,7 +442,7 @@ export default {
         backgroundColor: theme.palette.mode === 'dark' ? brandColors.aqua : brandColors.navy,
         color: theme.palette.mode === 'dark' ? brandColors.ink : brandColors.aqua,
         fontWeight: 600,
-        borderRadius: radius.md,
+        borderRadius: radius.sm,
       }),
     },
   },
@@ -462,11 +504,11 @@ export default {
       root: ({ theme }) => ({
         '& .MuiTableCell-head': {
           fontSize: '0.75rem',
-          fontWeight: 700,
+          fontWeight: 600,
           letterSpacing: theme.direction === 'rtl' ? 0 : '0.02em',
           color: theme.palette.surface.textSecondaryOnTint,
           backgroundColor: theme.palette.surface.sunken,
-          borderBottomColor: theme.palette.surface.borderStrong,
+          borderBottomColor: theme.palette.surface.border,
           whiteSpace: 'nowrap',
         },
       }),
@@ -489,6 +531,13 @@ export default {
         fontSize: '0.875rem',
         // BRD-04: figures line up in columns.
         fontVariantNumeric: 'tabular-nums',
+        // A link in a cell reads as the row's name; the line under it appears on hover or focus.
+        '& a.MuiLink-root': {
+          textDecorationColor: 'transparent',
+          '&:hover, &:focus-visible': {
+            textDecorationColor: 'currentColor',
+          },
+        },
         '@media print': {
           color: theme.palette.alwaysDark.main,
         },
@@ -558,7 +607,7 @@ export default {
   MuiAlert: {
     styleOverrides: {
       root: {
-        borderRadius: radius.md,
+        borderRadius: radius.sm,
         fontWeight: 500,
       },
       filled: ({ theme }) => ({
@@ -588,7 +637,7 @@ export default {
   MuiMenu: {
     styleOverrides: {
       paper: ({ theme }) => ({
-        borderRadius: radius.lg,
+        borderRadius: radius.md,
         border: `1px solid ${theme.palette.surface.border}`,
         boxShadow: tokenShadows(theme).lg,
         backgroundImage: 'none',
@@ -601,7 +650,7 @@ export default {
   MuiPopover: {
     styleOverrides: {
       paper: ({ theme }) => ({
-        borderRadius: radius.lg,
+        borderRadius: radius.md,
         border: `1px solid ${theme.palette.surface.border}`,
         boxShadow: tokenShadows(theme).lg,
         backgroundImage: 'none',
@@ -627,7 +676,7 @@ export default {
   MuiAutocomplete: {
     styleOverrides: {
       paper: ({ theme }) => ({
-        borderRadius: radius.lg,
+        borderRadius: radius.md,
         border: `1px solid ${theme.palette.surface.border}`,
         boxShadow: tokenShadows(theme).lg,
       }),

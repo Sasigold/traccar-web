@@ -38,7 +38,6 @@ const useStyles = makeStyles()((theme) => ({
     padding: theme.spacing(1, 3, 4),
     maxWidth: 960,
     width: '100%',
-    marginInline: 'auto',
     '@media print': {
       padding: 0,
       maxWidth: 'none',
@@ -56,7 +55,7 @@ const useStyles = makeStyles()((theme) => ({
   },
   section: {
     padding: theme.spacing(2, 2.5),
-    borderRadius: theme.tokens.radius.xl,
+    borderRadius: theme.tokens.radius.lg,
     display: 'flex',
     flexDirection: 'column',
     gap: theme.spacing(1),

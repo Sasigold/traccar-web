@@ -40,7 +40,7 @@ import { ensureVehicle, money } from '../fleetData';
 const useStyles = makeStyles()((theme) => ({
   panel: {
     padding: theme.spacing(2, 2.5),
-    borderRadius: theme.tokens.radius.xl,
+    borderRadius: theme.tokens.radius.lg,
     display: 'flex',
     flexDirection: 'column',
     gap: theme.spacing(1.5),

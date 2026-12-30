@@ -87,7 +87,7 @@ const useStyles = makeStyles()((theme) => ({
     width: '100%',
     aspectRatio: '1',
     objectFit: 'cover',
-    borderRadius: theme.tokens.radius.md,
+    borderRadius: theme.tokens.radius.sm,
     border: `1px solid ${theme.palette.surface.border}`,
     cursor: 'pointer',
     padding: 0,

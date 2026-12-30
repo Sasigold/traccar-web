@@ -26,7 +26,7 @@ const useStyles = makeStyles()((theme) => ({
     flexWrap: 'wrap',
     gap: theme.spacing(1),
     padding: theme.spacing(1, 2),
-    borderRadius: theme.tokens.radius.lg,
+    borderRadius: theme.tokens.radius.md,
     zIndex: 2,
   },
 }));

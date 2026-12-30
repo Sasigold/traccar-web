@@ -163,7 +163,7 @@ const CombinedReportPage = () => {
               <ColumnSelect columns={columns} setColumns={setColumns} columnsArray={columnsArray} />
             </ReportFilter>
           </div>
-          <DataTable variant="flush">
+          <DataTable variant="card">
             <TableHead>
               <TableRow>
                 <TableCell className={classes.columnAction} />

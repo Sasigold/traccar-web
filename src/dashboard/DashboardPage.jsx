@@ -145,7 +145,7 @@ const useStyles = makeStyles()((theme) => ({
     gap: theme.spacing(1),
     flexWrap: 'wrap',
     padding: theme.spacing(1, 1.5),
-    borderRadius: theme.tokens.radius.lg,
+    borderRadius: theme.tokens.radius.md,
     backgroundColor: theme.palette.surface.tint,
     color: theme.palette.surface.textSecondaryOnTint,
     ...theme.typography.body2,

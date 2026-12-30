@@ -58,7 +58,7 @@ const useStyles = makeStyles()((theme) => ({
   },
   chart: {
     padding: theme.spacing(2),
-    borderRadius: theme.tokens.radius.xl,
+    borderRadius: theme.tokens.radius.lg,
     border: `1px solid ${theme.palette.divider}`,
     overflowX: 'auto',
   },

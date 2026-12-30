@@ -25,7 +25,7 @@ import useThemeMode from '../../theme/useThemeMode';
 
 const useStyles = makeStyles()((theme) => ({
   trigger: {
-    borderRadius: theme.tokens.radius.md,
+    borderRadius: theme.tokens.radius.sm,
     padding: 2,
     '&:focus-visible': {
       boxShadow: `0 0 0 3px ${theme.palette.primary.main}40`,

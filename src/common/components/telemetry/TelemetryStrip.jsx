@@ -25,7 +25,7 @@ const useStyles = makeStyles()((theme) => ({
     justifyContent: 'flex-end',
     gap: 2,
     padding: theme.spacing(1, 0.5, 0.75),
-    borderRadius: theme.tokens.radius.md,
+    borderRadius: theme.tokens.radius.sm,
     backgroundColor: theme.palette.surface.sunken,
   },
   label: {

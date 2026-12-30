@@ -91,7 +91,7 @@ const useStyles = makeStyles()((theme) => ({
       ...glass(theme, 0.9),
       pointerEvents: 'auto',
       position: 'relative',
-      borderRadius: theme.tokens.radius.xxl,
+      borderRadius: theme.tokens.radius.xl,
       overflow: 'hidden',
     },
   },

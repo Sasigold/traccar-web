@@ -27,7 +27,7 @@ const useStyles = makeStyles()((theme) => ({
   qr: {
     padding: theme.spacing(2),
     backgroundColor: theme.palette.common.white,
-    borderRadius: theme.tokens.radius.md,
+    borderRadius: theme.tokens.radius.sm,
   },
 }));
 

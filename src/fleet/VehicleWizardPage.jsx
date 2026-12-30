@@ -59,7 +59,7 @@ const useStyles = makeStyles()((theme) => ({
   },
   card: {
     padding: theme.spacing(2.5),
-    borderRadius: theme.tokens.radius.xl,
+    borderRadius: theme.tokens.radius.lg,
     border: `1px solid ${theme.palette.divider}`,
     display: 'flex',
     flexDirection: 'column',
@@ -70,7 +70,7 @@ const useStyles = makeStyles()((theme) => ({
     alignItems: 'center',
     gap: theme.spacing(1),
     padding: theme.spacing(1.5),
-    borderRadius: theme.tokens.radius.md,
+    borderRadius: theme.tokens.radius.sm,
     backgroundColor: theme.palette.surface.tint,
   },
   liveDone: {

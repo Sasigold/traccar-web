@@ -501,7 +501,7 @@ const PoolPage = () => {
         <Paper
           elevation={0}
           sx={(theme) => ({
-            borderRadius: `${theme.tokens.radius.xl}px`,
+            borderRadius: `${theme.tokens.radius.lg}px`,
             overflow: 'hidden',
             margin: theme.spacing(0.5, 3, 3),
             [theme.breakpoints.down('md')]: {

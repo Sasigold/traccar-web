@@ -22,7 +22,7 @@ const useStyles = makeStyles()((theme) => ({
       position: 'relative',
       marginBottom: theme.spacing(1.25),
       padding: theme.spacing(0.75, 0),
-      borderRadius: theme.tokens.radius.lg,
+      borderRadius: theme.tokens.radius.md,
       border: `1px solid ${theme.palette.surface.border}`,
       backgroundColor: theme.palette.background.paper,
     },

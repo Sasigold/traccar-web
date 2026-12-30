@@ -9,34 +9,34 @@ import OpenInNewRoundedIcon from '@mui/icons-material/OpenInNewRounded';
 const useStyles = makeStyles()((theme) => ({
   root: {
     display: 'flex',
-    alignItems: 'center',
-    gap: theme.spacing(1.75),
+    alignItems: 'flex-start',
+    gap: theme.spacing(1.5),
     width: '100%',
-    padding: theme.spacing(2, 2.25),
-    borderRadius: theme.tokens.radius.lg,
+    height: '100%',
+    padding: theme.spacing(2),
+    borderRadius: theme.tokens.radius.md,
     border: `1px solid ${theme.palette.surface.border}`,
     backgroundColor: theme.palette.background.paper,
     textAlign: 'start',
-    transition: 'border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease',
+    transition: 'border-color 160ms ease, box-shadow 160ms ease',
     '&:hover, &:focus-visible': {
       borderColor: alpha(theme.palette.primary.main, 0.45),
       boxShadow: theme.shadows[2],
-      transform: 'translateY(-1px)',
-    },
-    '&:hover $chevron': {
-      color: theme.palette.primary.main,
     },
   },
   icon: {
-    width: 44,
-    height: 44,
+    width: 36,
+    height: 36,
     flexShrink: 0,
-    borderRadius: theme.tokens.radius.md,
+    borderRadius: theme.tokens.radius.sm,
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: theme.palette.surface.tint,
     color: theme.palette.primary.main,
+    '& svg': {
+      fontSize: 20,
+    },
   },
   text: {
     flex: 1,
@@ -46,11 +46,12 @@ const useStyles = makeStyles()((theme) => ({
     gap: 2,
   },
   title: {
-    fontWeight: 700,
+    fontWeight: 600,
   },
   chevron: {
+    alignSelf: 'center',
+    fontSize: 20,
     color: theme.palette.text.disabled,
-    transition: 'color 160ms ease',
   },
 }));
 
@@ -66,7 +67,7 @@ const SettingsCard = ({ icon, title, description, to, href }) => {
     <ButtonBase className={classes.root} {...linkProps}>
       <span className={classes.icon}>{Icon && <Icon />}</span>
       <span className={classes.text}>
-        <Typography variant="subtitle1" className={classes.title} noWrap>
+        <Typography variant="subtitle1" component="span" className={classes.title} noWrap>
           {title}
         </Typography>
         {description && (

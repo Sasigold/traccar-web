@@ -5,13 +5,14 @@ import { Link } from 'react-router-dom';
 
 const useStyles = makeStyles()((theme) => ({
   item: {
-    minHeight: 40,
-    paddingBlock: 6,
+    minHeight: 36,
+    paddingBlock: 4,
+    marginBlock: 1,
   },
   icon: {
-    minWidth: 36,
+    minWidth: 32,
     '& svg': {
-      fontSize: 20,
+      fontSize: 18,
     },
   },
   text: {

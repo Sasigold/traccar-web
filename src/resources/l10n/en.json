@@ -2763,6 +2763,8 @@
     "reportEmptyTitle": "Nothing for this period",
     "reportEmptyText": "No records for the chosen vehicles and period.",
     "reportEmptyExtend": "Show the last 30 days",
+    "reportPromptTitle": "Your report will appear here",
+    "reportPromptText": "Choose vehicles and a period above, then select Show.",
     "reportLimitNote": "Showing the first {0} of {1} rows. The export includes them all.",
     "govRegistryFill": "Fill from the government registry",
     "govRegistryNeedPlate": "Enter a valid plate number first",

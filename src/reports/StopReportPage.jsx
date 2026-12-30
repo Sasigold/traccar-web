@@ -302,7 +302,7 @@ const StopReportPage = () => {
             </ReportFilter>
           </div>
           {!loading && <ReportKpis items={kpis} />}
-          <DataTable variant="flush">
+          <DataTable variant="card">
             <TableHead>
               <TableRow>
                 <TableCell className={classes.columnAction} />
@@ -324,8 +324,8 @@ const StopReportPage = () => {
               </TableRow>
             </TableHead>
             <TableBody>
-              {!loading && queried && !items.length && (
-                <ReportEmptyRow colSpan={columns.length + 3} />
+              {!loading && !items.length && (
+                <ReportEmptyRow colSpan={columns.length + 3} prompt={!queried} />
               )}
               {!loading ? (
                 sortedItems.map((item) => (

@@ -81,7 +81,7 @@ const useStyles = makeStyles()((theme) => ({
     gridTemplateColumns: '1fr auto',
     gap: theme.spacing(0.5, 3),
     padding: theme.spacing(1.5, 2),
-    borderRadius: theme.tokens.radius.md,
+    borderRadius: theme.tokens.radius.sm,
     backgroundColor: theme.palette.surface.tint,
     color: theme.palette.surface.textSecondaryOnTint,
   },
@@ -99,7 +99,7 @@ const useStyles = makeStyles()((theme) => ({
     gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
     gap: theme.spacing(1.5),
     padding: theme.spacing(1.5),
-    borderRadius: theme.tokens.radius.md,
+    borderRadius: theme.tokens.radius.sm,
     border: `1px solid ${theme.palette.surface.border}`,
     [theme.breakpoints.down('sm')]: {
       gridTemplateColumns: 'minmax(0, 1fr)',

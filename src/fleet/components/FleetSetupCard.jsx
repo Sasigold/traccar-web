@@ -17,7 +17,7 @@ import { capitalize } from '../../common/util/stringUtils';
 const useStyles = makeStyles()((theme) => ({
   card: {
     padding: theme.spacing(2, 2.5),
-    borderRadius: theme.tokens.radius.xl,
+    borderRadius: theme.tokens.radius.lg,
     border: `1px solid ${theme.palette.divider}`,
     display: 'flex',
     flexDirection: 'column',

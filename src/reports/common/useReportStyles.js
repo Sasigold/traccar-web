@@ -20,7 +20,7 @@ export default makeStyles()((theme) => ({
     flexBasis: 'var(--report-map-height, 40%)',
     flexShrink: 0,
     margin: theme.spacing(0.5, 3, 0),
-    borderRadius: theme.tokens.radius.xl,
+    borderRadius: theme.tokens.radius.lg,
     overflow: 'hidden',
     border: `1px solid ${theme.palette.surface.border}`,
     position: 'relative',
@@ -76,7 +76,7 @@ export default makeStyles()((theme) => ({
     justifyContent: 'space-between',
     gap: theme.spacing(1.5),
     padding: theme.spacing(1, 2),
-    borderRadius: theme.tokens.radius.md,
+    borderRadius: theme.tokens.radius.sm,
     backgroundColor: theme.palette.surface.tint,
     color: theme.palette.text.primary,
     '& .MuiButton-root': {
@@ -124,7 +124,7 @@ export default makeStyles()((theme) => ({
     gap: theme.spacing(1.5),
     margin: theme.spacing(0.5, 3, 1.5),
     padding: theme.spacing(2),
-    borderRadius: theme.tokens.radius.xl,
+    borderRadius: theme.tokens.radius.lg,
     border: `1px solid ${theme.palette.surface.border}`,
     backgroundColor: theme.palette.background.paper,
     boxShadow: theme.shadows[1],
@@ -167,7 +167,7 @@ export default makeStyles()((theme) => ({
   },
   chartPanel: {
     padding: theme.spacing(1.5, 1, 1),
-    borderRadius: theme.tokens.radius.xl,
+    borderRadius: theme.tokens.radius.lg,
     border: `1px solid ${theme.palette.surface.border}`,
     backgroundColor: theme.palette.background.paper,
   },
@@ -189,7 +189,7 @@ export default makeStyles()((theme) => ({
   dailyChart: {
     margin: theme.spacing(0, 3, 2),
     padding: theme.spacing(1.5, 1, 1),
-    borderRadius: theme.tokens.radius.xl,
+    borderRadius: theme.tokens.radius.lg,
     border: `1px solid ${theme.palette.surface.border}`,
     backgroundColor: theme.palette.background.paper,
     '& figcaption': {
@@ -214,7 +214,7 @@ export default makeStyles()((theme) => ({
     overflow: 'hidden',
     margin: theme.spacing(0, 3, 3),
     padding: theme.spacing(2, 1, 1),
-    borderRadius: theme.tokens.radius.xl,
+    borderRadius: theme.tokens.radius.lg,
     border: `1px solid ${theme.palette.surface.border}`,
     backgroundColor: theme.palette.background.paper,
     [theme.breakpoints.down('md')]: {

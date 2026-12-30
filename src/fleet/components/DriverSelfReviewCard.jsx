@@ -12,14 +12,14 @@ import { capitalize, pascalCase } from '../../common/util/stringUtils';
 const useStyles = makeStyles()((theme) => ({
   card: {
     padding: theme.spacing(2),
-    borderRadius: theme.tokens.radius.xl,
+    borderRadius: theme.tokens.radius.lg,
     display: 'flex',
     flexDirection: 'column',
     gap: theme.spacing(1.5),
   },
   event: {
     padding: theme.spacing(1.5),
-    borderRadius: theme.tokens.radius.lg,
+    borderRadius: theme.tokens.radius.md,
     backgroundColor: theme.palette.surface.sunken,
     display: 'flex',
     flexDirection: 'column',

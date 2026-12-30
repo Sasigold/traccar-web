@@ -71,7 +71,7 @@ const useStyles = makeStyles()((theme) => ({
   },
   hint: {
     padding: theme.spacing(1.25, 1.75),
-    borderRadius: theme.tokens.radius.md,
+    borderRadius: theme.tokens.radius.sm,
     backgroundColor: theme.palette.surface.tint,
     color: theme.palette.surface.textSecondaryOnTint,
   },

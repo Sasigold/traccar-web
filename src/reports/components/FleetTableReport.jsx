@@ -126,7 +126,7 @@ const FleetTableReport = ({
             </ReportFilter>
           </div>
           {!loading && summary?.(items)}
-          <DataTable variant="flush">
+          <DataTable variant="card">
             <TableHead>
               <TableRow>
                 <SortCell sortKey="name" sort={sort} onSort={toggle}>
@@ -146,7 +146,9 @@ const FleetTableReport = ({
               </TableRow>
             </TableHead>
             <TableBody>
-              {!loading && queried && !items.length && <ReportEmptyRow colSpan={keys.length + 1} />}
+              {!loading && !items.length && (
+                <ReportEmptyRow colSpan={keys.length + 1} prompt={!queried} />
+              )}
               {!loading ? (
                 sorted.map((item) => (
                   <TableRow key={rowKey(item)} hover>

@@ -55,7 +55,7 @@ const useAppTheme = (server, darkMode, direction, language) =>
             ...typographyFor(direction),
           },
           shape: {
-            borderRadius: radius.md,
+            borderRadius: radius.sm,
           },
           shadows: shadowScale(darkMode ? 'dark' : 'light'),
           transitions: {

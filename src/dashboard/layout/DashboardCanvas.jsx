@@ -114,7 +114,7 @@ const useStyles = makeStyles()((theme) => ({
   swap: {
     backgroundColor: alpha(theme.palette.secondary.main, 0.12),
     border: `2px solid ${theme.palette.secondary.main}`,
-    borderRadius: theme.tokens.radius.xl,
+    borderRadius: theme.tokens.radius.lg,
   },
   ghost: {
     position: 'fixed',
@@ -124,7 +124,7 @@ const useStyles = makeStyles()((theme) => ({
     alignItems: 'center',
     gap: theme.spacing(1),
     padding: theme.spacing(1, 1.5),
-    borderRadius: theme.tokens.radius.lg,
+    borderRadius: theme.tokens.radius.md,
     backgroundColor: theme.palette.background.paper,
     border: `1px solid ${theme.palette.surface.borderStrong}`,
     boxShadow: theme.shadows[3],

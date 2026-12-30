@@ -13,8 +13,8 @@ const useStyles = makeStyles()((theme) => ({
     flexDirection: 'column',
     width: '100%',
     overflow: 'hidden',
-    borderStartStartRadius: theme.tokens.radius.xl,
-    borderStartEndRadius: theme.tokens.radius.xl,
+    borderStartStartRadius: theme.tokens.radius.lg,
+    borderStartEndRadius: theme.tokens.radius.lg,
   },
   top: {
     flexShrink: 0,

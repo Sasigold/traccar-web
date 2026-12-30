@@ -78,7 +78,7 @@ const useStyles = makeStyles()((theme) => ({
     gap: 4,
     minHeight: 72,
     padding: theme.spacing(1),
-    borderRadius: theme.tokens.radius.md,
+    borderRadius: theme.tokens.radius.sm,
     border: `1px solid ${theme.palette.surface.borderStrong}`,
     color: theme.palette.primary.main,
     fontSize: '0.8125rem',

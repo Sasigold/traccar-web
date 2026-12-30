@@ -2763,6 +2763,8 @@
     "reportEmptyTitle": "אין נתונים לתקופה הזו",
     "reportEmptyText": "לא נמצאו רשומות לרכבים ולתקופה שנבחרו.",
     "reportEmptyExtend": "הרחבה ל-30 הימים האחרונים",
+    "reportPromptTitle": "הדוח יוצג כאן",
+    "reportPromptText": "בחרו למעלה רכבים ותקופה, ואז לחצו על ״הצג״.",
     "reportLimitNote": "מוצגות {0} השורות הראשונות מתוך {1}. הייצוא כולל את כולן.",
     "govRegistryFill": "מילוי מהמאגר הממשלתי",
     "govRegistryNeedPlate": "יש להזין מספר רישוי תקין",

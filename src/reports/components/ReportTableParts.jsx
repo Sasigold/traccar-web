@@ -4,6 +4,7 @@ import dayjs from 'dayjs';
 import { Button, TableCell, TableFooter, TableRow, TableSortLabel } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
 import EventBusyRoundedIcon from '@mui/icons-material/EventBusyRounded';
+import QueryStatsRoundedIcon from '@mui/icons-material/QueryStatsRounded';
 import { useTranslation } from '../../common/components/LocalizationProvider';
 import usePersistedState from '../../common/util/usePersistedState';
 import EmptyState from '../../common/components/table/EmptyState';
@@ -154,7 +155,8 @@ export const ReportTotalsRow = ({
 
 // Nothing found for the chosen period and vehicles (not "still loading"): say so, and offer the
 // last 30 days in one click.
-export const ReportEmptyRow = ({ colSpan }) => {
+// `prompt`: the report was not run yet, so the space says what to do first.
+export const ReportEmptyRow = ({ colSpan, prompt = false }) => {
   const t = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const extend = () => {
@@ -164,6 +166,19 @@ export const ReportEmptyRow = ({ colSpan }) => {
     params.set('to', dayjs().toISOString());
     setSearchParams(params, { replace: true });
   };
+  if (prompt) {
+    return (
+      <TableRow>
+        <TableCell colSpan={colSpan} sx={{ border: 0 }}>
+          <EmptyState
+            icon={<QueryStatsRoundedIcon />}
+            title={t('reportPromptTitle')}
+            description={t('reportPromptText')}
+          />
+        </TableCell>
+      </TableRow>
+    );
+  }
   return (
     <TableRow>
       <TableCell colSpan={colSpan}>

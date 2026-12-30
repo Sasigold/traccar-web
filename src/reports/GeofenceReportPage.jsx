@@ -202,7 +202,7 @@ const GeofenceReportPage = () => {
         </ReportFilter>
       </div>
       {grouped ? (
-        <DataTable variant="flush">
+        <DataTable variant="card">
           <TableHead>
             <TableRow>
               <TableCell>{t('sharedGeofence')}</TableCell>
@@ -234,7 +234,7 @@ const GeofenceReportPage = () => {
           </TableBody>
         </DataTable>
       ) : (
-        <DataTable variant="flush">
+        <DataTable variant="card">
           <TableHead>
             <TableRow>
               <TableCell>{t('sharedDevice')}</TableCell>

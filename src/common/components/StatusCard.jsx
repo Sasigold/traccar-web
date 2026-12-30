@@ -68,7 +68,7 @@ const useStyles = makeStyles()((theme, { desktopPadding }) => ({
     position: 'relative',
     width: 340,
     maxWidth: 'calc(100vw - 32px)',
-    borderRadius: theme.tokens.radius.xl,
+    borderRadius: theme.tokens.radius.lg,
     overflow: 'hidden',
   },
   header: {
@@ -183,7 +183,7 @@ const useStyles = makeStyles()((theme, { desktopPadding }) => ({
     gap: 2,
     minHeight: 52,
     paddingBlock: theme.spacing(0.75),
-    borderRadius: theme.tokens.radius.md,
+    borderRadius: theme.tokens.radius.sm,
     border: `1px solid ${theme.palette.surface.borderStrong}`,
     color: theme.palette.primary.main,
     fontSize: '0.6875rem',
@@ -273,7 +273,7 @@ const useStyles = makeStyles()((theme, { desktopPadding }) => ({
   sheetCard: {
     width: '100%',
     maxWidth: 'none',
-    borderRadius: `${theme.tokens.radius.xl}px ${theme.tokens.radius.xl}px 0 0`,
+    borderRadius: `${theme.tokens.radius.lg}px ${theme.tokens.radius.lg}px 0 0`,
   },
 }));
 

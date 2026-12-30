@@ -5,7 +5,7 @@ const useStyles = makeStyles()((theme) => ({
     minWidth: 120,
     maxWidth: 260,
     padding: theme.spacing(1, 1.25),
-    borderRadius: theme.tokens.radius.md,
+    borderRadius: theme.tokens.radius.sm,
     backgroundColor: theme.palette.background.paper,
     border: `1px solid ${theme.palette.surface.border}`,
     boxShadow: theme.shadows[2],

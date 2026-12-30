@@ -40,7 +40,7 @@ const useStyles = makeStyles()((theme) => ({
   },
   item: {
     gap: theme.spacing(1.5),
-    borderRadius: theme.tokens.radius.md,
+    borderRadius: theme.tokens.radius.sm,
   },
 }));
 

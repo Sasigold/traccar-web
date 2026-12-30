@@ -357,7 +357,7 @@ const SummaryReportPage = () => {
       </div>
       {!loading && <ReportKpis items={kpis} />}
       {!loading && days?.length > 1 && <DailyDistanceChart points={days} />}
-      <DataTable variant="flush">
+      <DataTable variant="card">
         <TableHead>
           <TableRow>
             <SortCell sortKey="deviceId" sort={sort} onSort={toggleSort}>
@@ -377,7 +377,9 @@ const SummaryReportPage = () => {
           </TableRow>
         </TableHead>
         <TableBody>
-          {!loading && queried && !items.length && <ReportEmptyRow colSpan={columns.length + 1} />}
+          {!loading && !items.length && (
+            <ReportEmptyRow colSpan={columns.length + 1} prompt={!queried} />
+          )}
           {!loading ? (
             sortedItems.map((item) => (
               <TableRow key={`${item.deviceId}_${Date.parse(item.startTime)}`}>

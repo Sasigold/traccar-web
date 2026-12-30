@@ -19,7 +19,7 @@ const useStyles = makeStyles()((theme) => ({
     margin: theme.spacing(0, 2, 1),
     paddingBlock: 2,
     paddingInlineStart: theme.spacing(1),
-    borderRadius: theme.tokens.radius.md,
+    borderRadius: theme.tokens.radius.sm,
     backgroundColor: theme.palette.surface.sunken,
     color: theme.palette.text.secondary,
     fontSize: '0.75rem',

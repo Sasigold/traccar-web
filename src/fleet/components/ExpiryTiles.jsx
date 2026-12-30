@@ -23,7 +23,7 @@ const useStyles = makeStyles()((theme) => ({
     textAlign: 'start',
     gap: 2,
     padding: theme.spacing(1.5, 2),
-    borderRadius: theme.tokens.radius.lg,
+    borderRadius: theme.tokens.radius.md,
     border: '1px solid transparent',
     backgroundColor: theme.palette.surface.tint,
     '&:hover, &:focus-visible': {
@@ -58,7 +58,7 @@ const useStyles = makeStyles()((theme) => ({
     width: `calc(100% - ${theme.spacing(4)})`,
     margin: theme.spacing(0, 2, 1.5),
     padding: theme.spacing(0.75, 1.25),
-    borderRadius: theme.tokens.radius.md,
+    borderRadius: theme.tokens.radius.sm,
     backgroundColor: theme.palette.surface.tint,
     color: theme.palette.text.primary,
     fontSize: '0.75rem',

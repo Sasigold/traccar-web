@@ -13,7 +13,7 @@ const useStyles = makeStyles()((theme) => ({
     zIndex: theme.zIndex.tooltip,
     pointerEvents: 'none',
     padding: theme.spacing(1, 1.5),
-    borderRadius: theme.tokens.radius.lg,
+    borderRadius: theme.tokens.radius.md,
     minWidth: 160,
     transform: 'translate(-50%, calc(-100% - 24px))',
     boxShadow: theme.shadows[4],

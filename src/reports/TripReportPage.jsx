@@ -512,7 +512,7 @@ const TripReportPage = () => {
             </ReportFilter>
           </div>
           {!loading && <ReportKpis items={kpis} />}
-          <DataTable variant="flush">
+          <DataTable variant="card">
             <TableHead>
               <TableRow>
                 <TableCell className={classes.columnAction} />
@@ -533,8 +533,8 @@ const TripReportPage = () => {
               </TableRow>
             </TableHead>
             <TableBody>
-              {!loading && queried && !filteredItems.length && (
-                <ReportEmptyRow colSpan={columns.length + 2} />
+              {!loading && !filteredItems.length && (
+                <ReportEmptyRow colSpan={columns.length + 2} prompt={!queried} />
               )}
               {!loading ? (
                 sortedItems.map((item) => (

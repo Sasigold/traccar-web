@@ -198,7 +198,7 @@ const PositionsReportPage = () => {
               />
             </ReportFilter>
           </div>
-          <DataTable variant="flush">
+          <DataTable variant="card">
             <TableHead>
               <TableRow>
                 <TableCell className={classes.columnAction} />
@@ -209,8 +209,8 @@ const PositionsReportPage = () => {
               </TableRow>
             </TableHead>
             <TableBody>
-              {!loading && queried && !items.length && (
-                <ReportEmptyRow colSpan={columns.length + 2} />
+              {!loading && !items.length && (
+                <ReportEmptyRow colSpan={columns.length + 2} prompt={!queried} />
               )}
               {!loading ? (
                 items.slice(0, SHOWN_LIMIT).map((item) => (

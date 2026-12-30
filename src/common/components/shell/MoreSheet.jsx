@@ -30,8 +30,8 @@ const useStyles = makeStyles()((theme) => ({
     // The navy of the navigation, in both modes (brand book page 14).
     backgroundColor: theme.palette.chrome.background,
     color: theme.palette.chrome.text,
-    borderStartStartRadius: theme.tokens.radius.xl,
-    borderStartEndRadius: theme.tokens.radius.xl,
+    borderStartStartRadius: theme.tokens.radius.lg,
+    borderStartEndRadius: theme.tokens.radius.lg,
     maxHeight: '85%',
     paddingBottom: 'env(safe-area-inset-bottom, 0px)',
   },
@@ -68,7 +68,7 @@ const useStyles = makeStyles()((theme) => ({
   },
   item: {
     minHeight: 48,
-    borderRadius: theme.tokens.radius.md,
+    borderRadius: theme.tokens.radius.sm,
     color: theme.palette.chrome.text,
     '& .MuiListItemIcon-root': {
       color: 'inherit',

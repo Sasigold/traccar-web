@@ -1,5 +1,4 @@
 import { Typography } from '@mui/material';
-import { alpha } from '@mui/material/styles';
 import { makeStyles } from 'tss-react/mui';
 import InboxRoundedIcon from '@mui/icons-material/InboxRounded';
 
@@ -17,11 +16,11 @@ const useStyles = makeStyles()((theme, { compact }) => ({
   icon: {
     width: compact ? 44 : 56,
     height: compact ? 44 : 56,
-    borderRadius: compact ? 14 : 18,
+    borderRadius: theme.tokens.radius.md,
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: alpha(theme.palette.primary.main, 0.08),
+    backgroundColor: theme.palette.surface.tint,
     color: theme.palette.primary.main,
     marginBottom: theme.spacing(0.5),
     '& svg': {
@@ -30,7 +29,7 @@ const useStyles = makeStyles()((theme, { compact }) => ({
   },
   title: {
     color: theme.palette.text.primary,
-    fontWeight: 700,
+    fontWeight: 600,
   },
   action: {
     marginTop: theme.spacing(1),
@@ -48,7 +47,7 @@ const EmptyState = ({ icon, title, description, action, compact = false, classNa
         </Typography>
       )}
       {description && (
-        <Typography variant="body2" color="textSecondary">
+        <Typography variant="body2" color="textSecondary" sx={{ maxWidth: 420 }}>
           {description}
         </Typography>
       )}

@@ -14,7 +14,7 @@ const useStyles = makeStyles()((theme) => ({
     position: 'relative',
     height: 'min(60vh, 560px)',
     margin: theme.spacing(0, 3, 3),
-    borderRadius: theme.tokens.radius.xl,
+    borderRadius: theme.tokens.radius.lg,
     overflow: 'hidden',
     border: `1px solid ${theme.palette.surface.border}`,
     [theme.breakpoints.down('md')]: {
@@ -34,7 +34,7 @@ const useStyles = makeStyles()((theme) => ({
   },
   column: {
     padding: theme.spacing(1.5),
-    borderRadius: theme.tokens.radius.xl,
+    borderRadius: theme.tokens.radius.lg,
     display: 'flex',
     flexDirection: 'column',
     gap: theme.spacing(1),
@@ -45,7 +45,7 @@ const useStyles = makeStyles()((theme) => ({
     alignItems: 'stretch',
     gap: theme.spacing(0.5),
     padding: theme.spacing(1, 1.25),
-    borderRadius: theme.tokens.radius.md,
+    borderRadius: theme.tokens.radius.sm,
     border: `1px solid ${theme.palette.surface.border}`,
     textAlign: 'start',
     width: '100%',

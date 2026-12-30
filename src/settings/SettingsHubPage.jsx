@@ -21,7 +21,6 @@ const useStyles = makeStyles()((theme) => ({
     gap: theme.spacing(3.5),
     maxWidth: 760,
     width: '100%',
-    marginInline: 'auto',
     [theme.breakpoints.down('md')]: {
       padding: theme.spacing(2, 2, 4),
       gap: theme.spacing(3),
@@ -30,7 +29,7 @@ const useStyles = makeStyles()((theme) => ({
   search: {
     '& .MuiOutlinedInput-root': {
       height: 48,
-      borderRadius: theme.tokens.radius.lg,
+      borderRadius: theme.tokens.radius.md,
       fontSize: '1rem',
     },
   },

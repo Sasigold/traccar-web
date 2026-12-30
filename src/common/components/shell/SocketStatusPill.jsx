@@ -123,11 +123,11 @@ const SocketStatusPill = () => {
     offline: theme.palette.error.main,
   }[state];
 
-  const style = {
-    color,
-    backgroundColor: alpha(color, 0.1),
-    borderColor: alpha(color, 0.28),
-  };
+  // Quiet while all is well: only a problem gets a tinted pill.
+  const style =
+    state === 'live'
+      ? { color, backgroundColor: 'transparent', borderColor: 'transparent' }
+      : { color, backgroundColor: alpha(color, 0.1), borderColor: alpha(color, 0.28) };
   const content = (
     <>
       <span

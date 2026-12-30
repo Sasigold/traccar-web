@@ -57,7 +57,7 @@ const useStyles = makeStyles()((theme) => ({
       width: 180,
       height: 135,
       objectFit: 'cover',
-      borderRadius: theme.tokens.radius.md,
+      borderRadius: theme.tokens.radius.sm,
     },
   },
   scroll: {
