@@ -99,7 +99,7 @@ const FleetTableReport = ({
   });
 
   const keys = columns.map((column) => column.key);
-  // BRD-04: number columns are aligned to the end (MUI's "right" turns to the left in RTL).
+  // BRD-04: number columns sit on the right in both directions (the theme keeps them there in RTL).
   const numeric = new Set(
     keys.filter((key) => items.some((item) => typeof item[key] === 'number')),
   );

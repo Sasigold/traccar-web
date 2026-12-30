@@ -531,6 +531,19 @@ export default {
         fontSize: '0.875rem',
         // BRD-04: figures line up in columns.
         fontVariantNumeric: 'tabular-nums',
+        // Figures sit on the right of their cell in both directions (the owner's decision,
+        // 2026-12-30): in Hebrew that is where the text starts. The RTL plugin would turn MUI's
+        // "right" into the left, so it is written as "left" here and flipped back to the right.
+        // A left-to-right cell (a code, coordinates) stays under its header the same way.
+        ...(theme.direction === 'rtl' && {
+          '&.MuiTableCell-alignRight': {
+            textAlign: 'left',
+            flexDirection: 'row',
+          },
+          '&[dir="ltr"]': {
+            textAlign: 'left',
+          },
+        }),
         // A link in a cell reads as the row's name; the line under it appears on hover or focus.
         '& a.MuiLink-root': {
           textDecorationColor: 'transparent',

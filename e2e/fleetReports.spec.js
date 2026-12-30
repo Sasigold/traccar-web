@@ -52,9 +52,9 @@ test('the usage report suggests a smaller fleet', async ({ page }) => {
   await expect(note).toContainText(/3,200/);
 });
 
-// BRD-04: figures line up: tabular digits, and number columns aligned to the end of the row.
+// BRD-04: figures line up: tabular digits, and number columns on the right, also in Hebrew.
 for (const report of ['usage', 'trips', 'stops', 'summary']) {
-  test(`number columns line up at the end: ${report}`, async ({ page, isMobile }) => {
+  test(`number columns line up on the right: ${report}`, async ({ page, isMobile }) => {
     test.skip(isMobile, 'a phone shows the rows as cards');
     await gotoReady(page, `/reports/${report}?${ids}&period=today`);
     await page.getByRole('button', { name: 'הצג', exact: true }).click();
@@ -77,7 +77,7 @@ for (const report of ['usage', 'trips', 'stops', 'summary']) {
     const figures = cells.slice(1).filter((cell) => /^[\d.,\s:%₪-]+$/.test(cell.text.trim()));
     expect(figures.length).toBeGreaterThan(0);
     figures.forEach((cell) => {
-      expect(cell.align).toBe('left');
+      expect(cell.align).toBe('right');
       expect(cell.numeric).toContain('tabular-nums');
     });
   });
