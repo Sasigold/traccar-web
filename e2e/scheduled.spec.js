@@ -1,5 +1,5 @@
 import { Buffer } from 'node:buffer';
-import { test, expect, gotoReady } from './fixtures';
+import { test, expect, gotoReport } from './fixtures';
 
 test('a report is scheduled from a visible button and listed in plain words', async ({ page }) => {
   // The demo is read-only; scheduling is for users who may change things.
@@ -36,7 +36,7 @@ test('a report is scheduled from a visible button and listed in plain words', as
     return route.fulfill({ status: 204 });
   });
 
-  await gotoReady(page, '/reports/trips?deviceId=1');
+  await gotoReport(page, '/reports/trips?deviceId=1');
   await page.getByRole('button', { name: 'שליחה קבועה במייל' }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByLabel('שם')).toHaveValue('נסיעות');

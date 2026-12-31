@@ -1,4 +1,4 @@
-import { test, expect, gotoReady } from './fixtures';
+import { test, expect, gotoReport } from './fixtures';
 
 // REP-14: what single reports add: short stops filtered out, idling only, the event's own time
 // and a visit that is still going on.
@@ -21,7 +21,7 @@ test('stops: a minimum duration and idling only', async ({ page }) => {
     });
     await route.fulfill({ response, json: [stop(2, 0), stop(20, 0), stop(40, 10)] });
   });
-  await gotoReady(page, `/reports/stops?deviceId=3&${day()}`);
+  await gotoReport(page, `/reports/stops?deviceId=3&${day()}`);
   const count = page
     .locator('table tbody tr')
     .filter({ has: page.getByRole('button', { name: 'הצגה במפה' }) });
@@ -37,7 +37,7 @@ test('stops: a minimum duration and idling only', async ({ page }) => {
 test('events are timed by the event, and a geofence visit can still be going on', async ({
   page,
 }) => {
-  await gotoReady(page, `/reports/events?deviceId=1&${day()}`);
+  await gotoReport(page, `/reports/events?deviceId=1&${day()}`);
   // On phones the rows are cards that carry the column names.
   await expect(page.getByText('זמן האירוע', { exact: true }).first()).toBeAttached();
 
@@ -53,7 +53,7 @@ test('events are timed by the event, and a geofence visit can still be going on'
       ],
     }),
   );
-  await gotoReady(page, `/reports/geofences?deviceId=1&${day()}`);
+  await gotoReport(page, `/reports/geofences?deviceId=1&${day()}`);
   const row = page.getByRole('row').filter({ hasText: 'Delivery Van' });
   await expect(row).toContainText('עדיין בפנים');
   await expect(row).toContainText('עד עכשיו');
@@ -75,7 +75,7 @@ test('an overspeed is graded against the road limit (SAF-06)', async ({ page }) 
       ],
     }),
   );
-  await gotoReady(page, `/reports/events?deviceId=1&${day()}`);
+  await gotoReport(page, `/reports/events?deviceId=1&${day()}`);
   await expect(page.getByText(/מותר .* · חריגה חמורה \(מעל 20\)/).first()).toBeAttached();
 });
 
@@ -90,7 +90,7 @@ test('the geofences report adds up each geofence (REP-14)', async ({ page }) => 
       ],
     }),
   );
-  await gotoReady(page, `/reports/geofences?deviceId=1&deviceId=2&${day()}`);
+  await gotoReport(page, `/reports/geofences?deviceId=1&deviceId=2&${day()}`);
   await page.getByRole('button', { name: 'לפי אזור' }).click();
   await expect(page).toHaveURL(/view=geofence/);
   // A view, not a filter: the results stay current.

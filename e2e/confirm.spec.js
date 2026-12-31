@@ -31,7 +31,7 @@ test('leaving a changed form asks first; cancel without changes does not', async
   const name = page.getByLabel('שם');
   await expect(name).toHaveValue('צפון');
   await name.fill('צפון רחוק');
-  await page.getByRole('link', { name: 'דוחות' }).first().click();
+  await page.locator('.app-rail').getByRole('link', { name: 'יומנים' }).click();
   const dialog = page.getByRole('dialog', { name: 'לצאת בלי לשמור?' });
   await expect(dialog).toContainText('השינויים שלא נשמרו יאבדו.');
   await dialog.getByRole('button', { name: 'להישאר' }).click();

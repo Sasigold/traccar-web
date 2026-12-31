@@ -130,7 +130,8 @@ export default makeStyles()((theme) => ({
     [theme.breakpoints.down('md')]: {
       margin: theme.spacing(1.5, 2),
     },
-    [theme.breakpoints.down('sm')]: {
+    // On paper the filter is its print header, folded or not.
+    [theme.breakpoints.down('sm').replace('@media', '@media screen and')]: {
       '&[data-folded="true"]': {
         padding: 0,
         gap: 0,

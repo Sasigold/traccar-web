@@ -22,7 +22,7 @@ test('events wait in the inbox; a dismissed one leaves it, coaching names a pers
   await gotoReady(page, '/fleet/safety/inbox');
   const pending = page.getByRole('status').filter({ hasText: 'ממתינים לבדיקה' });
   await expect(pending).toBeVisible();
-  const before = Number(await pending.locator('div').nth(0).textContent());
+  const before = Number((await pending.textContent()).match(/\d+/)[0]);
   expect(before).toBeGreaterThan(0);
 
   await page.getByRole('button', { name: 'דחייה' }).first().click();

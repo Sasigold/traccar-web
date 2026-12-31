@@ -17,7 +17,7 @@ import {
 } from '../../../settings/components/settingsSections';
 import { buildReportLink, useReportsSections } from '../../../reports/components/reportsSections';
 import { adminSections } from '../../../admin/components/adminSections';
-import useNavItems from './navItems';
+import useNavItems, { isFleetPath } from './navItems';
 
 const groupIcons = {
   fleetOperations: HandymanRoundedIcon,
@@ -76,13 +76,14 @@ export default () => {
           .map((key) => link(nav[key])),
       },
     ];
-    if (nav.fleet) {
+    // A page of the fleet shows where it sits, also to someone whose menu has no fleet entry.
+    if (nav.fleet || (!nav.driver && isFleetPath(pathname))) {
       const items = fleet.flatMap((section) => section.items);
       main.push({
         key: 'fleet',
         titleKey: 'fleetTitle',
         entries: [
-          {
+          nav.fleet && {
             ...link(nav.fleet),
             titleKey: 'shellFleetOverview',
             icon: LeaderboardRoundedIcon,
@@ -100,7 +101,7 @@ export default () => {
               ),
             )
             .filter((entry) => entry.items.length > 0),
-        ],
+        ].filter(Boolean),
       });
     }
     if (nav.reports) {

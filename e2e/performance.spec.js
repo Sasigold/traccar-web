@@ -100,7 +100,10 @@ test('2,000 vehicles: load, live updates, search and selection stay responsive',
 
   // Search for one vehicle among 2,000.
   const input = page.getByPlaceholder('חיפוש לפי שם, לוחית או נהג');
-  const rows = page.getByRole('listitem').filter({ has: page.getByRole('button') });
+  const rows = page
+    .locator('main')
+    .getByRole('listitem')
+    .filter({ has: page.getByRole('button') });
   let started = Date.now();
   await input.fill('רכב 1999');
   await expect(rows).toHaveCount(1, { timeout: BUDGET.searchMs * 3 });

@@ -156,7 +156,7 @@ test.describe('dashboard', () => {
 
   test('dragging a widget onto the edge of another moves it', async ({ page, isMobile }) => {
     test.skip(isMobile, 'drag and drop is for mouse and pen');
-    await page.setViewportSize({ width: 1440, height: 1600 });
+    await page.setViewportSize({ width: 1440, height: 2600 });
     await page.getByRole('button', { name: 'התאמה אישית' }).click();
     const handle = widget(page, 'מהירות עכשיו').getByRole('button', { name: 'הזזה' });
     const from = await handle.boundingBox();

@@ -1,4 +1,4 @@
-import { test, expect, gotoReady } from './fixtures';
+import { test, expect, gotoReport } from './fixtures';
 
 // REP-05: one picker for vehicles and groups, sized for a real fleet.
 const open = async (page) => {
@@ -7,7 +7,7 @@ const open = async (page) => {
 };
 
 test('a vehicle is found by its plate digits', async ({ page }) => {
-  await gotoReady(page, '/reports/trips');
+  await gotoReport(page, '/reports/trips');
   const picker = await open(page);
   await picker.getByRole('combobox', { name: 'חיפוש לפי שם, מספר רישוי או מזהה' }).fill('4567890');
   const options = picker.getByRole('option');
@@ -24,7 +24,7 @@ test('a vehicle is found by its plate digits', async ({ page }) => {
 });
 
 test('a whole group, then all of it except one vehicle', async ({ page }) => {
-  await gotoReady(page, '/reports/trips');
+  await gotoReport(page, '/reports/trips');
   const picker = await open(page);
   await picker.getByRole('option', { name: /צפון/ }).click();
   await expect(page).toHaveURL(/groupId=1/);
@@ -41,7 +41,7 @@ test('a whole group, then all of it except one vehicle', async ({ page }) => {
 });
 
 test('the keyboard moves through the list and chooses', async ({ page }) => {
-  await gotoReady(page, '/reports/stops');
+  await gotoReport(page, '/reports/stops');
   await page.getByRole('combobox', { name: 'רכבים' }).focus();
   await page.keyboard.press('Enter');
   const search = page.getByRole('combobox', { name: 'חיפוש לפי שם, מספר רישוי או מזהה' });
@@ -56,7 +56,7 @@ test('the keyboard moves through the list and chooses', async ({ page }) => {
 test("the trips report shows one driver's trips", async ({ page }) => {
   const from = new Date();
   from.setHours(0, 0, 0, 0);
-  await gotoReady(
+  await gotoReport(
     page,
     `/reports/trips?deviceId=1&deviceId=2&deviceId=3&deviceId=4&deviceId=5&deviceId=6&from=${encodeURIComponent(new Date(from.getTime() - 6 * 86400000).toISOString())}&to=${encodeURIComponent(new Date().toISOString())}`,
   );

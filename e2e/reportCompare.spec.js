@@ -1,4 +1,4 @@
-import { test, expect, gotoReady } from './fixtures';
+import { test, expect, gotoReport } from './fixtures';
 
 // REP-09: the stops and events reports compare their tiles with the period before.
 const day = () => {
@@ -29,7 +29,7 @@ test('the stops tiles show the change from the previous period', async ({ page }
       json: isToday(route, from) ? [stop(30), stop(30), stop(30)] : [stop(30), stop(30)],
     });
   });
-  await gotoReady(page, `/reports/stops?deviceId=1&${query}`);
+  await gotoReport(page, `/reports/stops?deviceId=1&${query}`);
   await page.getByLabel('השוואה לתקופה הקודמת').check();
   await page.getByRole('button', { name: 'הצג' }).first().click();
   // Three stops against two, and an hour and a half against an hour.
@@ -57,7 +57,7 @@ test('the events tiles show the change from the previous period', async ({ page 
           ],
     });
   });
-  await gotoReady(page, `/reports/events?deviceId=1&eventType=allEvents&${query}`);
+  await gotoReport(page, `/reports/events?deviceId=1&eventType=allEvents&${query}`);
   await page.getByLabel('השוואה לתקופה הקודמת').check();
   await page.getByRole('button', { name: 'הצג' }).first().click();
   // Three events against four; two overspeeds against one.
@@ -87,14 +87,14 @@ test('the summary chart draws the period before as a dashed line', async ({ page
       })),
     });
   });
-  await gotoReady(
+  await gotoReport(
     page,
     `/reports/summary?deviceId=1&from=${encodeURIComponent(start.toISOString())}&to=${encodeURIComponent(end.toISOString())}`,
   );
   await page.getByLabel('השוואה לתקופה הקודמת').check();
   await page.getByRole('button', { name: 'הצג' }).first().click();
   const chart = page.getByRole('figure', { name: /מרחק ליום/ });
-  await expect(chart.getByText('התקופה הקודמת')).toBeVisible();
+  await expect(chart.getByText('התקופה הקודמת').first()).toBeVisible();
   await expect(chart.locator('path[stroke-dasharray="5 4"]')).toHaveCount(1);
 });
 
@@ -116,7 +116,7 @@ test('the fleet reports show the change from the previous period', async ({ page
     });
   });
   await page.route('**/api/reports/stops?*', (route) => route.fulfill({ json: [] }));
-  await gotoReady(page, `/reports/usage?deviceId=1&${query}`);
+  await gotoReport(page, `/reports/usage?deviceId=1&${query}`);
   await page.getByLabel('השוואה לתקופה הקודמת').check();
   await page.getByRole('button', { name: 'הצג', exact: true }).click();
   const row = page.getByRole('main').getByRole('row', { name: /Delivery Van/ });

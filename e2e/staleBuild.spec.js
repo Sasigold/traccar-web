@@ -14,7 +14,10 @@ test('a page file that fails to load reloads the tab once', async ({ page, isMob
   });
   const reloaded = page.waitForEvent('load');
   await page
-    .getByRole(isMobile ? 'button' : 'link', { name: 'דוחות', exact: true })
+    .getByRole(isMobile ? 'button' : 'link', {
+      name: isMobile ? 'דוחות' : 'כל הדוחות',
+      exact: true,
+    })
     .first()
     .click();
   await reloaded;
