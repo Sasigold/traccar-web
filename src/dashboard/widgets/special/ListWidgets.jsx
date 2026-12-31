@@ -24,7 +24,7 @@ import { WidgetState } from '../WidgetFrame';
 import { MAINTENANCE_DEVICE_LIMIT } from '../../data/fleetSources';
 import { formatDays } from '../../../common/util/plural';
 
-const ROW = 44;
+const ROW = 48;
 
 const useStyles = makeStyles()((theme) => ({
   root: {
@@ -257,7 +257,7 @@ export const ExpiriesWidget = ({ width, height, size, table }) => {
       />
     );
   }
-  const barHeight = size === 'xs' ? 70 : 104;
+  const barHeight = size === 'xs' ? 70 : 76;
   return (
     <div className={classes.root}>
       <div style={{ height: barHeight, flexShrink: 0 }}>

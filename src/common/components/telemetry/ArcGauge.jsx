@@ -3,13 +3,14 @@ import { makeStyles } from 'tss-react/mui';
 import { alpha } from '@mui/material/styles';
 import useAnimatedNumber from './useAnimatedNumber';
 
-// Dashboard dial: a flat arc with ticks, a filled value arc and a needle. The
-// dial always reads clockwise (low to high), so it is locked to LTR and does
-// not flip in the Hebrew layout, like the instrument cluster in a car.
+// Dashboard dial: a flat arc that fills up to the value, a marker at its tip and the
+// figure in the middle, clear of the scale. The dial always reads clockwise (low to
+// high), so it is locked to LTR and does not flip in the Hebrew layout, like the
+// instrument cluster in a car.
 
 const VIEW = 200;
 const CENTER = VIEW / 2;
-const RADIUS = 78;
+const RADIUS = 80;
 
 const polar = (angle, radius) => {
   const rad = (angle * Math.PI) / 180;
@@ -51,11 +52,11 @@ const useStyles = makeStyles()((theme, { size, height }) => ({
     strokeLinecap: 'butt',
   },
   tick: {
-    stroke: alpha(theme.palette.text.primary, 0.32),
+    stroke: alpha(theme.palette.text.primary, 0.2),
     strokeLinecap: 'round',
   },
   tickMajor: {
-    stroke: alpha(theme.palette.text.primary, 0.55),
+    stroke: alpha(theme.palette.text.primary, 0.45),
   },
   tickLabel: {
     fill: theme.palette.text.secondary,
@@ -63,20 +64,17 @@ const useStyles = makeStyles()((theme, { size, height }) => ({
     fontSize: 11,
     fontWeight: 600,
   },
-  needle: {
-    transformOrigin: `${CENTER}px ${CENTER}px`,
-    transformBox: 'view-box',
-  },
-  needleBody: {
-    fill: theme.palette.primary.main,
-  },
-  hub: {
+  marker: {
     fill: theme.palette.background.paper,
-    stroke: theme.palette.primary.main,
-    strokeWidth: 3,
+    strokeWidth: 4,
+    transition: `stroke ${theme.tokens.motion.duration.slow}ms ease`,
   },
+  // Centered on the hub of the dial, whatever the height of the arc.
   readout: {
-    position: 'relative',
+    position: 'absolute',
+    insetInline: 0,
+    top: `${(CENTER / height) * 100}%`,
+    transform: 'translateY(-46%)',
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'center',
@@ -112,8 +110,6 @@ const ArcGauge = ({
   color,
   formatValue = (v) => Math.round(v),
   unit,
-  icon,
-  showNeedle = true,
   numberSize = 40,
 }) => {
   const id = useId();
@@ -125,7 +121,7 @@ const ArcGauge = ({
   const { classes, cx, theme } = useStyles({ size, height });
 
   const numeric = typeof value === 'number' && Number.isFinite(value) ? value : null;
-  // Needle, arc and number all follow one animated value, so they move together and stream
+  // Marker, arc and number all follow one animated value, so they move together and stream
   // continuously when readings arrive every second (see useAnimatedNumber).
   const animated = useAnimatedNumber(numeric);
   const shown = numeric == null ? null : animated;
@@ -137,9 +133,7 @@ const ArcGauge = ({
   const fill = color || theme.palette.geometry.main;
 
   const minorStep = minorTicks > 0 ? sweep / minorTicks : 0;
-  // Pull the readout up under the hub. A percentage margin is relative to the
-  // width, which keeps it in place at any rendered size.
-  const readoutOffset = `${-((height - CENTER - 14) / VIEW) * 100}%`;
+  const [markerX, markerY] = polar(angle, RADIUS);
 
   return (
     <div className={classes.root} style={{ direction: 'ltr' }}>
@@ -185,7 +179,7 @@ const ArcGauge = ({
                 y1={y1}
                 x2={x2}
                 y2={y2}
-                strokeWidth={1.5}
+                strokeWidth={1.25}
               />
             );
           })}
@@ -202,7 +196,7 @@ const ArcGauge = ({
                 y1={y1}
                 x2={x2}
                 y2={y2}
-                strokeWidth={2.5}
+                strokeWidth={2}
               />
               {tick.label != null && (
                 <text
@@ -218,18 +212,17 @@ const ArcGauge = ({
             </g>
           );
         })}
-        {showNeedle && (
-          <g className={classes.needle} style={{ transform: `rotate(${angle}deg)` }}>
-            <path
-              className={classes.needleBody}
-              d={`M ${CENTER - 3.5} ${CENTER} L ${CENTER} ${CENTER - RADIUS + thickness} L ${CENTER + 3.5} ${CENTER} Z`}
-            />
-          </g>
+        {numeric != null && (
+          <circle
+            className={classes.marker}
+            cx={markerX}
+            cy={markerY}
+            r={thickness / 2 + 1}
+            stroke={fill}
+          />
         )}
-        {showNeedle && <circle className={classes.hub} cx={CENTER} cy={CENTER} r={7} />}
       </svg>
-      <div className={classes.readout} style={{ marginTop: readoutOffset }}>
-        {icon}
+      <div className={classes.readout}>
         <span className={classes.number} style={{ fontSize: numberSize }}>
           {numeric == null ? '–' : formatValue(animated)}
         </span>

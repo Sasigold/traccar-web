@@ -23,6 +23,38 @@ const useStyles = makeStyles()((theme) => ({
     backgroundColor: 'transparent',
     padding: 0,
   },
+  top: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: theme.spacing(1.25),
+    minWidth: 0,
+  },
+  figures: {
+    display: 'flex',
+    flexDirection: 'column',
+    flex: 1,
+    minWidth: 0,
+  },
+  icon: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: 40,
+    height: 40,
+    flexShrink: 0,
+    borderRadius: theme.tokens.radius.sm,
+    backgroundColor: theme.palette.background.paper,
+    color: theme.palette.primary.main,
+    '& svg': { fontSize: 22 },
+  },
+  // The change sits at the end of the name's row, so the figure keeps a line to itself.
+  labelRow: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: theme.spacing(1),
+    minWidth: 0,
+  },
   label: {
     ...theme.typography.caption,
     fontWeight: 600,
@@ -34,8 +66,7 @@ const useStyles = makeStyles()((theme) => ({
   line: {
     display: 'flex',
     alignItems: 'baseline',
-    flexWrap: 'wrap',
-    gap: theme.spacing(0.5, 1),
+    gap: theme.spacing(0.75),
     minWidth: 0,
   },
   value: {
@@ -93,6 +124,9 @@ const StatTile = ({
   flat = false,
   stale = false,
   title,
+  icon,
+  // The narrowest tile of a group, so all of its tiles pick the same type size.
+  basis = width,
 }) => {
   const { classes, cx } = useStyles();
   const chart = useChartTheme();
@@ -100,7 +134,7 @@ const StatTile = ({
   const shown = value == null ? '—' : format(animated);
   // REP-18: a change is a fact, not a verdict: text color with an arrow, and what it is against.
   const deltaColor = chart.text;
-  const compact = width < 170 || height < 84;
+  const compact = basis < 160 || height < 76;
   const sparkHeight = Math.min(48, height - 84);
   return (
     <div
@@ -110,24 +144,38 @@ const StatTile = ({
         // Without a trend line, a tall tile centers its figure instead of leaving a hole.
         justifyContent: points && sparkHeight >= 18 && width > 90 ? 'flex-start' : 'center',
       }}
-      title={title}
+      // A short tile has no room for what the change is against; the tooltip says it.
+      title={title ?? ((deltaText && deltaContext) || undefined)}
     >
-      <span className={classes.label}>{label}</span>
-      <div className={classes.line}>
-        <span className={cx(classes.value, compact && classes.small)} dir="ltr">
-          {shown}
-          {unit === '%' && value != null ? '%' : ''}
-        </span>
-        {unit && unit !== '%' && <span className={classes.unit}>{unit}</span>}
-        {deltaText && (
-          <span className={classes.delta} style={{ color: deltaColor }} dir="ltr">
-            {deltaValue > 0 && <ArrowUpwardRoundedIcon className={classes.deltaIcon} />}
-            {deltaValue < 0 && <ArrowDownwardRoundedIcon className={classes.deltaIcon} />}
-            {deltaValue ? deltaText.replace(/^[+−]/, '') : deltaText}
+      <div className={classes.top}>
+        {icon && basis >= 160 && (
+          <span className={classes.icon} aria-hidden>
+            {icon}
           </span>
         )}
+        <div className={classes.figures}>
+          <div className={classes.labelRow}>
+            <span className={classes.label} title={label}>
+              {label}
+            </span>
+            {deltaText && (
+              <span className={classes.delta} style={{ color: deltaColor }} dir="ltr">
+                {deltaValue > 0 && <ArrowUpwardRoundedIcon className={classes.deltaIcon} />}
+                {deltaValue < 0 && <ArrowDownwardRoundedIcon className={classes.deltaIcon} />}
+                {deltaValue ? deltaText.replace(/^[+−]/, '') : deltaText}
+              </span>
+            )}
+          </div>
+          <div className={classes.line}>
+            <span className={cx(classes.value, compact && classes.small)} dir="ltr">
+              {shown}
+              {unit === '%' && value != null ? '%' : ''}
+            </span>
+            {unit && unit !== '%' && <span className={classes.unit}>{unit}</span>}
+          </div>
+        </div>
       </div>
-      {!compact && ((deltaText && deltaContext) || targetText) ? (
+      {!compact && height >= 96 && ((deltaText && deltaContext) || targetText) ? (
         <span className={classes.context}>
           {[deltaText && deltaContext, targetText].filter(Boolean).join(' · ')}
         </span>

@@ -20,6 +20,41 @@ import VerifiedRoundedIcon from '@mui/icons-material/VerifiedRounded';
 import ViewQuiltRoundedIcon from '@mui/icons-material/ViewQuiltRounded';
 import LocalShippingRoundedIcon from '@mui/icons-material/LocalShippingRounded';
 
+import RouteOutlinedIcon from '@mui/icons-material/RouteOutlined';
+import DirectionsCarRoundedIcon from '@mui/icons-material/DirectionsCarRounded';
+import HourglassBottomRoundedIcon from '@mui/icons-material/HourglassBottomRounded';
+import WifiOffRoundedIcon from '@mui/icons-material/WifiOffRounded';
+import AvTimerRoundedIcon from '@mui/icons-material/AvTimerRounded';
+import LocalGasStationRoundedIcon from '@mui/icons-material/LocalGasStationRounded';
+import CarCrashRoundedIcon from '@mui/icons-material/CarCrashRounded';
+import EventBusyRoundedIcon from '@mui/icons-material/EventBusyRounded';
+import PaymentsRoundedIcon from '@mui/icons-material/PaymentsRounded';
+
+// The figures of the built-in KPI groups. A figure without an icon shows its name alone.
+const METRIC_ICONS = {
+  'live.vehicles': LocalShippingRoundedIcon,
+  'live.moving': DirectionsCarRoundedIcon,
+  'live.idle': HourglassBottomRoundedIcon,
+  'live.offline': WifiOffRoundedIcon,
+  'live.availability': SensorsRoundedIcon,
+  'summary.distance': RouteOutlinedIcon,
+  'summary.engineHours': AvTimerRoundedIcon,
+  'summary.fuel': LocalGasStationRoundedIcon,
+  'summary.fuelPer100': LocalGasStationRoundedIcon,
+  'summary.maxSpeed': SpeedRoundedIcon,
+  'summary.activeVehicles': LocalShippingRoundedIcon,
+  'events.overspeed': SpeedRoundedIcon,
+  'workOrders.open': BuildRoundedIcon,
+  'incidents.open': CarCrashRoundedIcon,
+  'expiries.expired': EventBusyRoundedIcon,
+  'costs.amount': PaymentsRoundedIcon,
+};
+
+export const metricIcon = (metric) => {
+  const Icon = METRIC_ICONS[metric];
+  return Icon ? <Icon /> : null;
+};
+
 const VIZ_ICONS = {
   kpi: NumbersRoundedIcon,
   meter: SpeedRoundedIcon,

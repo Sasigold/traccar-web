@@ -42,18 +42,18 @@ const useStyles = makeStyles()((theme) => ({
     textOverflow: 'ellipsis',
     whiteSpace: 'nowrap',
   },
+  // The full scale behind every bar, so a short one and a zero read as a share of it.
   track: {
-    height: 12,
+    height: 10,
     display: 'flex',
-    alignItems: 'center',
     minWidth: 0,
+    borderRadius: 5,
+    overflow: 'hidden',
+    backgroundColor: theme.palette.dataviz.track,
   },
   bar: {
-    height: 12,
-    minWidth: 2,
-    // Rounded at the data end only; logical corners flip with the page direction.
-    borderStartEndRadius: 4,
-    borderEndEndRadius: 4,
+    height: '100%',
+    borderRadius: 5,
     transition: `width ${theme.tokens.motion.duration.slow}ms ${theme.tokens.motion.easing.standard}`,
   },
   value: {
@@ -107,6 +107,7 @@ const RankedBars = ({ view, height, onSelect, moreLabel }) => {
               className={classes.bar}
               style={{
                 width: `${(Math.abs(item.value ?? 0) / max) * 100}%`,
+                minWidth: item.value ? 4 : 0,
                 backgroundColor: item.color,
               }}
             />

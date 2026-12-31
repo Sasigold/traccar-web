@@ -37,7 +37,7 @@ const useStyles = makeStyles()((theme) => ({
     display: 'flex',
     alignItems: 'center',
     minWidth: 0,
-    borderRadius: 4,
+    borderRadius: 8,
     overflow: 'hidden',
     paddingInline: theme.spacing(0.75),
     outline: 'none',
@@ -95,7 +95,7 @@ const SegmentedBar = ({ view, width, height, size, onSelect, caption }) => {
                 flexGrow: item.value,
                 flexBasis: 0,
                 backgroundColor: item.color,
-                borderRadius: thick < 20 ? thick / 2 : 4,
+                borderRadius: thick < 20 ? thick / 2 : 8,
                 opacity: active == null || active === index ? 1 : 0.55,
               }}
               role="img"

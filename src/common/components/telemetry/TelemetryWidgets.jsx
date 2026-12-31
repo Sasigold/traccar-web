@@ -174,10 +174,10 @@ const useStyles = makeStyles()((theme) => ({
     flexDirection: 'column',
     gap: theme.spacing(1.25),
     minWidth: 0,
-    padding: theme.spacing(1.75),
+    padding: theme.spacing(1.5),
     borderRadius: theme.tokens.radius.md,
-    border: `1px solid ${theme.palette.surface.border}`,
-    backgroundColor: theme.palette.background.paper,
+    border: '1px solid transparent',
+    backgroundColor: theme.palette.surface.sunken,
     transition: `border-color ${theme.tokens.motion.duration.base}ms ease, transform ${theme.tokens.motion.duration.base}ms ${theme.tokens.motion.easing.standard}`,
     '&:hover': {
       borderColor: theme.palette.surface.borderStrong,
@@ -214,7 +214,7 @@ const useStyles = makeStyles()((theme) => ({
     height: 30,
     flexShrink: 0,
     borderRadius: theme.tokens.radius.sm,
-    backgroundColor: theme.palette.surface.tint,
+    backgroundColor: theme.palette.background.paper,
     color: theme.palette.primary.main,
     '& svg': { fontSize: 18 },
   },
@@ -231,7 +231,7 @@ const useStyles = makeStyles()((theme) => ({
     minWidth: 0,
     fontSize: '0.75rem',
     fontWeight: 500,
-    color: theme.palette.text.secondary,
+    color: theme.palette.surface.textSecondaryOnTint,
     whiteSpace: 'nowrap',
     overflow: 'hidden',
     textOverflow: 'ellipsis',
@@ -263,7 +263,7 @@ const useStyles = makeStyles()((theme) => ({
   tileCaption: {
     fontSize: '0.6875rem',
     fontWeight: 500,
-    color: theme.palette.text.secondary,
+    color: theme.palette.surface.textSecondaryOnTint,
   },
   // Compass -----------------------------------------------------------------
   compass: {

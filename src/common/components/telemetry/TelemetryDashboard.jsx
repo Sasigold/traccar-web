@@ -4,6 +4,7 @@ import { alpha } from '@mui/material/styles';
 import LocalGasStationRoundedIcon from '@mui/icons-material/LocalGasStationRounded';
 import SpeedRoundedIcon from '@mui/icons-material/SpeedRounded';
 import PlaceRoundedIcon from '@mui/icons-material/PlaceRounded';
+import ScheduleRoundedIcon from '@mui/icons-material/ScheduleRounded';
 import NotificationsActiveRoundedIcon from '@mui/icons-material/NotificationsActiveRounded';
 import ToggleOnRoundedIcon from '@mui/icons-material/ToggleOnRounded';
 import AvTimerRoundedIcon from '@mui/icons-material/AvTimerRounded';
@@ -43,6 +44,9 @@ import {
   states,
 } from './telemetryCatalog';
 
+// More readings than this and a section spans the page.
+const WIDE_SECTION = 4;
+
 const speedScale = { kmh: 180, mph: 120, kn: 100 };
 
 const niceMax = (value, base, step) => Math.max(base, Math.ceil((value * 1.1) / step) * step);
@@ -79,24 +83,30 @@ const useStyles = makeStyles()((theme) => ({
     backgroundColor: theme.palette.error.main,
     color: theme.palette.common.white,
   },
+  // Dials on one side, the vehicle's place and time beside them, so the card has no holes.
   hero: {
-    padding: theme.spacing(2.5),
+    display: 'grid',
+    gridTemplateColumns: 'minmax(0, 1fr) minmax(220px, 280px)',
     borderRadius: theme.tokens.radius.lg,
     border: `1px solid ${theme.palette.surface.border}`,
     backgroundColor: theme.palette.background.paper,
-    [theme.breakpoints.down('sm')]: {
-      padding: theme.spacing(2, 1.5),
+    overflow: 'hidden',
+    [theme.breakpoints.down('md')]: {
+      gridTemplateColumns: 'minmax(0, 1fr)',
     },
   },
   gauges: {
     display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
     gap: theme.spacing(2),
-    alignItems: 'end',
+    alignItems: 'start',
+    padding: theme.spacing(2.5),
     [theme.breakpoints.down('sm')]: {
       gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-      gap: theme.spacing(1.5, 1),
-      '& > :first-of-type': { gridColumn: '1 / -1' },
+      gap: theme.spacing(2, 1),
+      padding: theme.spacing(2, 1.5),
+      // The speed takes the full width, and so does a dial left alone on the last row.
+      '& > :first-child, & > :last-child:nth-child(even)': { gridColumn: '1 / -1' },
     },
   },
   gauge: {
@@ -129,12 +139,21 @@ const useStyles = makeStyles()((theme) => ({
   },
   facts: {
     display: 'flex',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    gap: theme.spacing(2),
-    marginTop: theme.spacing(2),
-    paddingTop: theme.spacing(2),
-    borderTop: `1px solid ${theme.palette.surface.border}`,
+    flexDirection: 'column',
+    justifyContent: 'center',
+    gap: theme.spacing(2.5),
+    padding: theme.spacing(2.5),
+    backgroundColor: theme.palette.surface.sunken,
+    borderInlineStart: `1px solid ${theme.palette.surface.border}`,
+    [theme.breakpoints.down('md')]: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      justifyContent: 'flex-start',
+      gap: theme.spacing(2),
+      padding: theme.spacing(2),
+      borderInlineStart: 'none',
+      borderTop: `1px solid ${theme.palette.surface.border}`,
+    },
   },
   fact: {
     display: 'flex',
@@ -142,13 +161,16 @@ const useStyles = makeStyles()((theme) => ({
     gap: theme.spacing(1),
     minWidth: 0,
   },
-  factAddress: {
-    flex: 1,
-    minWidth: 200,
-  },
+  // As wide as the compass, so the three facts share one text edge.
   factIcon: {
-    color: theme.palette.primary.main,
+    display: 'inline-flex',
+    justifyContent: 'center',
+    width: 56,
     flexShrink: 0,
+    color: theme.palette.primary.main,
+    [theme.breakpoints.down('md')]: {
+      width: 'auto',
+    },
   },
   factText: {
     display: 'flex',
@@ -158,7 +180,7 @@ const useStyles = makeStyles()((theme) => ({
   factLabel: {
     fontSize: '0.6875rem',
     fontWeight: 500,
-    color: theme.palette.text.secondary,
+    color: theme.palette.surface.textSecondaryOnTint,
   },
   factValue: {
     fontSize: '0.875rem',
@@ -166,10 +188,30 @@ const useStyles = makeStyles()((theme) => ({
     color: theme.palette.text.primary,
     overflowWrap: 'anywhere',
   },
+  sections: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+    gap: theme.spacing(2),
+    [theme.breakpoints.down('md')]: {
+      gridTemplateColumns: 'minmax(0, 1fr)',
+    },
+  },
   section: {
     display: 'flex',
     flexDirection: 'column',
-    gap: theme.spacing(1.25),
+    gap: theme.spacing(1.5),
+    minWidth: 0,
+    padding: theme.spacing(2),
+    borderRadius: theme.tokens.radius.lg,
+    border: `1px solid ${theme.palette.surface.border}`,
+    backgroundColor: theme.palette.background.paper,
+    [theme.breakpoints.down('sm')]: {
+      padding: theme.spacing(1.5),
+    },
+  },
+  // Many readings, or a last card with no neighbor, take the full row.
+  sectionWide: {
+    gridColumn: '1 / -1',
   },
   sectionTitle: {
     display: 'flex',
@@ -188,19 +230,19 @@ const useStyles = makeStyles()((theme) => ({
   },
   chips: {
     display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
     gap: theme.spacing(1),
     [theme.breakpoints.down('sm')]: {
       gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
     },
   },
   tiles: {
+    flex: 1,
     display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))',
-    gap: theme.spacing(1.25),
+    gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))',
+    gap: theme.spacing(1),
     [theme.breakpoints.down('sm')]: {
       gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-      gap: theme.spacing(1),
     },
   },
   unit: {
@@ -245,7 +287,7 @@ const SpeedGauge = ({ position, device, size = 240, compact }) => {
   );
 };
 
-const FuelGauge = ({ reading, size = 220, compact }) => {
+const FuelGauge = ({ reading, size = 240, compact }) => {
   const { theme } = useStyles();
   const percent = reading.ratio * 100;
   const color =
@@ -259,7 +301,6 @@ const FuelGauge = ({ reading, size = 220, compact }) => {
       value={Math.min(100, Math.max(0, percent))}
       max={100}
       size={size}
-      sweep={200}
       ticks={
         compact
           ? []
@@ -271,22 +312,17 @@ const FuelGauge = ({ reading, size = 220, compact }) => {
               { value: 100, label: 'F' },
             ]
       }
-      minorTicks={compact ? 0 : 16}
+      minorTicks={compact ? 0 : 20}
       zones={[{ from: 0, to: 12, color: theme.palette.error.main }]}
       color={color}
       unit="%"
-      numberSize={compact ? 22 : 36}
+      numberSize={compact ? 22 : 44}
       thickness={compact ? 10 : 12}
-      icon={
-        compact ? null : (
-          <LocalGasStationRoundedIcon sx={{ fontSize: 18, color: 'text.secondary', mb: 0.5 }} />
-        )
-      }
     />
   );
 };
 
-const RpmGauge = ({ rpm, size = 220 }) => {
+const RpmGauge = ({ rpm, size = 240 }) => {
   const { theme } = useStyles();
   const max = niceMax(rpm, 8000, 1000);
   const ticks = Array.from({ length: max / 1000 + 1 }, (_, i) => ({ value: i * 1000, label: i }));
@@ -301,7 +337,8 @@ const RpmGauge = ({ rpm, size = 220 }) => {
       color={rpm >= max * 0.75 ? theme.palette.error.main : undefined}
       unit="RPM ×1000"
       formatValue={(v) => (v / 1000).toFixed(1)}
-      numberSize={36}
+      numberSize={44}
+      thickness={12}
     />
   );
 };
@@ -525,7 +562,7 @@ const Metric = ({ position, item, index, onEdit }) => {
 // `onConfigure(tab)` opens the vehicle settings and `onEditParameter(key)` a
 // single parameter's settings; without them the dashboard is read-only.
 const TelemetryDashboard = ({ position, device, onConfigure, onEditParameter }) => {
-  const { classes } = useStyles();
+  const { classes, cx } = useStyles();
   const t = useTranslation();
   const positionAttributes = usePositionAttributes(t);
   const volumeUnit = useAttributePreference('volumeUnit');
@@ -546,6 +583,22 @@ const TelemetryDashboard = ({ position, device, onConfigure, onEditParameter }) 
   const speedLimit = Number(device?.attributes?.speedLimit || position.attributes.speedLimit);
 
   let tileIndex = 0;
+
+  // Two cards a row; a card with many readings takes a row of its own, and so does one
+  // that would be left without a neighbor.
+  const filled = sections.filter((section) => grouped[section.key].length > 0);
+  const wide = new Set();
+  let open = null;
+  filled.forEach(({ key }) => {
+    if (grouped[key].length > WIDE_SECTION) {
+      wide.add(key);
+      if (open) wide.add(open);
+      open = null;
+    } else {
+      open = open ? null : key;
+    }
+  });
+  if (open) wide.add(open);
 
   return (
     <div className={classes.root}>
@@ -622,8 +675,10 @@ const TelemetryDashboard = ({ position, device, onConfigure, onEditParameter }) 
               </span>
             </span>
           </div>
-          <div className={`${classes.fact} ${classes.factAddress}`}>
-            <PlaceRoundedIcon className={classes.factIcon} />
+          <div className={classes.fact}>
+            <span className={classes.factIcon}>
+              <PlaceRoundedIcon />
+            </span>
             <span className={classes.factText}>
               <span className={classes.factLabel}>{positionAttributes.address?.name}</span>
               <span className={classes.factValue}>
@@ -633,6 +688,9 @@ const TelemetryDashboard = ({ position, device, onConfigure, onEditParameter }) 
           </div>
           {position.fixTime && (
             <div className={classes.fact}>
+              <span className={classes.factIcon}>
+                <ScheduleRoundedIcon />
+              </span>
               <span className={classes.factText}>
                 <span className={classes.factLabel}>{positionAttributes.fixTime?.name}</span>
                 <span className={classes.factValue}>
@@ -680,10 +738,12 @@ const TelemetryDashboard = ({ position, device, onConfigure, onEditParameter }) 
         </section>
       )}
 
-      {sections
-        .filter((section) => grouped[section.key].length > 0)
-        .map((section) => (
-          <section key={section.key} className={classes.section}>
+      <div className={classes.sections}>
+        {filled.map((section) => (
+          <section
+            key={section.key}
+            className={cx(classes.section, wide.has(section.key) && classes.sectionWide)}
+          >
             <Typography variant="h6" component="h2" className={classes.sectionTitle}>
               {section.icon}
               {t(section.title)}
@@ -705,6 +765,7 @@ const TelemetryDashboard = ({ position, device, onConfigure, onEditParameter }) 
             </div>
           </section>
         ))}
+      </div>
     </div>
   );
 };

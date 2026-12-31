@@ -4,7 +4,14 @@ import { Link as RouterLink } from 'react-router-dom';
 import { ButtonBase } from '@mui/material';
 import { visuallyHidden } from '@mui/utils';
 import { makeStyles } from 'tss-react/mui';
+import { alpha } from '@mui/material/styles';
 import TaskAltRoundedIcon from '@mui/icons-material/TaskAltRounded';
+import EventBusyRoundedIcon from '@mui/icons-material/EventBusyRounded';
+import BuildRoundedIcon from '@mui/icons-material/BuildRounded';
+import CarCrashRoundedIcon from '@mui/icons-material/CarCrashRounded';
+import WifiOffRoundedIcon from '@mui/icons-material/WifiOffRounded';
+import ReceiptLongRoundedIcon from '@mui/icons-material/ReceiptLongRounded';
+import ErrorOutlineRoundedIcon from '@mui/icons-material/ErrorOutlineRounded';
 import { useTranslation } from '../../../common/components/LocalizationProvider';
 import EmptyState from '../../../common/components/table/EmptyState';
 import { formatDays } from '../../../common/util/plural';
@@ -20,7 +27,9 @@ import { useSourceRows } from '../useWidgetModel';
 import { WidgetState } from '../WidgetFrame';
 import { capitalize } from '../../../common/util/stringUtils';
 
-const ROW = 52;
+// A row with the gap below it.
+const ROW = 56;
+const ROW_GAP = 6;
 const SUMMARY = 28;
 const MIN_COLUMN = 300;
 
@@ -58,7 +67,7 @@ const useStyles = makeStyles()((theme) => ({
     minHeight: 0,
     overflow: 'hidden',
     display: 'grid',
-    columnGap: theme.spacing(2),
+    gap: theme.spacing(0.75, 1),
     alignContent: 'start',
   },
   row: {
@@ -66,9 +75,10 @@ const useStyles = makeStyles()((theme) => ({
     display: 'flex',
     alignItems: 'center',
     gap: theme.spacing(1.25),
-    minHeight: ROW - 4,
-    padding: theme.spacing(0.5, 0.75),
-    borderRadius: theme.tokens.radius.sm,
+    minHeight: ROW - ROW_GAP,
+    padding: theme.spacing(0.5, 1),
+    border: `1px solid ${theme.palette.surface.border}`,
+    borderRadius: theme.tokens.radius.md,
     textAlign: 'start',
     color: 'inherit',
     '&:hover, &:focus-visible': {
@@ -80,6 +90,16 @@ const useStyles = makeStyles()((theme) => ({
     height: 8,
     borderRadius: '50%',
     flexShrink: 0,
+  },
+  icon: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: 32,
+    height: 32,
+    flexShrink: 0,
+    borderRadius: theme.tokens.radius.sm,
+    '& svg': { fontSize: 18 },
   },
   main: {
     flex: 1,
@@ -103,6 +123,14 @@ const useStyles = makeStyles()((theme) => ({
     whiteSpace: 'nowrap',
   },
 }));
+
+const KIND_ICONS = {
+  expiry: <EventBusyRoundedIcon />,
+  maintenance: <BuildRoundedIcon />,
+  incident: <CarCrashRoundedIcon />,
+  silent: <WifiOffRoundedIcon />,
+  violation: <ReceiptLongRoundedIcon />,
+};
 
 const TONE = { critical: 'error', high: 'warning', medium: 'info' };
 const ready = (data) => (data.status === 'success' ? data.data : []);
@@ -246,7 +274,7 @@ const AttentionWidget = ({ width, height, table }) => {
 
   const counts = attentionCounts(items);
   const columns = Math.max(1, Math.min(3, Math.floor(width / MIN_COLUMN)));
-  const fit = Math.max(1, Math.floor((height - SUMMARY) / ROW)) * columns;
+  const fit = Math.max(1, Math.floor((height - SUMMARY + ROW_GAP) / ROW)) * columns;
   const shown = items.slice(0, fit);
 
   return (
@@ -277,9 +305,15 @@ const AttentionWidget = ({ width, height, table }) => {
           <li key={item.key}>
             <ButtonBase component={RouterLink} to={item.path} className={classes.row} focusRipple>
               <span
-                className={classes.dot}
-                style={{ backgroundColor: chart.tone(TONE[item.level]) }}
-              />
+                className={classes.icon}
+                style={{
+                  backgroundColor: alpha(chart.tone(TONE[item.level]), 0.12),
+                  color: chart.tone(TONE[item.level]),
+                }}
+                aria-hidden
+              >
+                {KIND_ICONS[item.kind] ?? <ErrorOutlineRoundedIcon />}
+              </span>
               <span className={classes.main}>
                 <span className={classes.primary}>
                   <span style={visuallyHidden}>{`${levelLabel(item.level)}: `}</span>

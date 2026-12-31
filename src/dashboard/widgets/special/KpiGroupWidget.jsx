@@ -9,6 +9,7 @@ import { distributeEven } from '../../layout/model';
 import { formatDelta, toDisplay } from '../../data/format';
 import { useLabels } from '../useLabels';
 import { useMetric } from '../useWidgetModel';
+import { metricIcon } from '../icons';
 
 const GAP = 8;
 const MIN_TILE_HEIGHT = 74;
@@ -44,7 +45,7 @@ export const balance = (count, width, height) => {
   return distributeEven(count, rows);
 };
 
-const Metric = ({ metric, compare, width, height, stale }) => {
+const Metric = ({ metric, compare, width, height, basis, stale }) => {
   const t = useTranslation();
   const { unitLabel, displayText, prefs, language } = useLabels();
   const result = useMetric(metric, { compare });
@@ -63,6 +64,7 @@ const Metric = ({ metric, compare, width, height, stale }) => {
   }
   return (
     <StatTile
+      icon={metricIcon(metric)}
       label={result.measure ? t(result.measure.labelKey) : metric}
       value={unavailable ? null : value}
       format={(number) => displayText(number, unit)}
@@ -84,6 +86,7 @@ const Metric = ({ metric, compare, width, height, stale }) => {
       points={result.points?.map((point) => toDisplay(point.value, unit, prefs))}
       width={width}
       height={height}
+      basis={basis}
       stale={stale || result.stale}
       title={title}
     />
@@ -95,6 +98,8 @@ const KpiGroupWidget = ({ metrics, compare, width, height }) => {
   const list = metrics.filter((metric) => DATASETS[metric.split('.')[0]]);
   const rows = balance(list.length, width, height);
   const tileHeight = (height - GAP * (rows.length - 1)) / rows.length;
+  const most = Math.max(...rows);
+  const basis = (width - GAP * (most - 1)) / most;
   let index = 0;
   return (
     <div className={classes.root}>
@@ -106,7 +111,13 @@ const KpiGroupWidget = ({ metrics, compare, width, height }) => {
           <div key={rowIndex} className={classes.row}>
             {slice.map((metric) => (
               <div key={metric} className={classes.cell}>
-                <Metric metric={metric} compare={compare} width={tileWidth} height={tileHeight} />
+                <Metric
+                  metric={metric}
+                  compare={compare}
+                  width={tileWidth}
+                  height={tileHeight}
+                  basis={basis}
+                />
               </div>
             ))}
           </div>

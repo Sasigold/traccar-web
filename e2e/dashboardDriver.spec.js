@@ -33,7 +33,7 @@ test('the dashboard narrows to the vehicles of one driver', async ({ page }) => 
     .filter({ has: page.getByRole('heading', { name: 'הצי עכשיו' }) });
   const vehicles = fleetNow
     .getByText('רכבים', { exact: true })
-    .locator('xpath=following-sibling::*[1]');
+    .locator('xpath=../following-sibling::*[1]');
   await expect(vehicles).not.toHaveText('1');
 
   await page.getByRole('combobox', { name: 'נהג: הרכבים שהיו אצלו בתקופה' }).click();
