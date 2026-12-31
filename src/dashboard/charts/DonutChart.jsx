@@ -92,10 +92,11 @@ const DonutChart = ({ view, width, height, size, variant = 'donut', onSelect, ce
             data={parts}
             dataKey="value"
             nameKey="label"
-            innerRadius={variant === 'donut' ? '64%' : 0}
+            innerRadius={variant === 'donut' ? '74%' : 0}
             outerRadius="100%"
             startAngle={90}
             endAngle={-270}
+            cornerRadius={variant === 'donut' && parts.length > 1 ? 4 : 0}
             stroke={chart.surface}
             strokeWidth={parts.length > 1 ? 2 : 0}
             isAnimationActive={!reducedMotion()}

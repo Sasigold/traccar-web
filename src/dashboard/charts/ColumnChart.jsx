@@ -17,6 +17,8 @@ import TooltipCard from './ChartTooltip';
 import ChartLegend from './ChartLegend';
 import { reducedMotion, useChartTheme } from './chartTheme';
 
+const MAX_BAR = 32;
+
 const LEGEND_HEIGHT = 26;
 
 // Vertical columns for categories or time buckets, optionally stacked by a breakdown.
@@ -113,7 +115,7 @@ const ColumnChart = ({
             }
           }}
         >
-          <CartesianGrid vertical={false} stroke={chart.grid} />
+          <CartesianGrid vertical={false} stroke={chart.grid} strokeDasharray="3 4" />
           <XAxis
             dataKey="label"
             reversed={reversed}
@@ -165,8 +167,8 @@ const ColumnChart = ({
                 fill={entry.color}
                 stroke={chart.surface}
                 strokeWidth={1}
-                maxBarSize={24}
-                radius={index === series.length - 1 ? [4, 4, 0, 0] : 0}
+                maxBarSize={MAX_BAR}
+                radius={index === series.length - 1 ? [6, 6, 0, 0] : 0}
                 isAnimationActive={animate}
                 animationDuration={chart.motion.duration.slow}
               >
@@ -178,8 +180,8 @@ const ColumnChart = ({
           ) : (
             <Bar
               dataKey="value"
-              maxBarSize={24}
-              radius={[4, 4, 0, 0]}
+              maxBarSize={MAX_BAR}
+              radius={[6, 6, 0, 0]}
               isAnimationActive={animate}
               animationDuration={chart.motion.duration.slow}
               style={{ cursor: onSelect ? 'pointer' : 'default' }}
