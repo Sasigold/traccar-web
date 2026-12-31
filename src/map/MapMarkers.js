@@ -7,7 +7,7 @@ import useMapLayer from './core/useMapLayer';
 import { useAttributePreference } from '../common/util/preferences';
 import { useCatchCallback } from '../reactHelper';
 import { findFonts, toMapCoordinates } from './core/mapUtil';
-import { createTrack, retargetTrack, trackCoordinates } from './core/motion';
+import { onPlaybackFrame, playedPosition } from './core/livePlayback';
 import { prefersReducedMotion } from './core/movingIcon';
 import { drawRing, parseRing, ringImageExpression } from './core/clusterRing';
 
@@ -17,6 +17,7 @@ const RING_PULSE_MS = 700;
 
 const toFeature = (marker, coordinates) => {
   const {
+    driving: drivingIcon,
     latitude,
     longitude,
     image,
@@ -26,6 +27,7 @@ const toFeature = (marker, coordinates) => {
     heading,
     ...rest
   } = marker;
+  const driving = coordinates?.driving ? drivingIcon : null;
   const shown = coordinates || { latitude, longitude, course: rotation };
   return {
     type: 'Feature',
@@ -35,11 +37,11 @@ const toFeature = (marker, coordinates) => {
     },
     properties: {
       ...rest,
-      image: image || 'default-neutral',
+      image: driving?.image || image || 'default-neutral',
       title: title || '',
       rotation: (coordinates ? shown.course : rotation) || 0,
       direction: showDirection || false,
-      heading: heading || false,
+      heading: (driving ? driving.heading : heading) || false,
     },
   };
 };
@@ -47,9 +49,9 @@ const toFeature = (marker, coordinates) => {
 const onMouseEnter = () => (map.getCanvas().style.cursor = 'pointer');
 const onMouseLeave = () => (map.getCanvas().style.cursor = '');
 
-// Vehicle markers. With `smooth`, markers glide from one fix to the next: the glide runs in an
-// animation-frame loop that only updates this map source; React renders once per new fix, not
-// per frame. With `ring`, an aqua ring is drawn around every marker of this source (used for the
+// Vehicle markers. With `smooth`, markers drive from one fix to the next (see livePlayback.js):
+// each animation frame only updates this map source; React renders once per new fix, not per
+// frame. With `ring`, an aqua ring is drawn around every marker of this source (used for the
 // selected vehicle) and pulses once each time `ringPulse` changes.
 const MapMarkers = ({
   markers,
@@ -274,10 +276,6 @@ const MapMarkers = ({
     return () => map.off('styleimagemissing', onMissing);
   }, [cluster, ringRadius, theme]);
 
-  // Glide state, kept outside React: one track per device (see motion.js).
-  const tracksRef = useRef(new Map());
-  const animate = smooth && !prefersReducedMotion();
-
   const id = useMapLayer({
     source: cluster
       ? {
@@ -305,75 +303,23 @@ const MapMarkers = ({
     ],
   });
 
-  // New fixes: retarget the tracks from wherever each marker is shown now (nothing jumps), put
-  // the data on the map, and run the glide loop while any marker is between fixes. Also runs
+  // Put the markers on the map, and keep them moving while any vehicle is on its way. Also runs
   // when the layers were rebuilt, since that empties the source.
   useEffect(() => {
-    const tracks = tracksRef.current;
-    const trackKey = (marker) => marker.deviceId ?? marker.id;
-    const now = performance.now();
-    const seen = new Set();
-    markers.forEach((marker) => {
-      const key = trackKey(marker);
-      seen.add(key);
-      const target = {
-        latitude: marker.latitude,
-        longitude: marker.longitude,
-        course: marker.rotation || 0,
-        fixTime: marker.fixTime,
-      };
-      const track = tracks.get(key);
-      if (!track) {
-        tracks.set(key, createTrack(target));
-      } else if (
-        track.target.latitude !== target.latitude ||
-        track.target.longitude !== target.longitude ||
-        track.target.course !== target.course
-      ) {
-        retargetTrack(track, target, now, animate);
-      }
-    });
-    tracks.forEach((_, key) => {
-      if (!seen.has(key)) {
-        tracks.delete(key);
-      }
-    });
-
     const update = (time) => {
       map.getSource(id)?.setData({
         type: 'FeatureCollection',
-        features: markers.map((marker) => {
-          const track = tracks.get(trackKey(marker));
-          return toFeature(marker, track ? trackCoordinates(track, time) : null);
-        }),
+        features: markers.map((marker) =>
+          toFeature(marker, smooth ? playedPosition(marker.deviceId, time) : null),
+        ),
       });
     };
-    const gliding = () => [...tracks.values()].some((track) => track.start != null);
-
-    update(now);
-    let frame = null;
-    const step = (time) => {
-      frame = null;
-      if (!map.getSource(id)) {
-        return;
-      }
-      update(time);
-      if (gliding()) {
-        frame = requestAnimationFrame(step);
-      }
-    };
-    if (animate && gliding()) {
-      frame = requestAnimationFrame(step);
-    }
-    return () => {
-      if (frame != null) {
-        cancelAnimationFrame(frame);
-      }
-    };
+    update(performance.now());
+    return smooth && markers.length ? onPlaybackFrame(update) : undefined;
   }, [
     id,
     markers,
-    animate,
+    smooth,
     showTitles,
     cluster,
     direction,

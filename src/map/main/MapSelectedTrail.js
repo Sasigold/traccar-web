@@ -8,11 +8,35 @@ import { toMapCoordinates } from '../core/mapUtil';
 import { casingLayer } from '../core/lineCasing';
 import fetchOrThrow from '../../common/util/fetchOrThrow';
 import { useAsyncTask } from '../../reactHelper';
+import { map } from '../core/MapView';
+import { onPlaybackFrame, playedRoute } from '../core/livePlayback';
 import { TRAIL_MINUTES, trailPoints } from './trail';
 
 // LIV-12: where the selected vehicle was in the last ten minutes, as a short trail behind it,
 // when live routes are off (the default). Loaded once on selection, then extended by its live
 // positions.
+const trailData = (points, deviceId, now) => {
+  const route = playedRoute(points, deviceId, now);
+  return {
+    type: 'FeatureCollection',
+    features:
+      route.length > 1
+        ? [
+            {
+              type: 'Feature',
+              geometry: {
+                type: 'LineString',
+                coordinates: route.map(([longitude, latitude]) =>
+                  toMapCoordinates(longitude, latitude),
+                ),
+              },
+              properties: {},
+            },
+          ]
+        : [],
+  };
+};
+
 const MapSelectedTrail = () => {
   const theme = useTheme();
   const liveRoutes = useAttributePreference('mapLiveRoutes', 'none');
@@ -48,24 +72,12 @@ const MapSelectedTrail = () => {
     return () => clearInterval(timer);
   }, [enabled]);
 
-  const features = useMemo(() => {
+  const points = useMemo(() => {
     void tick;
-    const points = enabled ? trailPoints(history) : [];
-    return points.length > 1
-      ? [
-          {
-            type: 'Feature',
-            geometry: {
-              type: 'LineString',
-              coordinates: points.map((point) => toMapCoordinates(point.longitude, point.latitude)),
-            },
-            properties: {},
-          },
-        ]
-      : [];
+    return enabled ? trailPoints(history).map((it) => [it.longitude, it.latitude, it.fixTime]) : [];
   }, [enabled, history, tick]);
 
-  useMapLayer({
+  const id = useMapLayer({
     layers: [
       casingLayer(theme),
       {
@@ -79,9 +91,14 @@ const MapSelectedTrail = () => {
       },
     ],
     layersDeps: [theme.palette.mode],
-    data: { type: 'FeatureCollection', features },
-    dataDeps: [features],
   });
+
+  // The trail ends at the vehicle as it is shown now, and grows with it.
+  useEffect(() => {
+    const update = (now) => map.getSource(id)?.setData(trailData(points, selectedId, now));
+    update(performance.now());
+    return points.length ? onPlaybackFrame(update) : undefined;
+  }, [id, points, selectedId, theme.palette.mode]);
 
   return null;
 };

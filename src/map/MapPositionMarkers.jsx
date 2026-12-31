@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useSelector } from 'react-redux';
 import { map } from './core/MapView';
 import MapMarkers from './MapMarkers';
@@ -7,9 +7,11 @@ import { deviceIconKey, isDeviceMoving, isHeadingIcon } from './core/preloadImag
 import { useAttributePreference } from '../common/util/preferences';
 import { fromMapCoordinates } from './core/mapUtil';
 import { useStableArray } from '../common/util/stableArray';
-import { setMovingAnimation } from './core/movingIcon';
+import { prefersReducedMotion, setMovingAnimation } from './core/movingIcon';
+import { playPositions } from './core/livePlayback';
 
 const SMOOTH_LIMIT = 300;
+const NO_POSITIONS = [];
 
 const MapPositionMarkers = ({
   positions,
@@ -77,12 +79,16 @@ const MapPositionMarkers = ({
       );
       // A top-down vehicle already shows where it is heading; it needs no direction arrow.
       const heading = isHeadingIcon(iconKey);
+      // The vehicle is shown a few seconds late: until it stops on screen it keeps the driving
+      // icon, also when its latest report already says that it is parked.
+      const drivingKey = deviceIconKey(device.category, showStatus);
       return {
         id: position.id,
         deviceId: position.deviceId,
         latitude: position.latitude,
         longitude: position.longitude,
         image: `${iconKey}-${color}`,
+        driving: { image: `${drivingKey}-${color}`, heading: isHeadingIcon(drivingKey) },
         // LIV-29: counted by the clusters (their ring shows the state of most of their vehicles).
         status: device.status || 'unknown',
         // LIV-29: a vehicle whose latest position carries an alarm marks its cluster.
@@ -128,14 +134,30 @@ const MapPositionMarkers = ({
       [markers, selectedDeviceId],
     ),
   );
-  // Gliding every marker costs a map update per frame; above this many it is switched off, and
-  // so is the animation of the driving icon (a repaint of the whole map 15 times a second).
+  // Moving every marker costs a map update per frame; above this many only the selected vehicle
+  // moves smoothly, and the animation of the driving icon (a repaint of the whole map 15 times a
+  // second) is switched off.
   const glide = Boolean(smooth) && markers.length <= SMOOTH_LIMIT;
   const fewMarkers = markers.length <= SMOOTH_LIMIT;
   useEffect(() => {
     setMovingAnimation(fewMarkers);
   }, [fewMarkers]);
   useEffect(() => () => setMovingAnimation(true), []);
+
+  // A layout effect: the markers, camera and trails read the new fixes in their own effects.
+  const animate = Boolean(smooth) && !prefersReducedMotion();
+  const shownPositions = useStableArray(
+    animate
+      ? positions.filter(
+          (it) =>
+            devices.hasOwnProperty(it.deviceId) && (glide || it.deviceId === selectedDeviceId),
+        )
+      : NO_POSITIONS,
+  );
+  useLayoutEffect(() => {
+    if (animate) playPositions(shownPositions);
+  }, [animate, shownPositions]);
+  useLayoutEffect(() => (animate ? () => playPositions([]) : undefined), [animate]);
 
   const onClick = useCallback(
     (properties) => onMarkerClick?.(properties.id, properties.deviceId),
@@ -160,7 +182,7 @@ const MapPositionMarkers = ({
         direction
         onClick={onClick}
         disabled={disabled}
-        smooth={glide}
+        smooth={Boolean(smooth)}
         ring={Boolean(selectionRing)}
         ringPulse={selectTime}
       />

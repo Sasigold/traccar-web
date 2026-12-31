@@ -103,7 +103,8 @@ const MainMap = ({ filteredPositions, selectedPosition }) => {
           onMarkerHover={desktop ? onMarkerHover : undefined}
           selectedPosition={selectedPosition}
           showStatus
-          smooth
+          // A past moment is shown as it was, at once.
+          smooth={!rewound}
           selectionRing
           disabled={rulerActive}
         />
