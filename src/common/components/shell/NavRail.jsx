@@ -189,7 +189,7 @@ const useStyles = makeStyles()((theme, { collapsed }) => ({
   },
 }));
 
-const RailLink = ({ item, classes, cx, collapsed, placement }) => {
+const RailLink = ({ item, classes, cx, collapsed, placement, onClick }) => {
   const t = useTranslation();
   const Icon = item.icon;
   const target = item.href
@@ -198,6 +198,7 @@ const RailLink = ({ item, classes, cx, collapsed, placement }) => {
   const button = (
     <ButtonBase
       {...target}
+      onClick={onClick}
       className={cx(classes.item, item.selected && classes.selected)}
       aria-current={item.selected ? 'page' : undefined}
       aria-label={collapsed ? t(item.titleKey) : undefined}
@@ -405,7 +406,11 @@ const NavRail = () => {
         )}
       </div>
       <div className={classes.footer}>
-        {!drilled && footer.map((item) => <RailLink key={item.key} {...shared} item={item} />)}
+        {!drilled &&
+          footer.map((item) => (
+            // Choosing the area again brings its pages back, also from one of its pages.
+            <RailLink key={item.key} {...shared} item={item} onClick={() => setLeftArea(null)} />
+          ))}
         <Tooltip
           title={collapsed ? t('shellExpandMenu') : t('shellCollapseMenu')}
           placement={placement}

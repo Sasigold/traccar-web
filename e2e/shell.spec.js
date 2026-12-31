@@ -29,3 +29,31 @@ test('hovering a navigation item loads its screen ahead', async ({ page, isMobil
   await page.getByRole('navigation').getByRole('link', { name: 'דשבורד' }).hover();
   await request;
 });
+
+test('an area left with "back" opens again from the foot of the rail', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'the rail is a desktop navigation');
+  await gotoReady(page, '/settings/preferences');
+  const rail = page.locator('.app-rail');
+  await rail.getByRole('button', { name: 'חזרה לתפריט הראשי' }).click();
+  await expect(rail.getByRole('link', { name: 'העדפות' })).toHaveCount(0);
+  await rail.getByRole('link', { name: 'הגדרות', exact: true }).click();
+  await expect(rail.getByRole('link', { name: 'העדפות' })).toBeVisible();
+});
+
+test('without the rail, the pages of an area open from the header', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'phones always have the drawer');
+  await page.route('**/api/server', async (route) => {
+    const response = await route.fetch();
+    const server = await response.json();
+    await route.fulfill({
+      json: { ...server, attributes: { ...server.attributes, 'ui.disableTabs': true } },
+    });
+  });
+  await gotoReady(page, '/settings/preferences');
+  await expect(page.locator('.app-rail')).toHaveCount(0);
+  await page.getByRole('button', { name: 'פתיחת התפריט' }).click();
+  await expect(page.getByRole('link', { name: 'העדפות' })).toBeVisible();
+});

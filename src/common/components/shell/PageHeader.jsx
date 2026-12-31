@@ -148,7 +148,7 @@ const PageHeader = ({ breadcrumbs, title, description, actions, onOpenMenu, back
         )}
       </div>
       {actions && <div className={classes.actions}>{actions}</div>}
-      {!desktop && onOpenMenu && (
+      {onOpenMenu && (
         <Tooltip title={t('shellOpenMenu')}>
           <IconButton edge="end" onClick={onOpenMenu} aria-label={t('shellOpenMenu')}>
             <MenuOpenRoundedIcon />
