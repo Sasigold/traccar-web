@@ -44,6 +44,7 @@ const useStyles = makeStyles()((theme) => ({
   },
   action: {
     width: '1%',
+    whiteSpace: 'nowrap',
   },
 }));
 

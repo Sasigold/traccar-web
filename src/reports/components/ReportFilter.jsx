@@ -17,11 +17,12 @@ import {
 } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import dayjs from 'dayjs';
+import TuneRoundedIcon from '@mui/icons-material/TuneRounded';
 import EventRepeatRoundedIcon from '@mui/icons-material/EventRepeatRounded';
 import BookmarkAddRoundedIcon from '@mui/icons-material/BookmarkAddRounded';
 import usePersistedState from '../../common/util/usePersistedState';
 import { addSavedReport, reportOptions, savedReportView } from '../common/savedReports';
-import ReportColumnsContext from './reportColumns';
+import ReportColumnsContext, { ReportFilterOptionsContext } from './reportColumns';
 import { useTranslation } from '../../common/components/LocalizationProvider';
 import useReportStyles from '../common/useReportStyles';
 import SplitButton from '../../common/components/SplitButton';
@@ -115,6 +116,12 @@ const ReportFilter = ({
     }
   }, [from, to, urlPeriod]);
 
+  const [optionsSlot, setOptionsSlot] = useState(null);
+  // On a phone a filter that has done its job folds to one line, so the results come first.
+  const [foldChoice, setFoldChoice] = useState(null);
+  const devices = useSelector((state) => state.devices.items);
+  const groups = useSelector((state) => state.groups.items);
+
   const [scheduling, setScheduling] = useState(false);
   // REP-09: this report, these vehicles and this period preset, under a name.
   const [savedReports, setSavedReports] = usePersistedState('savedReports', []);
@@ -198,6 +205,9 @@ const ReportFilter = ({
   const span = validRange ? selectedTo.diff(selectedFrom, 'day', true) : Infinity;
   const vehicleCount = deviceIds.filter((it) => it !== 'all').length + groupIds.length * 10;
   const cheap = autoRun && !disabled && span <= 7 && vehicleCount <= 20;
+  // Arriving with everything chosen (a link, a saved view, a vehicle's menu) counts as done.
+  const [arrivedReady] = useState(() => Boolean(from && to) || cheap);
+  const folded = foldChoice ?? arrivedReady;
   const showReportRef = useRef(null);
   useEffect(() => {
     if (!cheap || (shownFor ? !stale : Boolean(from && to))) return undefined;
@@ -264,9 +274,20 @@ const ReportFilter = ({
       case 'json':
       default:
         showReport();
+        setFoldChoice(true);
         break;
     }
   };
+
+  const chosen = deviceIds.filter((it) => it !== 'all');
+  const chosenLabel = [
+    ...groupIds.map((id) => groups[id]?.name),
+    chosen.length === 1
+      ? devices[chosen[0]]?.name
+      : chosen.length > 1 && t('exportVehiclesCount').replace('{0}', chosen.length),
+  ]
+    .filter(Boolean)
+    .join(', ');
 
   let hint = null;
   if (deviceType === 'multiple') {
@@ -277,217 +298,229 @@ const ReportFilter = ({
 
   return (
     <ReportColumnsContext value={columnsRef}>
-      <div className={classes.filter} ref={rootRef}>
-        <PrintHeader
-          title={reportName ? t(reportName) : ''}
-          from={from}
-          to={to}
-          deviceIds={deviceIds}
-          groupIds={groupIds}
-        />
-        {deviceType !== 'none' && (
-          <div
-            className={`${classes.filterItem} wide`}
-            style={{ flex: '2 1 240px', maxWidth: 420 }}
+      <ReportFilterOptionsContext value={optionsSlot}>
+        <div className={classes.filter} ref={rootRef} data-folded={folded}>
+          <Button
+            fullWidth
+            className={classes.filterSummary}
+            onClick={() => setFoldChoice(false)}
+            endIcon={<TuneRoundedIcon />}
+            aria-expanded={!folded}
           >
-            {/* REP-05: one picker for vehicles and groups, with search by plate. */}
-            <VehiclePicker
-              label={t(deviceType === 'multiple' ? 'deviceTitle' : 'reportDevice')}
-              multiple={deviceType === 'multiple'}
-              value={{ deviceIds, groupIds: deviceType === 'multiple' ? groupIds : [] }}
-              onChange={(selection) => {
-                const newParams = new URLSearchParams(searchParams);
-                ['deviceId', 'groupId', 'from', 'to'].forEach((key) => newParams.delete(key));
-                selection.deviceIds.forEach((id) => newParams.append('deviceId', id));
-                selection.groupIds.forEach((id) => newParams.append('groupId', id));
-                setSearchParams(newParams, { replace: true });
-              }}
-            />
-          </div>
-        )}
-        <>
-          <div
-            className={`${classes.filterItem} wide`}
-            style={{ flex: '1.4 1 230px', maxWidth: 320 }}
-          >
-            <FormControl fullWidth>
-              <InputLabel id="report-filter-report-period-label" shrink>
-                {t('reportPeriod')}
-              </InputLabel>
-              <Select
-                labelId="report-filter-report-period-label"
-                label={t('reportPeriod')}
-                value=""
-                displayEmpty
-                renderValue={() => periodLabel}
-                onChange={(e) => {
-                  setPeriod(e.target.value);
-                  if (e.target.value !== 'custom') {
-                    setRange(getPeriodRange(e.target.value));
-                  }
-                }}
-                startAdornment={
-                  <InputAdornment position="start">
-                    <IconButton
-                      edge="start"
-                      size="small"
-                      disabled={loading || !validRange}
-                      onClick={() => shiftPeriod(-1)}
-                      aria-label={t('a11yPreviousPeriod')}
-                    >
-                      <PreviousPeriodIcon />
-                    </IconButton>
-                  </InputAdornment>
-                }
-                endAdornment={
-                  <InputAdornment position="end">
-                    <IconButton
-                      edge="end"
-                      size="small"
-                      disabled={loading || !validRange || nextInFuture}
-                      onClick={() => shiftPeriod(1)}
-                      aria-label={t('a11yNextPeriod')}
-                    >
-                      <NextPeriodIcon />
-                    </IconButton>
-                  </InputAdornment>
-                }
-              >
-                {PERIODS.map((value) => (
-                  <MenuItem key={value} value={value}>
-                    {t(PERIOD_KEYS[value])}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-          </div>
-          {period === 'custom' && (
+            <span>{[chosenLabel, periodLabel].filter(Boolean).join(' · ')}</span>
+          </Button>
+          <PrintHeader
+            title={reportName ? t(reportName) : ''}
+            from={from}
+            to={to}
+            deviceIds={deviceIds}
+            groupIds={groupIds}
+          />
+          {deviceType !== 'none' && (
             <div
               className={`${classes.filterItem} wide`}
-              style={{ flex: '2 1 300px', maxWidth: 460 }}
+              style={{ flex: '2 1 240px', maxWidth: 420 }}
             >
-              <DateRangeField
-                withTime
-                label={t('reportPeriod')}
-                from={
-                  range[0] && selectedFrom.isValid()
-                    ? selectedFrom.locale('en').format('YYYY-MM-DDTHH:mm')
-                    : ''
-                }
-                to={
-                  range[1] && selectedTo.isValid()
-                    ? selectedTo.locale('en').format('YYYY-MM-DDTHH:mm')
-                    : ''
-                }
-                onChange={(_from, _to, { from: start, to: end }) =>
-                  setRange([
-                    start ? start.toISOString() : '',
-                    end ? end.endOf('minute').toISOString() : '',
-                  ])
-                }
-                fullWidth
+              {/* REP-05: one picker for vehicles and groups, with search by plate. */}
+              <VehiclePicker
+                label={t(deviceType === 'multiple' ? 'deviceTitle' : 'reportDevice')}
+                multiple={deviceType === 'multiple'}
+                value={{ deviceIds, groupIds: deviceType === 'multiple' ? groupIds : [] }}
+                onChange={(selection) => {
+                  const newParams = new URLSearchParams(searchParams);
+                  ['deviceId', 'groupId', 'from', 'to'].forEach((key) => newParams.delete(key));
+                  selection.deviceIds.forEach((id) => newParams.append('deviceId', id));
+                  selection.groupIds.forEach((id) => newParams.append('groupId', id));
+                  setSearchParams(newParams, { replace: true });
+                }}
               />
             </div>
           )}
-        </>
-        {children}
-        <div className={classes.filterRun}>
-          {Object.keys(options).length === 1 ? (
-            <Button
-              fullWidth
-              variant="contained"
-              color="primary"
-              disabled={disabled}
-              onClick={onClick}
+          <>
+            <div
+              className={`${classes.filterItem} wide`}
+              style={{ flex: '1.4 1 230px', maxWidth: 320 }}
             >
-              <Typography variant="button" noWrap>
-                {t(loading ? 'sharedLoading' : 'reportShow')}
-              </Typography>
-            </Button>
-          ) : (
-            <SplitButton
-              fullWidth
-              variant="contained"
-              color="primary"
-              disabled={disabled}
-              onClick={onClick}
-              selected={selectedOption}
-              setSelected={onSelected}
-              options={options}
+              <FormControl fullWidth>
+                <InputLabel id="report-filter-report-period-label" shrink>
+                  {t('reportPeriod')}
+                </InputLabel>
+                <Select
+                  labelId="report-filter-report-period-label"
+                  label={t('reportPeriod')}
+                  value=""
+                  displayEmpty
+                  renderValue={() => periodLabel}
+                  onChange={(e) => {
+                    setPeriod(e.target.value);
+                    if (e.target.value !== 'custom') {
+                      setRange(getPeriodRange(e.target.value));
+                    }
+                  }}
+                  startAdornment={
+                    <InputAdornment position="start">
+                      <IconButton
+                        edge="start"
+                        size="small"
+                        disabled={loading || !validRange}
+                        onClick={() => shiftPeriod(-1)}
+                        aria-label={t('a11yPreviousPeriod')}
+                      >
+                        <PreviousPeriodIcon />
+                      </IconButton>
+                    </InputAdornment>
+                  }
+                  endAdornment={
+                    <InputAdornment position="end">
+                      <IconButton
+                        edge="end"
+                        size="small"
+                        disabled={loading || !validRange || nextInFuture}
+                        onClick={() => shiftPeriod(1)}
+                        aria-label={t('a11yNextPeriod')}
+                      >
+                        <NextPeriodIcon />
+                      </IconButton>
+                    </InputAdornment>
+                  }
+                >
+                  {PERIODS.map((value) => (
+                    <MenuItem key={value} value={value}>
+                      {t(PERIOD_KEYS[value])}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            </div>
+            {period === 'custom' && (
+              <div
+                className={`${classes.filterItem} wide`}
+                style={{ flex: '2 1 300px', maxWidth: 460 }}
+              >
+                <DateRangeField
+                  withTime
+                  label={t('reportPeriod')}
+                  from={
+                    range[0] && selectedFrom.isValid()
+                      ? selectedFrom.locale('en').format('YYYY-MM-DDTHH:mm')
+                      : ''
+                  }
+                  to={
+                    range[1] && selectedTo.isValid()
+                      ? selectedTo.locale('en').format('YYYY-MM-DDTHH:mm')
+                      : ''
+                  }
+                  onChange={(_from, _to, { from: start, to: end }) =>
+                    setRange([
+                      start ? start.toISOString() : '',
+                      end ? end.endOf('minute').toISOString() : '',
+                    ])
+                  }
+                  fullWidth
+                />
+              </div>
+            )}
+          </>
+          {children}
+          <div className={classes.filterRun}>
+            {Object.keys(options).length === 1 ? (
+              <Button
+                fullWidth
+                variant="contained"
+                color="primary"
+                disabled={disabled}
+                onClick={onClick}
+              >
+                <Typography variant="button" noWrap>
+                  {t(loading ? 'sharedLoading' : 'reportShow')}
+                </Typography>
+              </Button>
+            ) : (
+              <SplitButton
+                fullWidth
+                variant="contained"
+                color="primary"
+                disabled={disabled}
+                onClick={onClick}
+                selected={selectedOption}
+                setSelected={onSelected}
+                options={options}
+              />
+            )}
+          </div>
+          {/* What the report shows, and what can be done with this filter besides showing it. */}
+          <div className={classes.filterFoot}>
+            <ReportIntro hint={shownFor ? null : hint} className={classes.filterIntro} />
+            <div ref={setOptionsSlot} className={classes.filterOptions} />
+            {onSchedule && !readonly && (
+              <Button
+                size="small"
+                startIcon={<EventRepeatRoundedIcon />}
+                disabled={!deviceIds.filter((it) => it !== 'all').length && !groupIds.length}
+                onClick={() => setScheduling(true)}
+              >
+                {t('reportScheduleButton')}
+              </Button>
+            )}
+            {deviceType !== 'none' && (
+              <Button
+                size="small"
+                startIcon={<BookmarkAddRoundedIcon />}
+                disabled={!deviceIds.length && !groupIds.length}
+                onClick={() => setViewName(reportName ? t(reportName) : '')}
+              >
+                {t('reportSaveView')}
+              </Button>
+            )}
+          </div>
+          {viewName !== null && (
+            <Dialog open onClose={() => setViewName(null)} fullWidth maxWidth="xs">
+              <DialogTitle>{t('reportSaveView')}</DialogTitle>
+              <DialogContent>
+                <TextField
+                  autoFocus
+                  fullWidth
+                  margin="dense"
+                  label={t('viewName')}
+                  helperText={t('reportSaveViewHint')}
+                  value={viewName}
+                  onChange={(event) => setViewName(event.target.value)}
+                  slotProps={{ htmlInput: { maxLength: 60 } }}
+                />
+              </DialogContent>
+              <DialogActions>
+                <Button onClick={() => setViewName(null)}>{t('sharedCancel')}</Button>
+                <Button onClick={saveView} disabled={!viewName.trim()}>
+                  {t('sharedSave')}
+                </Button>
+              </DialogActions>
+            </Dialog>
+          )}
+          {stale && (
+            <div className={classes.staleBar} role="status">
+              <Typography variant="body2">{t('reportFilterChanged')}</Typography>
+              <Button size="small" variant="outlined" onClick={showReport} disabled={disabled}>
+                {t('reportUpdate')}
+              </Button>
+            </div>
+          )}
+          {scheduling && (
+            <ScheduleDialog
+              title={t('reportScheduleButton')}
+              defaultName={reportName ? t(reportName) : ''}
+              onClose={() => setScheduling(false)}
+              onSave={async (schedule) => {
+                await onSchedule(
+                  deviceIds.filter((it) => it !== 'all'),
+                  groupIds,
+                  schedule,
+                );
+                setScheduling(false);
+              }}
             />
           )}
         </div>
-        {/* What the report shows, and what can be done with this filter besides showing it. */}
-        <div className={classes.filterFoot}>
-          <ReportIntro hint={shownFor ? null : hint} className={classes.filterIntro} />
-          {onSchedule && !readonly && (
-            <Button
-              size="small"
-              startIcon={<EventRepeatRoundedIcon />}
-              disabled={!deviceIds.filter((it) => it !== 'all').length && !groupIds.length}
-              onClick={() => setScheduling(true)}
-            >
-              {t('reportScheduleButton')}
-            </Button>
-          )}
-          {deviceType !== 'none' && (
-            <Button
-              size="small"
-              startIcon={<BookmarkAddRoundedIcon />}
-              disabled={!deviceIds.length && !groupIds.length}
-              onClick={() => setViewName(reportName ? t(reportName) : '')}
-            >
-              {t('reportSaveView')}
-            </Button>
-          )}
-        </div>
-        {viewName !== null && (
-          <Dialog open onClose={() => setViewName(null)} fullWidth maxWidth="xs">
-            <DialogTitle>{t('reportSaveView')}</DialogTitle>
-            <DialogContent>
-              <TextField
-                autoFocus
-                fullWidth
-                margin="dense"
-                label={t('viewName')}
-                helperText={t('reportSaveViewHint')}
-                value={viewName}
-                onChange={(event) => setViewName(event.target.value)}
-                slotProps={{ htmlInput: { maxLength: 60 } }}
-              />
-            </DialogContent>
-            <DialogActions>
-              <Button onClick={() => setViewName(null)}>{t('sharedCancel')}</Button>
-              <Button onClick={saveView} disabled={!viewName.trim()}>
-                {t('sharedSave')}
-              </Button>
-            </DialogActions>
-          </Dialog>
-        )}
-        {stale && (
-          <div className={classes.staleBar} role="status">
-            <Typography variant="body2">{t('reportFilterChanged')}</Typography>
-            <Button size="small" variant="outlined" onClick={showReport} disabled={disabled}>
-              {t('reportUpdate')}
-            </Button>
-          </div>
-        )}
-        {scheduling && (
-          <ScheduleDialog
-            title={t('reportScheduleButton')}
-            defaultName={reportName ? t(reportName) : ''}
-            onClose={() => setScheduling(false)}
-            onSave={async (schedule) => {
-              await onSchedule(
-                deviceIds.filter((it) => it !== 'all'),
-                groupIds,
-                schedule,
-              );
-              setScheduling(false);
-            }}
-          />
-        )}
-      </div>
+      </ReportFilterOptionsContext>
     </ReportColumnsContext>
   );
 };

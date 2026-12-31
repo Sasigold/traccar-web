@@ -54,7 +54,7 @@ const useStyles = makeStyles()((theme) => ({
     padding: theme.spacing(0, 3, 3),
     maxWidth: 820,
     [theme.breakpoints.down('md')]: {
-      padding: theme.spacing(0, 2, 2),
+      padding: theme.spacing(2),
     },
   },
   card: {

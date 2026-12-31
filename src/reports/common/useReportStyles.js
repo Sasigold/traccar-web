@@ -130,6 +130,15 @@ export default makeStyles()((theme) => ({
     [theme.breakpoints.down('md')]: {
       margin: theme.spacing(1.5, 2),
     },
+    [theme.breakpoints.down('sm')]: {
+      '&[data-folded="true"]': {
+        padding: 0,
+        gap: 0,
+        '& > *': { display: 'none' },
+        '& > button': { display: 'flex' },
+        '& > [role="status"]': { display: 'flex', margin: theme.spacing(0, 1.5, 1.5) },
+      },
+    },
     // REP-16: on paper only the print header of the filter remains.
     '@media print': {
       display: 'block !important',
@@ -144,7 +153,7 @@ export default makeStyles()((theme) => ({
   },
   filterItem: {
     minWidth: 0,
-    flex: `1 1 ${theme.dimensions.filterFormWidth}`,
+    flex: '1 1 150px',
     maxWidth: 260,
     [theme.breakpoints.down('md')]: {
       flexBasis: 'calc(50% - 6px)',
@@ -181,6 +190,28 @@ export default makeStyles()((theme) => ({
     [theme.breakpoints.down('md')]: {
       flexWrap: 'wrap',
       padding: theme.spacing(1),
+    },
+  },
+  filterOptions: {
+    flexShrink: 0,
+    '&:empty': { display: 'none' },
+    [theme.breakpoints.down('md')]: {
+      flexBasis: '100%',
+      paddingInline: theme.spacing(0.5),
+    },
+  },
+  // Phones only: the whole filter as one line, pressed to change it.
+  filterSummary: {
+    display: 'none',
+    justifyContent: 'space-between',
+    minHeight: 48,
+    fontWeight: 600,
+    textAlign: 'start',
+    '& > span:first-of-type': {
+      minWidth: 0,
+      overflow: 'hidden',
+      textOverflow: 'ellipsis',
+      whiteSpace: 'nowrap',
     },
   },
   filterIntro: {

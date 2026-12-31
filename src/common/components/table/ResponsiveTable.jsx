@@ -51,7 +51,7 @@ const useStyles = makeStyles()((theme) => ({
       color: theme.palette.text.secondary,
     },
     // The first labelled cell is the card title (usually the name), shown without its label.
-    '& > tbody > tr > td[data-first]': {
+    '& > tbody > tr > td[data-first], & > tfoot > tr > td[data-first]': {
       gridColumn: '1 / -1',
       fontWeight: 600,
       fontSize: '0.9375rem',
@@ -91,8 +91,16 @@ const useStyles = makeStyles()((theme) => ({
       gridColumn: '1 / -1',
       alignItems: 'stretch',
     },
-    '& > tbody > tr > td[data-empty]': {
+    '& > tbody > tr > td[data-empty], & > tfoot > tr > td[data-empty], & > tfoot > tr > td:empty': {
       display: 'none',
+    },
+    // The totals are one tinted card that scrolls with the rest, not cells held at the bottom.
+    '& > tfoot > tr': {
+      backgroundColor: theme.palette.surface.tint,
+    },
+    '& > tfoot > tr > td': {
+      position: 'static !important',
+      backgroundColor: 'transparent !important',
     },
   },
 }));

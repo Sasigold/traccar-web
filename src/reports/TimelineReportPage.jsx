@@ -31,7 +31,7 @@ const useStyles = makeStyles()((theme) => ({
     gap: theme.spacing(2),
     padding: theme.spacing(0, 3, 3),
     [theme.breakpoints.down('md')]: {
-      padding: theme.spacing(0, 2, 2),
+      padding: theme.spacing(2),
     },
   },
   controls: {

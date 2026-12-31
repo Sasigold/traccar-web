@@ -44,9 +44,11 @@ const useStyles = makeStyles()((theme) => ({
     display: 'flex',
     gap: theme.spacing(1),
     flexWrap: 'wrap',
+    [theme.breakpoints.down('md')]: { flexWrap: 'nowrap' },
   },
   select: {
     minWidth: 170,
+    [theme.breakpoints.down('md')]: { minWidth: 0, flex: '1 1 0' },
   },
   status: {
     display: 'flex',

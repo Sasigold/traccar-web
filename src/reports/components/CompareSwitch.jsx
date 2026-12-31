@@ -1,21 +1,27 @@
+import { use } from 'react';
+import { createPortal } from 'react-dom';
 import { FormControlLabel, Switch } from '@mui/material';
 import { useTranslation } from '../../common/components/LocalizationProvider';
-import useReportStyles from '../common/useReportStyles';
+import { ReportFilterOptionsContext } from './reportColumns';
 
-// REP-09: "compare with the previous period" in a report's filter.
+// REP-09: "compare with the previous period" in a report's filter. It sits on the line under the
+// fields, so the fields and the main action keep one row.
 const CompareSwitch = ({ checked, onChange }) => {
-  const { classes } = useReportStyles();
   const t = useTranslation();
+  const slot = use(ReportFilterOptionsContext);
   return (
-    <div
-      className={`${classes.filterItem} wide`}
-      style={{ flex: '0 1 auto', whiteSpace: 'nowrap' }}
-    >
+    slot &&
+    createPortal(
       <FormControlLabel
-        control={<Switch checked={checked} onChange={(e) => onChange(e.target.checked)} />}
+        sx={{ whiteSpace: 'nowrap', marginInline: 0.5 }}
+        slotProps={{ typography: { variant: 'body2' } }}
+        control={
+          <Switch size="small" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+        }
         label={t('reportComparePrevious')}
-      />
-    </div>
+      />,
+      slot,
+    )
   );
 };
 
