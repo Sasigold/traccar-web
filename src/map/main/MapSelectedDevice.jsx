@@ -19,7 +19,7 @@ import { map } from '../core/MapView';
 import { usePrevious } from '../../reactHelper';
 import { useAttributePreference } from '../../common/util/preferences';
 import { toMapCoordinates } from '../core/mapUtil';
-import { createTrack, retargetTrack, trackCoordinates } from '../core/motion';
+import { onPlaybackFrame, playedPosition } from '../core/livePlayback';
 import { prefersReducedMotion } from '../core/movingIcon';
 
 const useStyles = makeStyles()((theme) => ({
@@ -61,8 +61,8 @@ const useStyles = makeStyles()((theme) => ({
 const PAN_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']);
 
 // Selecting a vehicle (on the map or in the list) locks the camera onto it: the map slides under
-// the vehicle so it stays at the same spot on screen, frame by frame, in step with the marker's
-// glide (both are fed the same fixes, see motion.js). Zooming and rotating keep the lock; dragging
+// the vehicle so it stays at the same spot on screen, frame by frame, in step with the marker
+// (both read the same playback, see livePlayback.js). Zooming and rotating keep the lock; dragging
 // the map with one finger or the mouse, or panning it with the arrow keys, releases it; the "back
 // to vehicle" button that then appears (or selecting the vehicle again) re-locks. Closing the
 // vehicle card keeps the lock, and a "following …" pill says so. Its ✕, Esc (when no dialog or
@@ -86,8 +86,8 @@ const MapSelectedDevice = () => {
   const position = useLivePosition(currentId);
 
   const followingRef = useRef(false);
-  const trackRef = useRef(null);
-  const frameRef = useRef(null);
+  const positionRef = useRef(null); // the latest position, once the vehicle was centered
+  const stopRef = useRef(null);
   // Vertical screen offset of the followed vehicle from the map's center: the middle of the part
   // of the map the vehicle card leaves uncovered, wherever the card sits (see statusCardArea).
   const offsetRef = useRef(0);
@@ -107,38 +107,28 @@ const MapSelectedDevice = () => {
     }
   };
 
-  const shownCoordinates = () =>
-    trackRef.current &&
-    (trackCoordinates(trackRef.current, performance.now()) ?? trackRef.current.target);
+  const shownCoordinates = (now) =>
+    playedPosition(positionRef.current.deviceId, now) ?? positionRef.current;
 
   const stopLoop = () => {
-    if (frameRef.current != null) {
-      cancelAnimationFrame(frameRef.current);
-      frameRef.current = null;
-    }
+    stopRef.current?.();
+    stopRef.current = null;
   };
 
-  // Per-frame follow while the vehicle glides. Frames where the map is already moving (the
+  // Per-frame follow while the vehicle moves. Frames where the map is already moving (the
   // fly-in, a pinch or wheel zoom in progress) or a finger or mouse button is down are skipped,
   // so the camera never fights or cancels a gesture.
   const startLoop = () => {
-    if (frameRef.current != null) {
-      return;
-    }
-    const step = () => {
-      frameRef.current = null;
-      if (!followingRef.current || !trackRef.current) {
-        return;
+    stopRef.current ??= onPlaybackFrame((now) => {
+      if (
+        followingRef.current &&
+        positionRef.current &&
+        !map.isMoving() &&
+        !pointerDownRef.current
+      ) {
+        centerOn(shownCoordinates(now));
       }
-      const coordinates = shownCoordinates();
-      if (!map.isMoving() && !pointerDownRef.current) {
-        centerOn(coordinates);
-      }
-      if (trackRef.current.start != null) {
-        frameRef.current = requestAnimationFrame(step);
-      }
-    };
-    frameRef.current = requestAnimationFrame(step);
+    });
   };
 
   const measureOffset = () =>
@@ -153,7 +143,12 @@ const MapSelectedDevice = () => {
         return;
       }
       offsetRef.current = next;
-      if (followingRef.current && trackRef.current && !map.isMoving() && !pointerDownRef.current) {
+      if (
+        followingRef.current &&
+        positionRef.current &&
+        !map.isMoving() &&
+        !pointerDownRef.current
+      ) {
         centerOn(shownCoordinates(), prefersReducedMotion() ? 0 : 300);
         startLoop();
       }
@@ -173,7 +168,7 @@ const MapSelectedDevice = () => {
       if (touches && touches.length > 1) {
         return; // two-finger pinch or rotate, not a pan away from the vehicle
       }
-      if (followingRef.current && trackRef.current) {
+      if (followingRef.current && positionRef.current) {
         setReleased(true);
       }
       followingRef.current = false;
@@ -200,7 +195,7 @@ const MapSelectedDevice = () => {
       // After a user zoom or rotate, or after the fly-in, settle back onto the vehicle.
       if (
         followingRef.current &&
-        trackRef.current &&
+        positionRef.current &&
         !pointerDownRef.current &&
         (event.originalEvent || event.followSettle)
       ) {
@@ -231,7 +226,7 @@ const MapSelectedDevice = () => {
   useEffect(() => {
     if (!currentId) {
       followingRef.current = false;
-      trackRef.current = null;
+      positionRef.current = null;
       stopLoop();
       setReleased(false);
       setFollowing(false);
@@ -246,20 +241,25 @@ const MapSelectedDevice = () => {
       followingRef.current = mapFollow;
       setFollowing(mapFollow);
       setReleased(false);
-      trackRef.current = createTrack(position);
+      positionRef.current = position;
       stopLoop();
+      const shown = shownCoordinates();
       map.easeTo(
         {
-          center: toMapCoordinates(position.longitude, position.latitude),
+          center: toMapCoordinates(shown.longitude, shown.latitude),
           zoom: Math.max(map.getZoom(), selectZoom),
           offset: [0, offsetRef.current],
         },
         { followSettle: true },
       );
-    } else if (trackRef.current && trackRef.current.target !== position) {
-      retargetTrack(trackRef.current, position, performance.now(), !prefersReducedMotion());
+    } else if (positionRef.current && positionRef.current !== position) {
+      positionRef.current = position;
       if (followingRef.current) {
         startLoop();
+        // Not played back (reduced motion): the marker is already there, follow it at once.
+        if (!playedPosition(currentId) && !map.isMoving() && !pointerDownRef.current) {
+          centerOn(position);
+        }
       }
     }
     // eslint-disable-next-line @eslint-react/exhaustive-deps
@@ -267,7 +267,7 @@ const MapSelectedDevice = () => {
 
   // Released from outside (for example to show where an alert happened).
   useEffect(() => {
-    if (followReleaseTime && followingRef.current && trackRef.current) {
+    if (followReleaseTime && followingRef.current && positionRef.current) {
       followingRef.current = false;
       setFollowing(false);
       setReleased(true);
