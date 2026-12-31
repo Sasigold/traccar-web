@@ -8,6 +8,7 @@ import { savedReportLink } from './common/savedReports';
 import { makeStyles } from 'tss-react/mui';
 import { useTranslation } from '../common/components/LocalizationProvider';
 import PageLayout from '../common/components/PageLayout';
+import SectionDirectory from '../settings/components/SectionDirectory';
 import SettingsCard from '../settings/components/SettingsCard';
 import ReportsMenu from './components/ReportsMenu';
 import { buildReportLink, useReportsSections } from './components/reportsSections';
@@ -19,7 +20,7 @@ const useStyles = makeStyles()((theme) => ({
     display: 'flex',
     flexDirection: 'column',
     gap: theme.spacing(3),
-    maxWidth: 1180,
+    maxWidth: 1440,
     width: '100%',
     [theme.breakpoints.down('md')]: {
       padding: theme.spacing(2, 2, 4),
@@ -118,7 +119,11 @@ const ReportsHubPage = () => {
           </section>
         )}
         {recent.length > 0 && group('recent', 'reportsRecent', recent)}
-        {sections.map((section) => group(section.id, section.titleKey, section.items))}
+        <SectionDirectory
+          id="reports-hub"
+          sections={sections}
+          linkOf={(item) => (item.carry ? buildReportLink(item.path, search) : item.path)}
+        />
       </div>
     </PageLayout>
   );

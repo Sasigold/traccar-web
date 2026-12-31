@@ -93,11 +93,11 @@ const ChevronIcon = ({ className, rtl }) =>
 const rowLinkProps = ({ to, href }) =>
   href ? { component: 'a', href, target: '_blank', rel: 'noreferrer' } : { component: Link, to };
 
-export const SettingsList = ({ items }) => {
+export const SettingsList = ({ items, label }) => {
   const { classes, theme } = useStyles();
   const rtl = theme.direction === 'rtl';
   return (
-    <Paper elevation={0} className={classes.card} component="nav">
+    <Paper elevation={0} className={classes.card} component="nav" aria-label={label}>
       {items.map((item) => {
         const Icon = item.icon;
         return (

@@ -4,11 +4,11 @@ import { useTheme } from '@mui/material/styles';
 import { makeStyles } from 'tss-react/mui';
 
 const useStyles = makeStyles()((theme) => ({
-  // Phone layout: every row becomes a card and every cell a "label: value" line.
+  // Phone layout: every row becomes a card, its cells a two-column grid of label over value.
   // Labels come from the header cells (copied into data-label by the effect below).
   stacked: {
     minWidth: '0 !important',
-    '&, & > tbody, & > tfoot, & > tbody > tr, & > tfoot > tr': {
+    '&, & > tbody, & > tfoot': {
       display: 'block',
       width: '100%',
     },
@@ -20,41 +20,39 @@ const useStyles = makeStyles()((theme) => ({
     },
     '& > tbody > tr, & > tfoot > tr': {
       position: 'relative',
-      marginBottom: theme.spacing(1.25),
-      padding: theme.spacing(0.75, 0),
+      display: 'grid',
+      gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+      gap: theme.spacing(1.25, 2),
+      marginBottom: theme.spacing(1),
+      padding: theme.spacing(1.5, 1.75),
       borderRadius: theme.tokens.radius.md,
       border: `1px solid ${theme.palette.surface.border}`,
       backgroundColor: theme.palette.background.paper,
     },
     '& > tbody > tr > td, & > tfoot > tr > td, & > tfoot > tr > th': {
       display: 'flex',
-      // A right-aligned (numeric) cell is row-reverse in MUI: on a card the label stays first.
-      flexDirection: 'row !important',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      gap: theme.spacing(1.5),
+      flexDirection: 'column !important',
+      alignItems: 'flex-start',
+      justifyContent: 'flex-start',
+      gap: 2,
       width: 'auto !important',
-      minHeight: 36,
+      minWidth: 0,
       border: 'none',
-      paddingBlock: `${theme.spacing(0.5)} !important`,
-      paddingInline: `${theme.spacing(1.75)} !important`,
-      textAlign: 'end',
+      padding: '0 !important',
+      textAlign: 'start !important',
       overflowWrap: 'anywhere',
       whiteSpace: 'normal',
     },
     '& > tbody > tr > td[data-label]::before, & > tfoot > tr > td[data-label]::before': {
       content: 'attr(data-label)',
       flexShrink: 0,
-      maxWidth: '45%',
-      textAlign: 'start',
       fontSize: '0.75rem',
-      fontWeight: 600,
+      fontWeight: 500,
       color: theme.palette.text.secondary,
     },
     // The first labelled cell is the card title (usually the name), shown without its label.
     '& > tbody > tr > td[data-first]': {
-      justifyContent: 'flex-start',
-      textAlign: 'start',
+      gridColumn: '1 / -1',
       fontWeight: 600,
       fontSize: '0.9375rem',
       '&::before': {
@@ -62,23 +60,36 @@ const useStyles = makeStyles()((theme) => ({
       },
     },
     '& > tbody > tr[data-actions] > td[data-first]': {
-      paddingInlineEnd: `${theme.spacing(6)} !important`,
+      paddingInlineEnd: `${theme.spacing(5)} !important`,
     },
-    // Row actions (the last cell without a header) float in the card's top corner.
+    // The row's checkbox stands before its name.
+    '& > tbody > tr[data-select] > td[data-first]': {
+      paddingInlineStart: `${theme.spacing(4.5)} !important`,
+      minHeight: 28,
+      justifyContent: 'center',
+    },
+    '& > tbody > tr > td[data-select]': {
+      position: 'absolute',
+      insetBlockStart: theme.spacing(0.75),
+      insetInlineStart: theme.spacing(0.5),
+    },
+    // Row actions (a cell of icon buttons without a header) float in the card's top corner.
     '& > tbody > tr > td[data-actions]': {
       position: 'absolute',
       insetBlockStart: theme.spacing(0.75),
       insetInlineEnd: 0,
       minHeight: 0,
       paddingInline: `${theme.spacing(0.5)} !important`,
+      flexDirection: 'row !important',
     },
     // Actions revealed on hover in the grid stay visible on cards.
     '& > tbody > tr > td[data-actions] > *': {
       opacity: 1,
     },
     // Cells without a header (row actions, checkboxes) sit at the end of the card.
-    '& > tbody > tr > td:not([data-label])': {
-      justifyContent: 'flex-end',
+    '& > tbody > tr > td:not([data-label], [data-actions], [data-select])': {
+      gridColumn: '1 / -1',
+      alignItems: 'stretch',
     },
     '& > tbody > tr > td[data-empty]': {
       display: 'none',
@@ -116,14 +127,24 @@ const labelCells = (table) => {
       let column = 0;
       let first = true;
       const cells = Array.from(row.cells);
-      const last = cells[cells.length - 1];
-      const actions =
+      // Icon buttons stand in the corner; buttons with words get a line of their own.
+      const isActions = (cell, label) =>
         cells.length > 1 &&
-        !labels[labels.length - 1] &&
-        (last?.colSpan || 1) === 1 &&
-        Boolean(last?.querySelector('button'));
-      setAttr(row, 'data-actions', actions ? '' : null);
+        !label &&
+        (cell?.colSpan || 1) === 1 &&
+        !cell.textContent.trim() &&
+        Boolean(cell.querySelector('button, a'));
+      const last = cells[cells.length - 1];
+      const actionCell =
+        (isActions(last, labels[labels.length - 1]) && last) ||
+        (isActions(cells[0], labels[0]) && cells[0]) ||
+        null;
+      setAttr(row, 'data-actions', actionCell ? '' : null);
+      const select =
+        cells.length > 1 && !labels[0] && Boolean(cells[0].querySelector('input[type="checkbox"]'));
+      setAttr(row, 'data-select', select ? '' : null);
       cells.forEach((cell) => {
+        setAttr(cell, 'data-select', select && cell === cells[0] ? '' : null);
         const span = cell.colSpan || 1;
         const label = span === 1 ? labels[column] : null;
         setAttr(cell, 'data-label', label || null);
@@ -135,7 +156,7 @@ const labelCells = (table) => {
           !cell.textContent.trim() &&
           !cell.querySelector('svg, img, input, button, .MuiSkeleton-root');
         setAttr(cell, 'data-empty', empty ? '' : null);
-        setAttr(cell, 'data-actions', actions && cell === last ? '' : null);
+        setAttr(cell, 'data-actions', cell === actionCell ? '' : null);
         column += span;
       });
     });

@@ -423,9 +423,25 @@ export default {
       root: ({ theme, ownerState }) => ({
         fontWeight: 600,
         borderRadius: radius.sm,
-        ...(ownerState?.variant !== 'outlined' &&
-          STATUS_COLORS.includes(ownerState?.color) &&
-          statusChip(theme, ownerState.color)),
+        // A chip that can be pressed is a filter: a quiet outline, filled navy when chosen.
+        '&.MuiChip-clickable': {
+          height: 30,
+          fontWeight: 500,
+          transition: 'background-color 140ms ease, border-color 140ms ease, color 140ms ease',
+        },
+        '&.MuiChip-clickable.MuiChip-outlined': {
+          borderColor: theme.palette.surface.borderStrong,
+          backgroundColor: theme.palette.background.paper,
+          '&:hover': {
+            borderColor: alpha(theme.palette.primary.main, 0.5),
+            backgroundColor: theme.palette.surface.tint,
+          },
+        },
+        // One look for a status everywhere, whichever variant the page asked for.
+        ...(STATUS_COLORS.includes(ownerState?.color) && {
+          borderColor: 'transparent',
+          ...statusChip(theme, ownerState.color),
+        }),
       }),
     },
   },

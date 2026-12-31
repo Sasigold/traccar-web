@@ -27,6 +27,11 @@ const useStyles = makeStyles()((theme, { tone, size }) => {
       flexDirection: 'row',
       alignItems: 'center',
       gap: theme.spacing(1.5),
+      // Two tiles across a phone: the figure needs the room more than the icon does.
+      [theme.breakpoints.down('sm')]: {
+        padding: theme.spacing(1.25, 1.5),
+        '& > span:first-of-type:not(:last-of-type)': { display: 'none' },
+      },
     },
     head: {
       display: 'flex',

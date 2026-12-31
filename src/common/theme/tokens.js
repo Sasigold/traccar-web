@@ -105,6 +105,7 @@ export const chrome = {
   background: brandColors.navy,
   backgroundHover: 'rgba(225, 245, 247, 0.08)',
   border: 'rgba(225, 245, 247, 0.10)',
+  borderStrong: 'rgba(225, 245, 247, 0.22)',
   text: 'rgba(248, 252, 253, 0.78)',
   textStrong: brandColors.paper,
   activeBackground: brandColors.aqua,

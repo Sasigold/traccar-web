@@ -60,8 +60,8 @@ const useStyles = makeStyles()((theme) => ({
   status: {
     display: 'inline-flex',
     alignItems: 'center',
-    gap: theme.spacing(0.75),
-    whiteSpace: 'nowrap',
+    flexWrap: 'wrap',
+    columnGap: theme.spacing(0.75),
   },
   dot: {
     width: 8,

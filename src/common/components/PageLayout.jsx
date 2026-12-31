@@ -19,19 +19,6 @@ const useStyles = makeStyles()((theme) => ({
       display: 'block',
     },
   },
-  sectionNav: {
-    width: theme.dimensions.sectionNavWidth,
-    flexShrink: 0,
-    display: 'flex',
-    flexDirection: 'column',
-    backgroundColor: theme.palette.background.paper,
-    borderInlineEnd: `1px solid ${theme.palette.surface.border}`,
-    overflowY: 'auto',
-    paddingBlock: theme.spacing(1),
-    '@media print': {
-      display: 'none',
-    },
-  },
   main: {
     flex: 1,
     minWidth: 0,
@@ -89,9 +76,9 @@ const useStyles = makeStyles()((theme) => ({
   },
 }));
 
-// Standard non-map page: an optional section navigation column, a page
-// header and a scrolling content area. On phones the section navigation
-// opens as a drawer from the header (or with ?menu=true).
+// Standard non-map page: a page header and a scrolling content area. On the desktop the area's
+// pages are in the rail; on phones the area's menu opens as a drawer from the header (or with
+// ?menu=true).
 const PageLayout = ({ menu, breadcrumbs, title, description, actions, backTo, children }) => {
   const t = useTranslation();
   const { classes } = useStyles();
@@ -104,7 +91,6 @@ const PageLayout = ({ menu, breadcrumbs, title, description, actions, backTo, ch
 
   return (
     <div className={classes.root}>
-      {desktop && menu && <aside className={`${classes.sectionNav} app-section-nav`}>{menu}</aside>}
       {!desktop && menu && (
         <Drawer
           anchor="left"

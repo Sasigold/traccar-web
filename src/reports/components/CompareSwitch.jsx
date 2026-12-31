@@ -7,7 +7,10 @@ const CompareSwitch = ({ checked, onChange }) => {
   const { classes } = useReportStyles();
   const t = useTranslation();
   return (
-    <div className={classes.filterItem}>
+    <div
+      className={`${classes.filterItem} wide`}
+      style={{ flex: '0 1 auto', whiteSpace: 'nowrap' }}
+    >
       <FormControlLabel
         control={<Switch checked={checked} onChange={(e) => onChange(e.target.checked)} />}
         label={t('reportComparePrevious')}

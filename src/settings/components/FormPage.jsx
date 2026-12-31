@@ -25,7 +25,7 @@ const useStyles = makeStyles()((theme, { maxWidth }) => ({
   },
 }));
 
-// Page layout for forms: section cards in a centered column, with an optional
+// Page layout for forms: section cards in one column, with an optional
 // sticky footer (SaveBar). The description explains the form in plain words. The scroll container is PageLayout's content area,
 // so nothing here may set overflow.
 const FormPage = ({
@@ -39,7 +39,7 @@ const FormPage = ({
   maxWidth,
   children,
 }) => {
-  const { classes } = useStyles({ maxWidth: maxWidth ?? 760 });
+  const { classes } = useStyles({ maxWidth: maxWidth ?? 1080 });
   const theme = useTheme();
   const desktop = useMediaQuery(theme.breakpoints.up('md'));
   return (

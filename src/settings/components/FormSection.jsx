@@ -15,9 +15,28 @@ const useStyles = makeStyles()((theme, { tone }) => {
       borderRadius: theme.tokens.radius.md,
       display: 'flex',
       flexDirection: 'column',
+      containerType: 'inline-size',
       ...(tone === 'danger' && {
         borderColor: alpha(theme.palette.error.main, 0.35),
       }),
+    },
+    // With room for it, a section reads across: what it is about at the start, its fields beside.
+    split: {
+      '@container (min-width: 820px)': {
+        display: 'grid',
+        gridTemplateColumns: 'minmax(220px, 280px) minmax(0, 1fr)',
+        alignItems: 'start',
+        '& > :first-of-type': {
+          borderBottom: 0,
+          alignItems: 'flex-start',
+          padding: theme.spacing(3, 3, 3),
+        },
+        '& > :last-of-type': {
+          minHeight: '100%',
+          padding: theme.spacing(3),
+          borderInlineStart: `1px solid ${theme.palette.surface.border}`,
+        },
+      },
     },
     header: {
       display: 'flex',
@@ -129,65 +148,69 @@ const FormSection = ({
   tone = 'default',
   collapsible = false,
   defaultOpen = false,
+  // Wide contents (a table, a gallery) keep the title above them.
+  wide = false,
   children,
 }) => {
-  const { classes } = useStyles({ tone });
+  const { classes, cx } = useStyles({ tone });
   const bodyId = useId();
   const [open, setOpen] = useState(!collapsible || defaultOpen);
   return (
     <Paper id={id} elevation={0} className={classes.root} component="section">
-      {(title || actions) && (
-        <div
-          className={classes.header}
-          {...(collapsible
-            ? {
-                role: 'button',
-                tabIndex: 0,
-                'aria-expanded': open,
-                'aria-controls': bodyId,
-                onClick: () => setOpen(!open),
-                onKeyDown: (event) => {
-                  if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault();
-                    setOpen(!open);
-                  }
-                },
-                style: { cursor: 'pointer' },
-              }
-            : {})}
-        >
-          {icon && <span className={classes.icon}>{icon}</span>}
-          <div className={classes.titles}>
-            {title && (
-              <Typography variant="subtitle1" className={classes.title}>
-                {title}
-              </Typography>
-            )}
-            {description && (
-              <Typography variant="body2" color="textSecondary">
-                {description}
-              </Typography>
+      <div className={cx(title && !collapsible && !wide && classes.split)}>
+        {(title || actions) && (
+          <div
+            className={classes.header}
+            {...(collapsible
+              ? {
+                  role: 'button',
+                  tabIndex: 0,
+                  'aria-expanded': open,
+                  'aria-controls': bodyId,
+                  onClick: () => setOpen(!open),
+                  onKeyDown: (event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault();
+                      setOpen(!open);
+                    }
+                  },
+                  style: { cursor: 'pointer' },
+                }
+              : {})}
+          >
+            {icon && <span className={classes.icon}>{icon}</span>}
+            <div className={classes.titles}>
+              {title && (
+                <Typography variant="subtitle1" className={classes.title}>
+                  {title}
+                </Typography>
+              )}
+              {description && (
+                <Typography variant="body2" color="textSecondary">
+                  {description}
+                </Typography>
+              )}
+            </div>
+            {actions}
+            {collapsible && (
+              <ExpandMoreRoundedIcon
+                color="action"
+                style={{
+                  transform: open ? 'rotate(180deg)' : undefined,
+                  transition: 'transform 0.2s',
+                }}
+              />
             )}
           </div>
-          {actions}
-          {collapsible && (
-            <ExpandMoreRoundedIcon
-              color="action"
-              style={{
-                transform: open ? 'rotate(180deg)' : undefined,
-                transition: 'transform 0.2s',
-              }}
-            />
-          )}
+        )}
+        <div
+          id={bodyId}
+          className={classes.body}
+          hidden={!open}
+          style={open ? undefined : { display: 'none' }}
+        >
+          {children}
         </div>
-      )}
-      <div
-        id={bodyId}
-        className={classes.body}
-        hidden={!open}
-        style={open ? undefined : { display: 'none' }}
-      >
-        {children}
       </div>
     </Paper>
   );

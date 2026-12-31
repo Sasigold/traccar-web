@@ -193,17 +193,17 @@ const ReportFilter = ({
     };
   }, [stale]);
 
-  // REP-10: a short period and a few vehicles is cheap: 400ms after the filter changed (and once
-  // a report was shown), it runs again without "Show".
+  // REP-10: a short period and a few vehicles is cheap: 400ms after the filter changed, or once
+  // vehicles were chosen (a link, a saved view or the picker), it runs without "Show".
   const span = validRange ? selectedTo.diff(selectedFrom, 'day', true) : Infinity;
   const vehicleCount = deviceIds.filter((it) => it !== 'all').length + groupIds.length * 10;
   const cheap = autoRun && !disabled && span <= 7 && vehicleCount <= 20;
   const showReportRef = useRef(null);
   useEffect(() => {
-    if (!stale || !cheap || !shownFor) return undefined;
+    if (!cheap || (shownFor ? !stale : Boolean(from && to))) return undefined;
     const timer = setTimeout(() => showReportRef.current?.(), 400);
     return () => clearTimeout(timer);
-  }, [stale, cheap, shownFor, range, deviceIds, groupIds]);
+  }, [stale, cheap, shownFor, from, to, range, deviceIds, groupIds]);
 
   const dateFormat = new Intl.DateTimeFormat(getFormatLocale(), {
     year: 'numeric',
@@ -285,9 +285,11 @@ const ReportFilter = ({
           deviceIds={deviceIds}
           groupIds={groupIds}
         />
-        <ReportIntro hint={hint} />
         {deviceType !== 'none' && (
-          <div className={classes.filterItem} style={{ flexBasis: 260 }}>
+          <div
+            className={`${classes.filterItem} wide`}
+            style={{ flex: '2 1 240px', maxWidth: 420 }}
+          >
             {/* REP-05: one picker for vehicles and groups, with search by plate. */}
             <VehiclePicker
               label={t(deviceType === 'multiple' ? 'deviceTitle' : 'reportDevice')}
@@ -304,7 +306,10 @@ const ReportFilter = ({
           </div>
         )}
         <>
-          <div className={classes.filterItem} style={{ flexBasis: 220 }}>
+          <div
+            className={`${classes.filterItem} wide`}
+            style={{ flex: '1.4 1 230px', maxWidth: 320 }}
+          >
             <FormControl fullWidth>
               <InputLabel id="report-filter-report-period-label" shrink>
                 {t('reportPeriod')}
@@ -357,7 +362,10 @@ const ReportFilter = ({
             </FormControl>
           </div>
           {period === 'custom' && (
-            <div className={classes.filterItem} style={{ flexGrow: 2 }}>
+            <div
+              className={`${classes.filterItem} wide`}
+              style={{ flex: '2 1 300px', maxWidth: 460 }}
+            >
               <DateRangeField
                 withTime
                 label={t('reportPeriod')}
@@ -383,7 +391,7 @@ const ReportFilter = ({
           )}
         </>
         {children}
-        <div className={classes.filterItem}>
+        <div className={classes.filterRun}>
           {Object.keys(options).length === 1 ? (
             <Button
               fullWidth
@@ -409,32 +417,30 @@ const ReportFilter = ({
             />
           )}
         </div>
-        {onSchedule && !readonly && (
-          <div className={classes.filterItem}>
+        {/* What the report shows, and what can be done with this filter besides showing it. */}
+        <div className={classes.filterFoot}>
+          <ReportIntro hint={shownFor ? null : hint} className={classes.filterIntro} />
+          {onSchedule && !readonly && (
             <Button
-              fullWidth
-              variant="outlined"
+              size="small"
               startIcon={<EventRepeatRoundedIcon />}
               disabled={!deviceIds.filter((it) => it !== 'all').length && !groupIds.length}
               onClick={() => setScheduling(true)}
             >
               {t('reportScheduleButton')}
             </Button>
-          </div>
-        )}
-        {deviceType !== 'none' && (
-          <div className={classes.filterItem}>
+          )}
+          {deviceType !== 'none' && (
             <Button
-              fullWidth
-              variant="outlined"
+              size="small"
               startIcon={<BookmarkAddRoundedIcon />}
               disabled={!deviceIds.length && !groupIds.length}
               onClick={() => setViewName(reportName ? t(reportName) : '')}
             >
               {t('reportSaveView')}
             </Button>
-          </div>
-        )}
+          )}
+        </div>
         {viewName !== null && (
           <Dialog open onClose={() => setViewName(null)} fullWidth maxWidth="xs">
             <DialogTitle>{t('reportSaveView')}</DialogTitle>
