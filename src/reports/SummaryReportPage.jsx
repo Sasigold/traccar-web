@@ -342,9 +342,7 @@ const SummaryReportPage = () => {
             </FormControl>
           </div>
           <ColumnSelect columns={columns} setColumns={setColumns} columnsArray={columnsArray} />
-          {!daily && (
-            <CompareSwitch checked={compare} onChange={setCompare} />
-          )}
+          {!daily && <CompareSwitch checked={compare} onChange={setCompare} />}
         </ReportFilter>
       </div>
       {!loading && <ReportKpis items={kpis} />}
