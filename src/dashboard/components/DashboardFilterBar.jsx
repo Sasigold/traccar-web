@@ -64,6 +64,8 @@ const useStyles = makeStyles()((theme) => ({
     color: theme.palette.text.secondary,
     whiteSpace: 'nowrap',
     display: 'flex',
+    // Beside the boards there is no room for it, and the top bar says the same.
+    '@media (min-width: 1360px)': { display: 'none' },
     alignItems: 'center',
     gap: theme.spacing(0.75),
   },

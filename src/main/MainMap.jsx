@@ -126,12 +126,12 @@ const MainMap = ({ filteredPositions, selectedPosition }) => {
         onRewind={(positions) => setRewound(positions)}
         startPadding={
           desktop && !features.disableDeviceList
-            ? theme.dimensions.devicePanelWidth + 2 * theme.dimensions.panelGap
+            ? theme.dimensions.devicePanelWidth + theme.dimensions.panelGap
             : 0
         }
       />
       {desktop && !features.disableDeviceList && (
-        <MapPadding start={theme.dimensions.devicePanelWidth + 2 * theme.dimensions.panelGap} />
+        <MapPadding start={theme.dimensions.devicePanelWidth + theme.dimensions.panelGap} />
       )}
     </>
   );

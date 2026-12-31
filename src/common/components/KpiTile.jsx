@@ -9,6 +9,7 @@ const useStyles = makeStyles()((theme, { tone, size }) => {
     root: {
       display: 'flex',
       flexDirection: 'column',
+      height: '100%',
       gap: theme.spacing(0.5),
       padding: size === 'lg' ? theme.spacing(2, 2.25) : theme.spacing(1.5, 2),
       borderRadius: theme.tokens.radius.md,

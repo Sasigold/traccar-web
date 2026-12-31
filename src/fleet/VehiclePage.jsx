@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link as RouterLink, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
@@ -19,6 +19,8 @@ import { makeStyles } from 'tss-react/mui';
 import EditRoundedIcon from '@mui/icons-material/EditRounded';
 import RouteRoundedIcon from '@mui/icons-material/RouteRounded';
 import MapRoundedIcon from '@mui/icons-material/MapRounded';
+import BuildRoundedIcon from '@mui/icons-material/BuildRounded';
+import CarCrashRoundedIcon from '@mui/icons-material/CarCrashRounded';
 import QrCode2RoundedIcon from '@mui/icons-material/QrCode2Rounded';
 import CheckInQrDialog from './components/CheckInQrDialog';
 import { useTranslation } from '../common/components/LocalizationProvider';
@@ -54,6 +56,10 @@ import { incidentKey } from './IncidentsPage';
 import { capitalize } from '../common/util/stringUtils';
 import EvCard from './components/EvCard';
 import LeaseCard from './components/LeaseCard';
+import BrandLoader from '../common/components/brand/BrandLoader';
+
+// The map code loads only when the overview shows a position.
+const VehicleMap = lazy(() => import('./components/VehicleMap'));
 
 const useStyles = makeStyles()((theme) => ({
   root: {
@@ -61,7 +67,7 @@ const useStyles = makeStyles()((theme) => ({
     flexDirection: 'column',
     gap: theme.spacing(2),
     padding: theme.spacing(0, 3, 3),
-    maxWidth: 1180,
+    maxWidth: 1440,
     [theme.breakpoints.down('md')]: {
       padding: theme.spacing(2),
     },
@@ -153,10 +159,76 @@ const useStyles = makeStyles()((theme) => ({
     border: `1px solid ${theme.palette.divider}`,
     overflowX: 'auto',
   },
+  // The overview: the vehicle's details and open items beside the live map.
+  overview: {
+    display: 'grid',
+    gridTemplateColumns: 'minmax(0, 3fr) minmax(320px, 2fr)',
+    gap: theme.spacing(2),
+    alignItems: 'stretch',
+    [theme.breakpoints.down('lg')]: {
+      gridTemplateColumns: 'minmax(0, 1fr)',
+    },
+  },
+  column: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: theme.spacing(2),
+    minWidth: 0,
+  },
+  panelTitle: {
+    fontWeight: 600,
+    marginBottom: theme.spacing(2),
+  },
+  mapCard: {
+    display: 'flex',
+    flexDirection: 'column',
+    borderRadius: theme.tokens.radius.lg,
+    overflow: 'hidden',
+  },
+  mapHead: {
+    padding: theme.spacing(2, 2.5),
+    '& p': { color: theme.palette.text.secondary },
+  },
+  mapBody: {
+    position: 'relative',
+    flex: 1,
+    minHeight: 280,
+    borderTop: `1px solid ${theme.palette.surface.border}`,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    color: theme.palette.text.secondary,
+  },
+  mapFill: {
+    position: 'absolute',
+    inset: 0,
+  },
+  openList: {
+    listStyle: 'none',
+    margin: theme.spacing(-1, 0),
+    padding: 0,
+    '& > li': {
+      display: 'flex',
+      alignItems: 'center',
+      gap: theme.spacing(1.5),
+      paddingBlock: theme.spacing(1.25),
+    },
+    '& > li + li': {
+      borderTop: `1px solid ${theme.palette.surface.border}`,
+    },
+  },
+  openMain: {
+    flex: 1,
+    minWidth: 0,
+  },
   facts: {
     display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))',
+    gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))',
     gap: theme.spacing(2.5, 3),
+    [theme.breakpoints.down('sm')]: {
+      gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+      gap: theme.spacing(2),
+    },
     margin: 0,
     '& dt': {
       ...theme.typography.body2,
@@ -388,6 +460,11 @@ const VehiclePage = () => {
     return [...byMonth.values()].sort((a, b) => b.month.localeCompare(a.month));
   }, [fleet]);
 
+  const showOnMap = useCallback(() => {
+    dispatch(devicesActions.selectId(deviceId));
+    navigate('/');
+  }, [dispatch, navigate, deviceId]);
+
   if (!device) {
     return (
       <PageLayout menu={<SettingsMenu />} breadcrumbs={['fleetTitle', 'deviceTitle']}>
@@ -400,10 +477,25 @@ const VehiclePage = () => {
 
   const dash = '—';
 
-  const showOnMap = () => {
-    dispatch(devicesActions.selectId(deviceId));
-    navigate('/');
-  };
+  const openIncidents = (fleet?.incidents || []).filter((item) => item.status !== 'closed');
+  const openItems = [
+    ...(open || []).map((order) => ({
+      key: `order-${order.id}`,
+      icon: <BuildRoundedIcon color="action" fontSize="small" />,
+      to: `/fleet/work-order/${order.id}`,
+      title: order.title || t(`fleetWorkOrderNumber`),
+      detail: formatTime(order.opened_at, 'date'),
+      status: t(workOrderStatusKey(order.status)),
+    })),
+    ...openIncidents.map((item) => ({
+      key: `incident-${item.id}`,
+      icon: <CarCrashRoundedIcon color="action" fontSize="small" />,
+      to: `/fleet/incident/${item.id}`,
+      title: t(incidentKey('Type', item.type)),
+      detail: formatTime(item.occurred_at, 'date'),
+      status: t(incidentKey('Status', item.status)),
+    })),
+  ].slice(0, 6);
 
   return (
     <PageLayout
@@ -501,36 +593,91 @@ const VehiclePage = () => {
         </Tabs>
 
         {tab === 'overview' && (
-          <Paper elevation={0} className={classes.panel}>
-            <dl className={classes.facts}>
-              <Fact label={t('deviceStatus')}>{activity}</Fact>
-              <Fact label={t('positionAddress')}>
-                {position?.address ||
-                  (position
-                    ? `${position.latitude.toFixed(5)}, ${position.longitude.toFixed(5)}`
-                    : dash)}
-              </Fact>
-              <Fact label={t('deviceLastUpdate')}>
-                {device.lastUpdate ? formatTime(device.lastUpdate, 'minutes') : dash}
-              </Fact>
-              <Fact label={t('deviceIdentifier')} ltr>
-                {device.uniqueId}
-              </Fact>
-              {FACT_FIELDS.map(
-                ({ key, labelKey }) =>
-                  device.attributes?.[key] && (
-                    <Fact key={key} label={t(labelKey)}>
-                      {device.attributes[key]}
+          <div className={classes.overview}>
+            <div className={classes.column}>
+              <Paper elevation={0} className={classes.panel}>
+                <Typography variant="subtitle1" component="h2" className={classes.panelTitle}>
+                  {t('vehicleDetails')}
+                </Typography>
+                <dl className={classes.facts}>
+                  <Fact label={t('deviceStatus')}>{activity}</Fact>
+                  <Fact label={t('positionAddress')}>
+                    {position?.address ||
+                      (position
+                        ? `${position.latitude.toFixed(5)}, ${position.longitude.toFixed(5)}`
+                        : dash)}
+                  </Fact>
+                  <Fact label={t('deviceLastUpdate')}>
+                    {device.lastUpdate ? formatTime(device.lastUpdate, 'minutes') : dash}
+                  </Fact>
+                  <Fact label={t('deviceIdentifier')} ltr>
+                    {device.uniqueId}
+                  </Fact>
+                  {FACT_FIELDS.map(
+                    ({ key, labelKey }) =>
+                      device.attributes?.[key] && (
+                        <Fact key={key} label={t(labelKey)}>
+                          {device.attributes[key]}
+                        </Fact>
+                      ),
+                  )}
+                  {benefit != null && (
+                    <Fact label={t('fleetMonthlyBenefit')}>
+                      {`${money(benefit)} · ${t('fleetMonthlyBenefitHint')}`}
                     </Fact>
-                  ),
+                  )}
+                </dl>
+              </Paper>
+              {fleet?.vehicle && (
+                <Paper elevation={0} className={classes.panel}>
+                  <Typography variant="subtitle1" component="h2" className={classes.panelTitle}>
+                    {t('vehicleOpenItems')}
+                  </Typography>
+                  {openItems.length ? (
+                    <ul className={classes.openList}>
+                      {openItems.map((item) => (
+                        <li key={item.key}>
+                          {item.icon}
+                          <div className={classes.openMain}>
+                            <Link component={RouterLink} to={item.to} underline="hover">
+                              {item.title}
+                            </Link>
+                            <Typography variant="body2" color="textSecondary">
+                              {item.detail}
+                            </Typography>
+                          </div>
+                          <Chip size="small" color="warning" label={item.status} />
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <Typography variant="body2" color="textSecondary">
+                      {t('vehicleOpenItemsNone')}
+                    </Typography>
+                  )}
+                </Paper>
               )}
-              {benefit != null && (
-                <Fact label={t('fleetMonthlyBenefit')}>
-                  {`${money(benefit)} · ${t('fleetMonthlyBenefitHint')}`}
-                </Fact>
-              )}
-            </dl>
-          </Paper>
+            </div>
+            <Paper elevation={0} className={classes.mapCard}>
+              <div className={classes.mapHead}>
+                <Typography variant="subtitle1" component="h2" sx={{ fontWeight: 600 }}>
+                  {t('vehicleWhereNow')}
+                </Typography>
+                {position?.address && <Typography variant="body2">{position.address}</Typography>}
+              </div>
+              <div className={classes.mapBody}>
+                {position ? (
+                  <div className={classes.mapFill}>
+                    <Suspense fallback={<BrandLoader />}>
+                      <VehicleMap position={position} onOpen={showOnMap} />
+                    </Suspense>
+                  </div>
+                ) : (
+                  <Typography variant="body2">{t('vehicleNoPosition')}</Typography>
+                )}
+              </div>
+            </Paper>
+          </div>
         )}
 
         {tab === 'overview' && <EvCard device={device} position={position} />}

@@ -11,10 +11,14 @@ const useStyles = makeStyles()((theme) => ({
   root: {
     display: 'grid',
     gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
-    gap: theme.spacing(0.75),
-    padding: theme.spacing(0, 2, 1.5),
+    // One ice strip of four figures; the chosen ones stand out of it in white.
+    gap: 2,
+    padding: 3,
+    margin: theme.spacing(0, 2, 1.5),
+    borderRadius: theme.tokens.radius.md,
+    backgroundColor: theme.palette.surface.tint,
     [theme.breakpoints.down('md')]: {
-      padding: theme.spacing(0, 1.5, 1.25),
+      margin: theme.spacing(0, 1.5, 1.25),
     },
   },
   tile: {
@@ -24,14 +28,13 @@ const useStyles = makeStyles()((theme) => ({
     alignItems: 'stretch',
     textAlign: 'start',
     gap: 2,
-    padding: theme.spacing(1, 1, 1.25),
-    borderRadius: theme.tokens.radius.md,
+    padding: theme.spacing(0.75, 1),
+    borderRadius: theme.tokens.radius.md - 3,
     overflow: 'hidden',
     border: '1px solid transparent',
-    backgroundColor: theme.palette.surface.tint,
     transition: `border-color ${theme.tokens.motion.duration.base}ms ${theme.tokens.motion.easing.standard}, background-color ${theme.tokens.motion.duration.base}ms ${theme.tokens.motion.easing.standard}`,
     '&:hover': {
-      borderColor: alpha(theme.palette.primary.main, 0.4),
+      backgroundColor: alpha(theme.palette.background.paper, 0.6),
     },
     '&.Mui-focusVisible': {
       outline: `2px solid ${theme.palette.primary.main}`,
@@ -72,14 +75,6 @@ const useStyles = makeStyles()((theme) => ({
     whiteSpace: 'nowrap',
     overflow: 'hidden',
     textOverflow: 'ellipsis',
-  },
-  bar: {
-    position: 'absolute',
-    insetInlineStart: 0,
-    bottom: 0,
-    height: 3,
-    borderRadius: 3,
-    transition: `width 400ms ${theme.tokens.motion.easing.standard}`,
   },
 }));
 
@@ -125,9 +120,12 @@ const FleetStats = ({ filter, setFilter }) => {
     { key: 'offline', label: t('fleetStatsNotReporting'), color: theme.palette.error.main },
   ];
 
-  const tileStyle = (active, color) =>
+  const tileStyle = (active) =>
     active
-      ? { borderColor: alpha(color, 0.6), backgroundColor: theme.palette.background.paper }
+      ? {
+          borderColor: theme.palette.surface.borderStrong,
+          backgroundColor: theme.palette.background.paper,
+        }
       : undefined;
 
   const allActive = !activities.length;
@@ -136,7 +134,7 @@ const FleetStats = ({ filter, setFilter }) => {
     <div className={classes.root}>
       <ButtonBase
         className={classes.tile}
-        style={tileStyle(allActive, theme.palette.primary.main)}
+        style={tileStyle(allActive)}
         onClick={() => setFilter({ ...filter, activities: [] })}
         aria-pressed={allActive}
       >
@@ -147,18 +145,13 @@ const FleetStats = ({ filter, setFilter }) => {
         <Typography component="span" className={classes.value}>
           {counts.total}
         </Typography>
-        <span
-          className={classes.bar}
-          style={{ width: '100%', backgroundColor: theme.palette.primary.main }}
-        />
       </ButtonBase>
       {tiles.map(({ key, label, color, hint }) => {
-        const share = counts.total ? (counts[key] / counts.total) * 100 : 0;
         return (
           <ButtonBase
             key={key}
             className={classes.tile}
-            style={tileStyle(activities.includes(key), color)}
+            style={tileStyle(activities.includes(key))}
             onClick={() => toggle(key)}
             title={hint ? `${label} · ${hint}` : label}
             aria-pressed={activities.includes(key)}
@@ -171,7 +164,6 @@ const FleetStats = ({ filter, setFilter }) => {
               {counts[key]}
             </Typography>
             {hint && <span className={classes.hint}>{hint}</span>}
-            <span className={classes.bar} style={{ width: `${share}%`, backgroundColor: color }} />
           </ButtonBase>
         );
       })}

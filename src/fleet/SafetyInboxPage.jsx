@@ -32,30 +32,22 @@ import { getFleetClient, unwrap } from '../common/fleet/client';
 import { useFleetPermission, useFleetProfile } from '../common/fleet/useFleet';
 import { coachingEffect, countByStatus, inboxItems } from '../common/fleet/safetyInbox';
 import { loadDriving } from './safetyData';
+import KpiTile from '../common/components/KpiTile';
 import FleetNotice from './components/FleetNotice';
 import { keepOnBackdrop } from '../common/util/formDialog';
 import { capitalize, pascalCase } from '../common/util/stringUtils';
 
 const useStyles = makeStyles()((theme) => ({
   stats: {
-    display: 'flex',
-    flexWrap: 'wrap',
+    flexShrink: 0,
+    display: 'grid',
+    gridTemplateColumns: 'repeat(2, minmax(0, 360px))',
     gap: theme.spacing(1.5),
-    marginBottom: theme.spacing(2),
+    padding: theme.spacing(0, 3, 2),
     [theme.breakpoints.down('md')]: {
-      padding: theme.spacing(2, 2, 0),
+      gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+      padding: theme.spacing(2, 2, 2),
     },
-  },
-  tile: {
-    minWidth: 120,
-    padding: theme.spacing(1.5, 2),
-    borderRadius: theme.tokens.radius.md,
-    backgroundColor: theme.palette.surface.sunken,
-  },
-  value: {
-    fontSize: '1.5rem',
-    fontWeight: 700,
-    fontVariantNumeric: 'tabular-nums',
   },
   actions: {
     display: 'flex',
@@ -200,26 +192,22 @@ const SafetyInboxPage = () => {
       <FleetNotice permission="safety.read" />
       {driving && (
         <div className={classes.stats}>
-          <div className={classes.tile} role="status">
-            <Typography variant="caption" color="textSecondary">
-              {t('safetyInboxPending')}
-            </Typography>
-            <div className={classes.value}>{counts.pending}</div>
-            <Typography variant="caption" color="textSecondary">
-              {counts.pending ? t('safetyInboxGoal') : t('safetyInboxClear')}
-            </Typography>
+          <div role="status">
+            <KpiTile
+              size="md"
+              wrapHint
+              label={t('safetyInboxPending')}
+              value={counts.pending}
+              hint={t(counts.pending ? 'safetyInboxGoal' : 'safetyInboxClear')}
+            />
           </div>
-          <div className={classes.tile}>
-            <Typography variant="caption" color="textSecondary">
-              {t('safetyInboxEffect')}
-            </Typography>
-            <div className={classes.value}>
-              {effect.change == null ? '—' : `${effect.change > 0 ? '+' : ''}${effect.change}%`}
-            </div>
-            <Typography variant="caption" color="textSecondary">
-              {t('safetyInboxEffectHelp')}
-            </Typography>
-          </div>
+          <KpiTile
+            size="md"
+            wrapHint
+            label={t('safetyInboxEffect')}
+            value={effect.change == null ? '—' : `${effect.change > 0 ? '+' : ''}${effect.change}%`}
+            hint={t('safetyInboxEffectHelp')}
+          />
         </div>
       )}
       <DataTable

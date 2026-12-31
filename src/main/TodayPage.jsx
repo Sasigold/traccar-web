@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
-import { ButtonBase, Typography } from '@mui/material';
+import { Link as RouterLink, useNavigate } from 'react-router-dom';
+import { ButtonBase, Chip, Link, Paper, Typography } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
 import MapRoundedIcon from '@mui/icons-material/MapRounded';
 import RouteRoundedIcon from '@mui/icons-material/RouteRounded';
@@ -13,6 +13,12 @@ import { useShell } from '../common/components/shell/ShellContext';
 import { savePersistedState } from '../common/util/usePersistedState';
 import { unreadCount } from '../common/util/eventSeverity';
 import { todaySummary } from './today';
+import EventBusyRoundedIcon from '@mui/icons-material/EventBusyRounded';
+import TaskAltRoundedIcon from '@mui/icons-material/TaskAltRounded';
+import useExpiries from '../fleet/useExpiries';
+import { useRestriction } from '../common/util/permissions';
+import { formatDays } from '../common/util/plural';
+import EmptyState from '../common/components/table/EmptyState';
 
 const useStyles = makeStyles()((theme) => ({
   root: {
@@ -25,15 +31,16 @@ const useStyles = makeStyles()((theme) => ({
     gap: theme.spacing(2),
     // On a computer: the figures beside the shortcuts, using the page's width.
     [theme.breakpoints.up('md')]: {
-      maxWidth: 1080,
+      maxWidth: 1280,
       marginInline: 0,
       padding: theme.spacing(3),
       display: 'grid',
       gridTemplateColumns: 'minmax(0, 3fr) minmax(0, 2fr)',
-      gridTemplateRows: 'auto auto auto 1fr',
+      gridTemplateRows: 'auto auto auto auto 1fr',
       gap: theme.spacing(2, 3),
       '& > div:first-of-type': { gridColumn: '1 / -1' },
       '& > ul': { gridColumn: 2, gridRow: '2 / span 2' },
+      '& > section': { gridColumn: '1 / -1' },
     },
   },
   greeting: {
@@ -110,12 +117,40 @@ const useStyles = makeStyles()((theme) => ({
     },
     fontWeight: 500,
   },
+  attention: {
+    borderRadius: theme.tokens.radius.md,
+    overflow: 'hidden',
+  },
+  attentionHead: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: theme.spacing(1.75, 2.5),
+    '& h2': { fontWeight: 600 },
+  },
+  attentionRow: {
+    width: '100%',
+    justifyContent: 'flex-start',
+    gap: theme.spacing(1.5),
+    minHeight: 56,
+    padding: theme.spacing(1, 2.5),
+    borderTop: `1px solid ${theme.palette.surface.border}`,
+    transition: `background-color ${theme.tokens.motion.duration.fast}ms`,
+    '&:hover': { backgroundColor: theme.palette.action.hover },
+    '& > svg': { color: theme.palette.text.secondary, fontSize: 20 },
+  },
+  attentionText: {
+    flexGrow: 1,
+    minWidth: 0,
+    textAlign: 'start',
+  },
   grow: {
     flexGrow: 1,
     textAlign: 'start',
   },
 }));
 
+const ATTENTION = 5;
 const EMPTY_FILTER = { activities: [], statuses: [], groups: [], geofences: [] };
 
 // LIV-23: the phone's first tab, after page 15 of the brand book: a greeting, the number that
@@ -146,6 +181,18 @@ const TodayPage = () => {
 
   const firstName = (user?.name || '').trim().split(/\s+/)[0];
   const Chevron = theme.direction === 'rtl' ? ChevronLeftRoundedIcon : ChevronRightRoundedIcon;
+
+  // What runs out: the expired first, then the nearest dates.
+  const readonly = useRestriction('readonly');
+  const { rows, counts } = useExpiries();
+  const attention = useMemo(
+    () =>
+      rows
+        .filter((row) => row.status === 'expired' || row.status === 'expiring')
+        .sort((a, b) => a.days - b.days)
+        .slice(0, ATTENTION),
+    [rows],
+  );
 
   // A tile opens the map filtered to what it counts.
   const showOnMap = (activity) => {
@@ -228,6 +275,59 @@ const TodayPage = () => {
           </li>
         ))}
       </ul>
+      {!readonly && (
+        <Paper elevation={0} component="section" className={classes.attention}>
+          <div className={classes.attentionHead}>
+            <Typography variant="subtitle1" component="h2">
+              {t('todayAttention')}
+            </Typography>
+            {attention.length > 0 && (
+              <Link component={RouterLink} to="/fleet/expiries" variant="body2" underline="hover">
+                {`${t('todayAttentionAll')} (${counts.expired + counts.expiring})`}
+              </Link>
+            )}
+          </div>
+          {attention.length === 0 && (
+            <EmptyState compact icon={<TaskAltRoundedIcon />} title={t('todayAttentionNone')} />
+          )}
+          {attention.map((row) => (
+            <ButtonBase
+              key={row.id}
+              className={classes.attentionRow}
+              component={RouterLink}
+              to={
+                row.entity === 'vehicle'
+                  ? `/fleet/vehicle/${row.entityId}?tab=documents`
+                  : '/fleet/expiries'
+              }
+            >
+              <EventBusyRoundedIcon />
+              <span className={classes.attentionText}>
+                <Typography
+                  variant="body2"
+                  component="span"
+                  noWrap
+                  sx={{ display: 'block', fontWeight: 600 }}
+                >
+                  {row.name}
+                </Typography>
+                <Typography variant="body2" component="span" color="textSecondary">
+                  {t(row.labelKey)}
+                </Typography>
+              </span>
+              <Chip
+                size="small"
+                color={row.status === 'expired' ? 'error' : 'warning'}
+                label={
+                  row.days < 0
+                    ? `${t('fleetViolationOverdue')} ${formatDays(row.days, t)}`
+                    : t('fleetViolationDaysLeft').replace('{0}', formatDays(row.days, t))
+                }
+              />
+            </ButtonBase>
+          ))}
+        </Paper>
+      )}
     </div>
   );
 };

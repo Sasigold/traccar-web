@@ -45,7 +45,7 @@ import GeofencesValue from '../common/components/GeofencesValue';
 import DriverValue from '../common/components/DriverValue';
 import MotionBar from './components/MotionBar';
 import useActivityText, { toneColor } from '../common/components/useActivityText';
-import { brandTile, statusColor } from '../common/theme/surfaces';
+import { brandTile } from '../common/theme/surfaces';
 import Highlight from '../common/components/Highlight';
 import { deviceSearchFields, matchDevice } from '../common/util/deviceSearch';
 import { serviceReasons } from '../common/fleet/predict';
@@ -88,25 +88,33 @@ const useStyles = makeStyles()((theme) => ({
   avatarIdle: {
     color: alpha(theme.palette.brand.ice, 0.5),
   },
-  statusDot: {
-    position: 'absolute',
-    bottom: -3,
-    insetInlineEnd: -3,
-    width: 12,
-    height: 12,
-    borderRadius: '50%',
-    border: `2px solid ${theme.palette.background.paper}`,
-  },
   favorite: {
     fontSize: 16,
     verticalAlign: 'text-bottom',
-    marginInlineEnd: theme.spacing(0.5),
+    alignSelf: 'center',
+    flexShrink: 0,
+    marginInlineEnd: theme.spacing(-0.5),
     color: theme.palette.primary.main,
   },
   primaryText: {
+    display: 'flex',
+    alignItems: 'baseline',
+    gap: theme.spacing(1),
     fontWeight: 600,
     fontSize: '0.9375rem',
     letterSpacing: '-0.005em',
+  },
+  name: {
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+  },
+  plate: {
+    flexShrink: 0,
+    fontSize: '0.75rem',
+    fontWeight: 500,
+    letterSpacing: 0,
+    fontVariantNumeric: 'tabular-nums',
+    color: theme.palette.text.secondary,
   },
   secondaryText: {
     fontSize: '0.75rem',
@@ -121,16 +129,9 @@ const useStyles = makeStyles()((theme) => ({
     whiteSpace: 'nowrap',
   },
   speed: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    height: 18,
-    paddingInline: 6,
-    borderRadius: theme.tokens.radius.xs,
-    fontSize: '0.6875rem',
-    fontWeight: 700,
+    fontWeight: 600,
     fontVariantNumeric: 'tabular-nums',
-    color: theme.palette.primary.main,
-    backgroundColor: theme.palette.surface.tint,
+    color: theme.palette.text.primary,
     whiteSpace: 'nowrap',
     flexShrink: 0,
   },
@@ -309,6 +310,8 @@ const DeviceRow = ({ devices, tokens = [], favorites = [], index, style, focusIn
   ) : (
     highlight(deviceSecondary, resolveFieldValue(deviceSecondary))
   );
+  // The plate identifies the vehicle beside its name (a search shows it, marked, below).
+  const plate = extraMatch?.key !== 'plate' && item.attributes?.plateNumber;
 
   const moving = Boolean(position && (position.attributes?.motion || position.speed > 1));
 
@@ -331,14 +334,17 @@ const DeviceRow = ({ devices, tokens = [], favorites = [], index, style, focusIn
           />
           {activityLabel}
         </span>
+        {moving && activity === 'moving' && (
+          <>
+            <span>·</span>
+            <span className={classes.speed}>{formatSpeed(position.speed, speedUnit, t)}</span>
+          </>
+        )}
         {secondaryValue && (
           <>
             <span>·</span>
             <span className={classes.secondaryValue}>{secondaryValue}</span>
           </>
-        )}
-        {moving && activity === 'moving' && (
-          <span className={classes.speed}>{formatSpeed(position.speed, speedUnit, t)}</span>
         )}
       </>
     );
@@ -466,22 +472,21 @@ const DeviceRow = ({ devices, tokens = [], favorites = [], index, style, focusIn
                 />
               )}
             </Avatar>
-            <span
-              className={classes.statusDot}
-              style={{ backgroundColor: statusColor(theme, item.status) }}
-            />
           </span>
         </ListItemAvatar>
         <ListItemText
           primary={
-            favorites.includes(item.id) ? (
-              <>
+            <>
+              {favorites.includes(item.id) && (
                 <StarRoundedIcon className={classes.favorite} titleAccess={t('deviceFavorite')} />
-                {primaryValue}
-              </>
-            ) : (
-              primaryValue
-            )
+              )}
+              <span className={classes.name}>{primaryValue}</span>
+              {plate && (
+                <bdi dir="ltr" className={classes.plate}>
+                  {plate}
+                </bdi>
+              )}
+            </>
           }
           secondary={secondaryText()}
           slots={{

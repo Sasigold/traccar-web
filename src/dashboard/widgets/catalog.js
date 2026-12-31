@@ -164,6 +164,17 @@ export const PRESETS = [
       gate: { reports: true },
     },
   ),
+  // The week behind today, whatever period the board shows.
+  chart(
+    'distanceWeek',
+    'activity',
+    { ds: 'summary', m: 'distance', d: 'time', w: 'days7' },
+    'columns',
+    { w: 8, h: 6 },
+    {
+      gate: { reports: true },
+    },
+  ),
   chart(
     'distanceByVehicle',
     'activity',

@@ -14,6 +14,7 @@ import NotificationsButton from './NotificationsButton';
 import ThemeToggle from './ThemeToggle';
 import LanguageMenu from './LanguageMenu';
 import UserMenu from './UserMenu';
+import QuickCreate from './QuickCreate';
 
 const useStyles = makeStyles()((theme) => ({
   root: {
@@ -157,6 +158,7 @@ const TopBar = () => {
           </Tooltip>
         )}
         <EnvironmentBadge />
+        {desktop && <QuickCreate />}
         <SocketStatusPill />
         {/* LIV-09: on a phone the alerts are a tab, and the color theme is in "More". Without the
             tabs (disableTabs) the bar keeps them. */}

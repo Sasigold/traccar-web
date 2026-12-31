@@ -160,6 +160,9 @@ export const useWidgetCaption = (config) => {
   let datasets = [preset.query?.ds];
   if (preset.kind === 'chart') {
     datasets = [resolveChart(config, preset).query.ds];
+    if ((config.query?.w ?? preset.query?.w) === 'days7') {
+      return t('dashboardLast7');
+    }
     if ((config.query?.w ?? preset.query?.w) === 'months6') {
       return t('dashboardLastSixMonths');
     }

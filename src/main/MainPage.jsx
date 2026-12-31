@@ -23,7 +23,6 @@ import MainToolbar from './MainToolbar';
 import { useAttributePreference } from '../common/util/preferences';
 import { useAdministrator, useDeviceReadonly, useRestriction } from '../common/util/permissions';
 import useFeatures from '../common/util/useFeatures';
-import { glass } from '../common/theme/surfaces';
 import { useTranslation } from '../common/components/LocalizationProvider';
 import FleetStats from './components/FleetStats';
 import ExpiryTiles from '../fleet/components/ExpiryTiles';
@@ -66,9 +65,9 @@ const useStyles = makeStyles()((theme) => ({
     flexDirection: 'column',
     [theme.breakpoints.up('md')]: {
       position: 'absolute',
-      insetInlineStart: theme.dimensions.panelGap,
-      top: theme.dimensions.panelGap,
-      bottom: theme.dimensions.panelGap,
+      insetInlineStart: 0,
+      top: 0,
+      bottom: 0,
       width: theme.dimensions.devicePanelWidth,
       zIndex: theme.layers.panel,
     },
@@ -78,8 +77,16 @@ const useStyles = makeStyles()((theme) => ({
     },
   },
   sidebarCollapsed: {
+    // Folded, only the search floats over the map.
     [theme.breakpoints.up('md')]: {
+      insetInlineStart: theme.dimensions.panelGap,
+      top: theme.dimensions.panelGap,
       bottom: 'auto',
+      '& > div': {
+        border: `1px solid ${theme.palette.surface.border}`,
+        borderRadius: theme.tokens.radius.lg,
+        boxShadow: theme.shadows[3],
+      },
     },
   },
   panel: {
@@ -88,10 +95,11 @@ const useStyles = makeStyles()((theme) => ({
     minHeight: 0,
     flex: 1,
     [theme.breakpoints.up('md')]: {
-      ...glass(theme, 0.9),
+      // Docked beside the menu, as tall as the map.
+      backgroundColor: theme.palette.background.paper,
+      borderInlineEnd: `1px solid ${theme.palette.surface.border}`,
       pointerEvents: 'auto',
       position: 'relative',
-      borderRadius: theme.tokens.radius.xl,
       overflow: 'hidden',
     },
   },
@@ -286,9 +294,7 @@ const MainPage = () => {
     favorites,
   );
 
-  const panelOffset = features.disableDeviceList
-    ? '0px'
-    : `${theme.dimensions.devicePanelWidth + 2 * theme.dimensions.panelGap}px`;
+  const panelOffset = features.disableDeviceList ? '0px' : `${theme.dimensions.devicePanelWidth}px`;
 
   const showEmpty = devicesLoaded && deviceCount === 0;
 

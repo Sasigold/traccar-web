@@ -38,6 +38,9 @@ export const windowRange = (window, range) => {
       to: dayjs().endOf('month'),
     };
   }
+  if (window === 'days7') {
+    return { from: dayjs().subtract(6, 'day').startOf('day'), to: dayjs().endOf('day') };
+  }
   return range;
 };
 
