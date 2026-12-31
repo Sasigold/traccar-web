@@ -6,7 +6,8 @@ import { createTrack, pushFix, trackActive, trackPosition } from './motion';
 const tracks = new Map();
 const listeners = new Set();
 let frame = null;
-// One more frame is drawn after the last vehicle arrived, so it is seen at rest.
+// One more frame is drawn after the last vehicle arrived, so it is seen at rest, and one after
+// every update, so the camera also follows a vehicle that was moved at once (a teleport).
 let moving = false;
 
 const step = (time) => {
@@ -38,6 +39,7 @@ export const playPositions = (positions, now = performance.now()) => {
     }
   });
   [...tracks.keys()].filter((id) => !seen.has(id)).forEach((id) => tracks.delete(id));
+  moving = true;
   schedule();
 };
 
@@ -47,7 +49,8 @@ export const playedPosition = (deviceId, now = performance.now()) => {
   return track ? trackPosition(track, now) : null;
 };
 
-// Called on every animation frame while any vehicle is on its way, and once when all arrived.
+// Called on every animation frame while any vehicle is on its way, once when all arrived, and
+// once after every update.
 export const onPlaybackFrame = (listener) => {
   listeners.add(listener);
   schedule();

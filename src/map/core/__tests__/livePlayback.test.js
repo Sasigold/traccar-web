@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it } from 'vitest';
-import { playPositions, playedPosition, playedRoute } from '../livePlayback';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { onPlaybackFrame, playPositions, playedPosition, playedRoute } from '../livePlayback';
 
 const fix = (latitude, seconds, deviceId = 1) => ({
   deviceId,
@@ -29,6 +29,24 @@ describe('livePlayback', () => {
     playPositions([fix(32, 0)], 1000);
     expect(playedPosition(1, 1000)).not.toBeNull();
     expect(playedPosition(2, 1000)).toBeNull();
+  });
+
+  it('draws a frame after a teleport, so the camera goes there too', () => {
+    const frames = [];
+    vi.stubGlobal('requestAnimationFrame', (callback) => frames.push(callback));
+    const now = performance.now();
+    playPositions([fix(32, 0)], now);
+    const latitudes = [];
+    const stop = onPlaybackFrame((time) => latitudes.push(playedPosition(1, time).latitude));
+    while (frames.length) frames.shift()(now);
+    latitudes.length = 0;
+    playPositions([fix(32.01, 600)], now);
+    expect(frames).toHaveLength(1);
+    frames.shift()(now);
+    expect(latitudes).toEqual([32.01]);
+    expect(frames).toHaveLength(0);
+    stop();
+    vi.unstubAllGlobals();
   });
 
   it('leaves the route alone for a vehicle that is not played back', () => {
