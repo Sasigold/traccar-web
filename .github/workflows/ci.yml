@@ -1,10 +1,8 @@
 name: CI
 
-# Lint, unit tests, production build and the e2e/a11y suite. Runs on every pull request into
-# main and is called by deploy.yml, so nothing reaches production without passing it.
+# Lint, unit tests, production build and the e2e/a11y suite. Called by deploy.yml on every
+# push to main (or run by hand), so nothing reaches production without passing it.
 on:
-  pull_request:
-    branches: [ main ]
   workflow_call:
   workflow_dispatch:
 
