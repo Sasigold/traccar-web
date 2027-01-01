@@ -1,11 +1,20 @@
 // @ts-nocheck -- ARC-11: not type-clean yet; remove this line when fixing the file.
 import { makeStyles } from 'tss-react/mui';
 
+const SIDE_BY_SIDE = '@media screen and (min-width: 1700px)';
+
 export default makeStyles()((theme) => ({
   container: {
     height: '100%',
     display: 'flex',
     flexDirection: 'column',
+    // On a wide screen the map stands beside the results, so both stay in view.
+    [SIDE_BY_SIDE]: {
+      flexDirection: 'row',
+      '& > .report-resize': {
+        display: 'none',
+      },
+    },
   },
   containerMap: {
     // REP-11: the map opens smoothly instead of jumping in.
@@ -24,6 +33,11 @@ export default makeStyles()((theme) => ({
     overflow: 'hidden',
     border: `1px solid ${theme.palette.surface.border}`,
     position: 'relative',
+    [SIDE_BY_SIDE]: {
+      order: 1,
+      flexBasis: '40%',
+      margin: theme.spacing(0.5, 3, 3, 0),
+    },
     [theme.breakpoints.down('md')]: {
       margin: 0,
       borderRadius: 0,
@@ -38,6 +52,7 @@ export default makeStyles()((theme) => ({
     display: 'flex',
     flexDirection: 'column',
     flex: 1,
+    minWidth: 0,
     minHeight: 0,
     // On phones and tablets the whole column scrolls (filter, totals, results) instead of
     // squeezing the results into whatever height is left under the filter.

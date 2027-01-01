@@ -30,17 +30,25 @@ test('hovering a navigation item loads its screen ahead', async ({ page, isMobil
   await request;
 });
 
-test('an area left with "back" opens again from the foot of the rail', async ({
+test('the area panel lists the pages of the area, folds and remembers it', async ({
   page,
   isMobile,
 }) => {
-  test.skip(isMobile, 'the rail is a desktop navigation');
+  test.skip(isMobile, 'the two-level menu is a desktop navigation');
   await gotoReady(page, '/settings/preferences');
-  const rail = page.locator('.app-rail');
-  await rail.getByRole('button', { name: 'חזרה לתפריט הראשי' }).click();
-  await expect(rail.getByRole('link', { name: 'העדפות' })).toHaveCount(0);
-  await rail.getByRole('link', { name: 'הגדרות', exact: true }).click();
-  await expect(rail.getByRole('link', { name: 'העדפות' })).toBeVisible();
+  const panel = page.locator('.app-area-nav');
+  await expect(panel.getByRole('link', { name: 'העדפות' })).toHaveAttribute('aria-current', 'page');
+  await expect(
+    page.locator('.app-rail').getByRole('link', { name: 'הגדרות', exact: true }),
+  ).toHaveAttribute('aria-current', 'page');
+  await page.getByRole('button', { name: 'כיווץ התפריט' }).click();
+  await expect(panel).toHaveCount(0);
+  await page.reload();
+  await page.getByRole('button', { name: 'הרחבת התפריט' }).click();
+  await expect(panel).toBeVisible();
+  // The map stands alone.
+  await page.locator('.app-rail').getByRole('link', { name: 'מפה', exact: true }).click();
+  await expect(panel).toHaveCount(0);
 });
 
 test('without the rail, the pages of an area open from the header', async ({ page, isMobile }) => {

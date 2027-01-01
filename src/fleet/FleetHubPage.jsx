@@ -1,9 +1,14 @@
+import { useTheme } from '@mui/material/styles';
+import useMediaQuery from '@mui/material/useMediaQuery';
 import { makeStyles } from 'tss-react/mui';
 import { useTranslation } from '../common/components/LocalizationProvider';
 import PageLayout from '../common/components/PageLayout';
 import SettingsMenu from '../settings/components/SettingsMenu';
 import SectionDirectory from '../settings/components/SectionDirectory';
 import { useFleetSections } from '../settings/components/settingsSections';
+import { useShell } from '../common/components/shell/ShellContext';
+import ExpiryAttention from './components/ExpiryAttention';
+import FleetNow from './components/FleetNow';
 import ExpiryTiles from './components/ExpiryTiles';
 import FleetSyncCard from './components/FleetSyncCard';
 import FleetKpis from './components/FleetKpis';
@@ -16,7 +21,7 @@ const useStyles = makeStyles()((theme) => ({
     display: 'flex',
     flexDirection: 'column',
     gap: theme.spacing(3),
-    maxWidth: 1440,
+    maxWidth: 1680,
     width: '100%',
     [theme.breakpoints.down('md')]: {
       padding: theme.spacing(2, 2, 4),
@@ -27,7 +32,7 @@ const useStyles = makeStyles()((theme) => ({
     display: 'grid',
     gridTemplateColumns: 'repeat(6, minmax(0, 1fr))',
     gap: theme.spacing(1.5),
-    [theme.breakpoints.down('xl')]: {
+    [theme.breakpoints.down('lg')]: {
       gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
     },
     [theme.breakpoints.down('sm')]: {
@@ -37,6 +42,15 @@ const useStyles = makeStyles()((theme) => ({
       display: 'contents',
     },
   },
+  overview: {
+    display: 'grid',
+    gridTemplateColumns: 'minmax(0, 9fr) minmax(300px, 5fr)',
+    gap: theme.spacing(2),
+    alignItems: 'start',
+    [theme.breakpoints.down('lg')]: {
+      gridTemplateColumns: 'minmax(0, 1fr)',
+    },
+  },
 }));
 
 // Top-level "Fleet" destination: the fleet menu's groups under what needs attention (ADM-02).
@@ -44,6 +58,9 @@ const FleetHubPage = () => {
   const { classes } = useStyles();
   const t = useTranslation();
   const sections = useFleetSections();
+  const theme = useTheme();
+  const desktop = useMediaQuery(theme.breakpoints.up('md'));
+  const { hasAreaNav, areaNavOpen } = useShell();
 
   return (
     <PageLayout
@@ -57,8 +74,13 @@ const FleetHubPage = () => {
           <ExpiryTiles />
           <FleetKpis />
         </div>
+        <div className={classes.overview}>
+          {desktop && <FleetNow />}
+          <ExpiryAttention limit={6} title={t('fleetExpiriesPage')} />
+        </div>
         <BenchmarkCard />
-        <SectionDirectory id="fleet-hub" sections={sections} />
+        {/* The same pages stand in the menu beside the page when it is open. */}
+        {!(hasAreaNav && areaNavOpen) && <SectionDirectory id="fleet-hub" sections={sections} />}
         <FleetSyncCard />
       </div>
     </PageLayout>

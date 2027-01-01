@@ -31,7 +31,7 @@ test('a viewer finds the fleet in the navigation and reads the vehicles', async 
   await gotoReady(page, '/');
   // The rail on desktop, the tab bar on phones.
   const fleetLink = page
-    .getByRole(isMobile ? 'button' : 'link', { name: isMobile ? 'צי' : 'סקירת הצי', exact: true })
+    .getByRole(isMobile ? 'button' : 'link', { name: 'צי', exact: true })
     .filter({ visible: true });
   await expect(fleetLink.first()).toBeVisible();
   await fleetLink.first().click();

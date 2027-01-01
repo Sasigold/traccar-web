@@ -26,6 +26,7 @@ import useFeatures from '../common/util/useFeatures';
 import { useTranslation } from '../common/components/LocalizationProvider';
 import FleetStats from './components/FleetStats';
 import ExpiryTiles from '../fleet/components/ExpiryTiles';
+import { nextVehicle } from './nextVehicle';
 import { decodeView } from './savedViews';
 import { fitView } from './components/SavedViews';
 
@@ -296,6 +297,14 @@ const MainPage = () => {
 
   const panelOffset = features.disableDeviceList ? '0px' : `${theme.dimensions.devicePanelWidth}px`;
 
+  // The docked vehicle covers the list: what is under it leaves the tab order.
+  const cardDocked =
+    desktop &&
+    Boolean(selectedDeviceId) &&
+    !cardHidden &&
+    !features.disableStatusCard &&
+    !features.disableDeviceList;
+
   const showEmpty = devicesLoaded && deviceCount === 0;
 
   return (
@@ -309,7 +318,10 @@ const MainPage = () => {
         </Suspense>
       )}
       {desktop && <MorningInsights className={classes.insights} />}
-      <div className={cx(classes.sidebar, desktop && !devicesOpen && classes.sidebarCollapsed)}>
+      <div
+        className={cx(classes.sidebar, desktop && !devicesOpen && classes.sidebarCollapsed)}
+        inert={cardDocked}
+      >
         {(!desktop || !features.disableDeviceList) && (
           <div className={classes.panel}>
             {!features.disableDeviceList && (
@@ -437,6 +449,12 @@ const MainPage = () => {
             privacy={hiddenPositions[selectedDeviceId]}
             onClose={() => dispatch(devicesActions.hideCard())}
             desktopPadding={panelOffset}
+            docked={!features.disableDeviceList}
+            onStep={(step) =>
+              dispatch(
+                devicesActions.selectId(nextVehicle(filteredDevices, selectedDeviceId, step)),
+              )
+            }
           />
         </Suspense>
       )}

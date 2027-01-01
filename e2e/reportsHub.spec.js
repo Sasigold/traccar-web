@@ -7,10 +7,7 @@ test('reports open on a page grouped by question and remember the last ones', as
   await gotoReady(page, '/');
   // The rail has links; the phone's tab bar has buttons.
   await page
-    .getByRole(isMobile ? 'button' : 'link', {
-      name: isMobile ? 'דוחות' : 'כל הדוחות',
-      exact: true,
-    })
+    .getByRole(isMobile ? 'button' : 'link', { name: 'דוחות', exact: true })
     .first()
     .click();
   await expect(page).toHaveURL(/\/reports$/);

@@ -349,6 +349,7 @@ const WidgetHost = ({ id, config, editing, highlight, dragging, api }) => {
       dragging={dragging}
       highlight={highlight}
       bare={preset.kind === 'hero'}
+      tiles={preset.kind === 'kpis'}
       flush={preset.kind === 'map'}
       table={table}
       onTable={tableable ? () => setTable((value) => !value) : null}

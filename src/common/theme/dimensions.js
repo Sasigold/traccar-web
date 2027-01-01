@@ -13,8 +13,8 @@ export default {
   cardContentMaxHeight: '40vh',
   qrCodeSize: 192,
   // App shell
-  railWidth: 240,
-  railWidthCollapsed: 64,
+  railWidth: 84,
+  areaNavWidth: 248,
   topBarHeight: 56,
   topBarHeightMobile: 52,
   mobileTabsHeight: 64,

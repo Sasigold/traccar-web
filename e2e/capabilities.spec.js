@@ -8,14 +8,14 @@ const manager = {
 };
 
 test('areas the database does not have are not offered', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'the side menu is on desktop');
+  test.skip(isMobile, 'the section menu is on desktop');
   await writeMode(page);
   await fakeFleet(page, {
     users: { 1: manager },
     rpc: { fleet_features: ['workOrders', 'alerts'] },
   });
   await gotoReady(page, '/fleet/work-orders');
-  const menu = page.locator('.app-rail');
+  const menu = page.locator('.app-area-nav');
   await expect(menu.getByRole('link', { name: 'הזמנות עבודה' })).toBeVisible();
   await expect(menu.getByRole('link', { name: 'שיגור' })).toHaveCount(0);
   await expect(menu.getByRole('link', { name: 'נקודות עניין' })).toHaveCount(0);

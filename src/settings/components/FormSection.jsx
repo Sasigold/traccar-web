@@ -27,6 +27,9 @@ const useStyles = makeStyles()((theme, { tone }) => {
           borderBottom: 0,
           alignItems: 'flex-start',
           padding: theme.spacing(3, 3, 3),
+          // An action goes under the title; beside it there is no room.
+          '& > div': { flexBasis: '100%' },
+          '& > span + div': { flexBasis: 'calc(100% - 48px)' },
         },
         '& > :last-of-type': {
           minHeight: '100%',
@@ -59,6 +62,10 @@ const useStyles = makeStyles()((theme, { tone }) => {
       '& svg': {
         fontSize: 20,
       },
+    },
+    // Nothing under the title yet (a result that comes later): the title stands alone.
+    alone: {
+      '& > :first-of-type': { borderBottom: 0 },
     },
     titles: {
       flex: 1,
@@ -101,10 +108,16 @@ const FormSection = ({
 }) => {
   const { classes, cx } = useStyles({ tone });
   const bodyId = useId();
+  const empty = [children].flat().every((child) => child == null || child === false);
   const [open, setOpen] = useState(!collapsible || defaultOpen);
   return (
     <Paper id={id} elevation={0} className={classes.root} component="section">
-      <div className={cx(title && !collapsible && !wide && classes.split)}>
+      <div
+        className={cx(
+          title && !collapsible && !wide && !empty && classes.split,
+          empty && classes.alone,
+        )}
+      >
         {(title || actions) && (
           <div
             className={classes.header}
@@ -150,14 +163,16 @@ const FormSection = ({
             )}
           </div>
         )}
-        <div
-          id={bodyId}
-          className={classes.body}
-          hidden={!open}
-          style={open ? undefined : { display: 'none' }}
-        >
-          {children}
-        </div>
+        {!empty && (
+          <div
+            id={bodyId}
+            className={classes.body}
+            hidden={!open}
+            style={open ? undefined : { display: 'none' }}
+          >
+            {children}
+          </div>
+        )}
       </div>
     </Paper>
   );

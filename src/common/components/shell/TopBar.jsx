@@ -2,6 +2,7 @@ import { useSelector } from 'react-redux';
 import { ButtonBase, IconButton, Tooltip, useMediaQuery } from '@mui/material';
 import { alpha, useTheme } from '@mui/material/styles';
 import { makeStyles } from 'tss-react/mui';
+import ViewSidebarRoundedIcon from '@mui/icons-material/ViewSidebarRounded';
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import BrandLogo from '../brand/BrandLogo';
 import useFeatures from '../../util/useFeatures';
@@ -121,7 +122,7 @@ const TopBar = () => {
   const theme = useTheme();
   const t = useTranslation();
   const features = useFeatures();
-  const { openPalette, chromeVisible } = useShell();
+  const { openPalette, chromeVisible, hasAreaNav, areaNavOpen, toggleAreaNav } = useShell();
 
   const desktop = useMediaQuery(theme.breakpoints.up('md'));
   const logo = useSelector((state) => state.session.server.attributes?.logo);
@@ -138,6 +139,13 @@ const TopBar = () => {
             height={26}
           />
         ))}
+      {hasAreaNav && (
+        <Tooltip title={t(areaNavOpen ? 'shellCollapseMenu' : 'shellExpandMenu')}>
+          <IconButton edge="start" onClick={toggleAreaNav} aria-expanded={areaNavOpen}>
+            <ViewSidebarRoundedIcon fontSize="small" />
+          </IconButton>
+        </Tooltip>
+      )}
       {desktop ? (
         <ButtonBase className={classes.trigger} onClick={openPalette}>
           <SearchRoundedIcon fontSize="small" />

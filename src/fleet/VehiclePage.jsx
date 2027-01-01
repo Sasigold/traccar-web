@@ -54,6 +54,7 @@ import { monthlyBenefit, propulsionOf } from '../common/fleet/benefit';
 import { workOrderStatusKey } from './WorkOrdersPage';
 import { incidentKey } from './IncidentsPage';
 import { capitalize } from '../common/util/stringUtils';
+import DayActivity from './components/DayActivity';
 import EvCard from './components/EvCard';
 import LeaseCard from './components/LeaseCard';
 import BrandLoader from '../common/components/brand/BrandLoader';
@@ -180,6 +181,13 @@ const useStyles = makeStyles()((theme) => ({
     marginBottom: theme.spacing(2),
   },
   mapCard: {
+    alignSelf: 'start',
+    width: '100%',
+    [theme.breakpoints.up('lg')]: {
+      position: 'sticky',
+      top: theme.spacing(2),
+      height: 480,
+    },
     display: 'flex',
     flexDirection: 'column',
     borderRadius: theme.tokens.radius.lg,
@@ -595,6 +603,19 @@ const VehiclePage = () => {
         {tab === 'overview' && (
           <div className={classes.overview}>
             <div className={classes.column}>
+              {position && (
+                <Paper elevation={0} className={classes.panel}>
+                  <Typography variant="subtitle1" component="h2" className={classes.panelTitle}>
+                    {t('dayActivityTitle')}
+                  </Typography>
+                  <DayActivity
+                    deviceId={deviceId}
+                    motion={tone === 'success'}
+                    limit={3}
+                    hideTitle
+                  />
+                </Paper>
+              )}
               <Paper elevation={0} className={classes.panel}>
                 <Typography variant="subtitle1" component="h2" className={classes.panelTitle}>
                   {t('vehicleDetails')}

@@ -10,6 +10,8 @@ import useFeatures from '../../util/useFeatures';
 import usePersistedState from '../../util/usePersistedState';
 import ShellContext from './ShellContext';
 import NavRail from './NavRail';
+import AreaNav from './AreaNav';
+import { useAreaNav } from './railModel';
 import TopBar from './TopBar';
 import MobileTabs from './MobileTabs';
 import ShortcutsDialog from './ShortcutsDialog';
@@ -63,6 +65,11 @@ const useStyles = makeStyles()((theme) => ({
   withRail: {
     [theme.breakpoints.up('md')]: {
       gridTemplateColumns: 'auto minmax(0, 1fr)',
+    },
+  },
+  withAreaNav: {
+    [theme.breakpoints.up('md')]: {
+      gridTemplateColumns: 'auto auto minmax(0, 1fr)',
     },
   },
   skip: {
@@ -123,11 +130,13 @@ const AppShell = ({ children }) => {
   );
   const paletteMounted = useOpenedOnce(paletteOpen) || idle;
   const eventsMounted = useOpenedOnce(eventsOpen);
-  // LIV-09: until the user folds or opens it, the rail is folded below a wide screen (a tablet
-  // on its side keeps the room for the map, the list and the card).
+  // LIV-09: until the user folds or opens it, the area's panel is folded below a wide screen (a
+  // tablet on its side keeps the room for the page).
   const wide = useMediaQuery(theme.breakpoints.up('lg'));
-  const [railChoice, setRailChoice] = usePersistedState('navRailCollapsed', null);
-  const railCollapsed = railChoice ?? !wide;
+  const [areaNavChoice, setAreaNavChoice] = usePersistedState('areaNavOpen', null);
+  const areaNavOpen = areaNavChoice ?? wide;
+  const area = useAreaNav();
+  const hasAreaNav = desktop && chromeVisible && Boolean(area);
   const aiAvailable = useAiAvailable();
   const t = useTranslation();
 
@@ -161,9 +170,9 @@ const AppShell = ({ children }) => {
   const closePalette = useCallback(() => setPaletteOpen(false), []);
   const openEvents = useCallback(() => setEventsOpen(true), []);
   const closeEvents = useCallback(() => setEventsOpen(false), []);
-  const toggleRail = useCallback(
-    () => setRailChoice(!railCollapsed),
-    [setRailChoice, railCollapsed],
+  const toggleAreaNav = useCallback(
+    () => setAreaNavChoice(!areaNavOpen),
+    [setAreaNavChoice, areaNavOpen],
   );
 
   useEffect(() => {
@@ -194,8 +203,9 @@ const AppShell = ({ children }) => {
       eventsOpen,
       openEvents,
       closeEvents,
-      railCollapsed,
-      toggleRail,
+      hasAreaNav,
+      areaNavOpen,
+      toggleAreaNav,
       chromeVisible,
       openAssistant: aiAvailable ? openAssistant : null,
     }),
@@ -206,8 +216,9 @@ const AppShell = ({ children }) => {
       eventsOpen,
       openEvents,
       closeEvents,
-      railCollapsed,
-      toggleRail,
+      hasAreaNav,
+      areaNavOpen,
+      toggleAreaNav,
       chromeVisible,
       aiAvailable,
       openAssistant,
@@ -217,11 +228,10 @@ const AppShell = ({ children }) => {
   const showRail = desktop && chromeVisible;
   const showTabs = !desktop && chromeVisible;
 
-  const railWidth = showRail
-    ? railCollapsed
-      ? theme.dimensions.railWidthCollapsed
-      : theme.dimensions.railWidth
-    : 0;
+  const showAreaNav = hasAreaNav && areaNavOpen;
+
+  const railWidth =
+    (showRail ? theme.dimensions.railWidth : 0) + (showAreaNav ? theme.dimensions.areaNavWidth : 0);
 
   const vars = {
     '--shell-rail': `${railWidth}px`,
@@ -235,12 +245,20 @@ const AppShell = ({ children }) => {
 
   return (
     <ShellContext value={value}>
-      <div className={cx(classes.root, showRail && classes.withRail)} style={vars}>
+      <div
+        className={cx(
+          classes.root,
+          showRail && classes.withRail,
+          showAreaNav && classes.withAreaNav,
+        )}
+        style={vars}
+      >
         {/* LIV-16: the first stop of the keyboard. */}
         <a href="#main-content" className={classes.skip}>
           {t('shellSkipToContent')}
         </a>
         {showRail && <NavRail />}
+        {showAreaNav && <AreaNav area={area} />}
         <TopBar />
         <ImpersonationBanner />
         <main

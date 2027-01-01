@@ -46,7 +46,7 @@ const ResizeHandle = () => {
   };
 
   return (
-    <div className={classes.handle} onPointerDown={onPointerDown}>
+    <div className={`${classes.handle} report-resize`} onPointerDown={onPointerDown}>
       <span className={classes.pill} />
     </div>
   );

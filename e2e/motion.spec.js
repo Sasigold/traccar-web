@@ -21,11 +21,9 @@ for (const path of ['/', '/dashboard', '/telemetry/6', '/settings/devices']) {
 }
 
 test('a page change fades in once', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'the side menu is a drawer on phones');
+  test.skip(isMobile, 'the section menu is a drawer on phones');
   await gotoReady(page, '/settings/devices');
-  const rail = page.locator('.app-rail');
-  await rail.getByRole('button', { name: 'תוקפים והתראות' }).click();
-  await rail.getByRole('link', { name: 'תוקפים', exact: true }).click();
+  await page.locator('.app-area-nav').getByRole('link', { name: 'תוקפים', exact: true }).click();
   const fades = await page.evaluate(
     () =>
       document
