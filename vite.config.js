@@ -229,6 +229,16 @@ export default defineConfig(({ command, mode }) => {
           ],
         },
         manifest: {
+          // MOB-01: a fixed identity, and the phone's long-press menu on the app's icon.
+          id: './',
+          shortcuts: [
+            { name: 'מפה', url: './' },
+            { name: 'היום', url: './today' },
+            { name: 'דוח נסיעות', url: './reports/trips' },
+          ].map((item) => ({
+            ...item,
+            icons: [{ src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
+          })),
           short_name: brand.title,
           // BRD-06: the name is lowercase everywhere, the install screen included.
           name: 'viper fleet',

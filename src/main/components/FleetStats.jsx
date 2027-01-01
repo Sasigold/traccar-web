@@ -18,7 +18,17 @@ const useStyles = makeStyles()((theme) => ({
     borderRadius: theme.tokens.radius.md,
     backgroundColor: theme.palette.surface.tint,
     [theme.breakpoints.down('md')]: {
-      margin: theme.spacing(0, 1.5, 1.25),
+      // MOB-01: on a phone, a row of filter pills that scrolls sideways, over the map and the
+      // list alike.
+      display: 'flex',
+      gap: theme.spacing(1),
+      margin: 0,
+      padding: theme.spacing(0.25, 1.5, 1),
+      borderRadius: 0,
+      backgroundColor: 'transparent',
+      overflowX: 'auto',
+      scrollbarWidth: 'none',
+      '&::-webkit-scrollbar': { display: 'none' },
     },
   },
   tile: {
@@ -36,9 +46,37 @@ const useStyles = makeStyles()((theme) => ({
     '&:hover': {
       backgroundColor: alpha(theme.palette.background.paper, 0.6),
     },
+    [theme.breakpoints.down('md')]: {
+      flexShrink: 0,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+      height: 36,
+      padding: theme.spacing(0, 1.5),
+      borderRadius: theme.tokens.radius.pill,
+      borderColor: theme.palette.surface.border,
+      backgroundColor: theme.palette.background.paper,
+      boxShadow: theme.shadows[1],
+      '&:hover': { backgroundColor: theme.palette.background.paper },
+      '& .vf-stat-label': { fontSize: '0.8125rem', color: theme.palette.text.primary },
+      '& .vf-stat-value': { fontSize: '0.875rem' },
+      '& .vf-stat-hint': { display: 'none' },
+      // The chosen pill is filled, like every filter.
+      '&[aria-pressed="true"], &[aria-pressed="true"]:hover': {
+        borderColor: theme.palette.primary.main,
+        backgroundColor: theme.palette.primary.main,
+        '& .vf-stat-label, & .vf-stat-value': { color: theme.palette.primary.contrastText },
+      },
+    },
     '&.Mui-focusVisible': {
       outline: `2px solid ${theme.palette.primary.main}`,
       outlineOffset: 2,
+    },
+  },
+  tileActive: {
+    [theme.breakpoints.up('md')]: {
+      borderColor: theme.palette.surface.borderStrong,
+      backgroundColor: theme.palette.background.paper,
     },
   },
   label: {
@@ -81,7 +119,7 @@ const useStyles = makeStyles()((theme) => ({
 // The tiles answer "what is the fleet doing now" (brand mockup p.14: vehicles / moving), and
 // filter the list: all, moving, stopped (idling counted inside), not reporting.
 const FleetStats = ({ filter, setFilter }) => {
-  const { classes, theme } = useStyles();
+  const { classes, cx, theme } = useStyles();
   const t = useTranslation();
 
   const devices = useSelector((state) => state.devices.items);
@@ -120,29 +158,20 @@ const FleetStats = ({ filter, setFilter }) => {
     { key: 'offline', label: t('fleetStatsNotReporting'), color: theme.palette.error.main },
   ];
 
-  const tileStyle = (active) =>
-    active
-      ? {
-          borderColor: theme.palette.surface.borderStrong,
-          backgroundColor: theme.palette.background.paper,
-        }
-      : undefined;
-
   const allActive = !activities.length;
 
   return (
     <div className={classes.root}>
       <ButtonBase
-        className={classes.tile}
-        style={tileStyle(allActive)}
+        className={cx(classes.tile, allActive && classes.tileActive)}
         onClick={() => setFilter({ ...filter, activities: [] })}
         aria-pressed={allActive}
       >
-        <span className={classes.label}>
+        <span className={cx(classes.label, 'vf-stat-label')}>
           <span className={classes.dot} style={{ backgroundColor: theme.palette.primary.main }} />
           <span className={classes.labelText}>{t('fleetStatsAll')}</span>
         </span>
-        <Typography component="span" className={classes.value}>
+        <Typography component="span" className={cx(classes.value, 'vf-stat-value')}>
           {counts.total}
         </Typography>
       </ButtonBase>
@@ -150,20 +179,19 @@ const FleetStats = ({ filter, setFilter }) => {
         return (
           <ButtonBase
             key={key}
-            className={classes.tile}
-            style={tileStyle(activities.includes(key))}
+            className={cx(classes.tile, activities.includes(key) && classes.tileActive)}
             onClick={() => toggle(key)}
             title={hint ? `${label} · ${hint}` : label}
             aria-pressed={activities.includes(key)}
           >
-            <span className={classes.label}>
+            <span className={cx(classes.label, 'vf-stat-label')}>
               <span className={classes.dot} style={{ backgroundColor: color }} />
               <span className={classes.labelText}>{label}</span>
             </span>
-            <Typography component="span" className={classes.value}>
+            <Typography component="span" className={cx(classes.value, 'vf-stat-value')}>
               {counts[key]}
             </Typography>
-            {hint && <span className={classes.hint}>{hint}</span>}
+            {hint && <span className={cx(classes.hint, 'vf-stat-hint')}>{hint}</span>}
           </ButtonBase>
         );
       })}

@@ -33,6 +33,7 @@ import { eventSeverity, eventTime } from '../../util/eventSeverity';
 import { eventIconKey, eventIcons } from '../../../map/core/preloadImages';
 import { useAlertCaseAccess, useAlertCases } from '../../fleet/useAlertCases';
 import { slaState } from '../../fleet/alertCases';
+import useSheetDismiss from '../useSheetDismiss';
 import AlertCaseDialog from './AlertCaseDialog';
 
 dayjs.extend(relativeTime);
@@ -49,6 +50,34 @@ const useStyles = makeStyles()((theme) => ({
     borderRadius: theme.tokens.radius.xl,
     display: 'flex',
     flexDirection: 'column',
+  },
+  // MOB-01: on a phone the alerts are a sheet up to the status bar, pulled down to close.
+  sheet: {
+    backgroundColor: theme.palette.background.paper,
+    backdropFilter: 'none',
+    width: '100%',
+    maxWidth: '100%',
+    margin: 0,
+    height: `calc(100% - ${theme.spacing(1.5)} - env(safe-area-inset-top, 0px))`,
+    maxHeight: 'none',
+    border: 'none',
+    borderRadius: `${theme.tokens.radius.xl}px ${theme.tokens.radius.xl}px 0 0`,
+    paddingBottom: 'env(safe-area-inset-bottom, 0px)',
+    boxSizing: 'border-box',
+  },
+  sheetHeader: {
+    position: 'relative',
+    paddingTop: theme.spacing(3),
+    '&::before': {
+      content: '""',
+      position: 'absolute',
+      top: 8,
+      left: 'calc(50% - 18px)',
+      width: 36,
+      height: 4,
+      borderRadius: 2,
+      backgroundColor: theme.palette.surface.borderStrong,
+    },
   },
   // On desktop the list is a side panel under the top bar, so the bar (and the bell) stay usable.
   docked: {
@@ -212,6 +241,8 @@ const EventsDrawer = ({ open, onClose }) => {
   const t = useTranslation();
   const desktop = useMediaQuery(theme.breakpoints.up('md'));
 
+  const dismiss = useSheetDismiss(onClose);
+
   const devices = useSelector((state) => state.devices.items);
   const events = useSelector((state) => state.events.items);
   const lastSeen = useSelector((state) => state.events.lastSeen);
@@ -319,7 +350,7 @@ const EventsDrawer = ({ open, onClose }) => {
 
   return (
     <Drawer
-      anchor="right"
+      anchor={desktop ? 'right' : 'bottom'}
       open={open}
       onClose={onClose}
       variant={desktop ? 'persistent' : 'temporary'}
@@ -327,7 +358,7 @@ const EventsDrawer = ({ open, onClose }) => {
         // Nothing of the list (or its fleet alerts) stays mounted while it is closed.
         transition: { unmountOnExit: true },
         paper: {
-          className: cx(classes.paper, desktop && classes.docked),
+          className: cx(classes.paper, desktop ? classes.docked : classes.sheet),
           role: 'dialog',
           'aria-label': t('sharedNotifications'),
           onKeyDown: (event) => {
@@ -339,7 +370,10 @@ const EventsDrawer = ({ open, onClose }) => {
         },
       }}
     >
-      <div className={classes.header}>
+      <div
+        className={cx(classes.header, !desktop && classes.sheetHeader)}
+        {...(desktop ? {} : dismiss)}
+      >
         <Typography variant="h6" component="h2" className={classes.title}>
           {t('sharedNotifications')}
           {events.length > 0 && <Chip size="small" label={events.length} color="primary" />}

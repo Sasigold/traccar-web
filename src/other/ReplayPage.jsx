@@ -66,6 +66,8 @@ const useStyles = makeStyles()((theme) => ({
     position: 'relative',
     height: '100%',
     overflow: 'hidden',
+    // The phone's map runs under the status bar; its buttons do not.
+    '--map-top': 'var(--header-inset, 0px)',
   },
   sidebar: {
     display: 'flex',

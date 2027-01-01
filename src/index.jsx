@@ -14,6 +14,8 @@ import ErrorBoundary from './ErrorBoundary';
 import AppThemeProvider from './AppThemeProvider';
 import { installStaleBuildRecovery } from './common/util/staleBuild';
 import { installTelemetry } from './common/telemetry/install';
+import { installAppListener } from './common/util/installApp';
+import { platform } from './common/util/platform';
 import { installNumberInputGuards } from './common/util/numberInputs';
 import TelemetryRoute from './common/telemetry/TelemetryRoute';
 import { ConfirmProvider } from './common/components/confirm/ConfirmProvider';
@@ -26,6 +28,8 @@ installStaleBuildRecovery();
 // FND-06: error reports, web vitals, counters and analytics, each off unless the build sets it.
 installTelemetry();
 installNumberInputGuards();
+installAppListener();
+document.documentElement.dataset.platform = platform;
 
 const root = createRoot(document.getElementById('root'));
 root.render(

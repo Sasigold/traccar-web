@@ -374,7 +374,9 @@ const useStyles = makeStyles()((theme, { desktopPadding }) => ({
   sheetCard: {
     width: '100%',
     maxWidth: 'none',
-    borderRadius: `${theme.tokens.radius.lg}px ${theme.tokens.radius.lg}px 0 0`,
+    borderRadius: `${theme.tokens.radius.xl}px ${theme.tokens.radius.xl}px 0 0`,
+    borderInline: 'none',
+    borderBottom: 'none',
   },
 }));
 
@@ -766,7 +768,7 @@ const StatusCard = ({
             >
               <BottomSheet
                 sheetRef={setStatusCardElement}
-                topInset={theme.dimensions.topBarHeightMobile + 8}
+                topInset={theme.dimensions.topBarHeightMobile + 64}
                 handle={top()}
                 peek={
                   <>

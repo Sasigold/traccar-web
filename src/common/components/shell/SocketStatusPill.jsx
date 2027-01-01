@@ -77,7 +77,8 @@ const useOnline = () => {
   return online;
 };
 
-const SocketStatusPill = () => {
+// `issuesOnly`: nothing while all is well (the headers of phone pages).
+const SocketStatusPill = ({ issuesOnly = false }) => {
   const { classes, cx, theme } = useStyles();
   const t = useTranslation();
 
@@ -101,6 +102,10 @@ const SocketStatusPill = () => {
     state = 'quiet';
   } else {
     state = 'live';
+  }
+
+  if (issuesOnly && state === 'live') {
+    return null;
   }
 
   const seconds = reconnectAt ? Math.max(0, Math.ceil((reconnectAt - now) / 1000)) : 0;

@@ -4,7 +4,8 @@ import { createTheme } from '@mui/material/styles';
 import { heIL, enUS } from '@mui/material/locale';
 import palette from './palette';
 import dimensions from './dimensions';
-import components from './components';
+import components, { platformComponents } from './components';
+import { platform } from '../util/platform';
 import { layers, motion, radius, shadows, type } from './tokens';
 
 export const { fontFamily } = type;
@@ -80,7 +81,8 @@ const useAppTheme = (server, darkMode, direction, language) =>
           dimensions,
           layers,
           tokens: { radius, motion, font: { mono: type.mono } },
-          components,
+          platform,
+          components: { ...components, ...platformComponents(platform) },
         },
         muiLocales[language] || enUS,
       ),

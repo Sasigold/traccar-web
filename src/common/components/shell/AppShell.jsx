@@ -1,7 +1,7 @@
-import { PAGE_FADE, beat } from '../../theme/motion';
+import { PAGE_FADE, beat, pageSlide } from '../../theme/motion';
 import { motion } from '../../theme/tokens';
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigationType } from 'react-router-dom';
 import { useTranslation } from '../LocalizationProvider';
 import { useMediaQuery } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
@@ -12,6 +12,7 @@ import ShellContext from './ShellContext';
 import NavRail from './NavRail';
 import AreaNav from './AreaNav';
 import { useAreaNav } from './railModel';
+import useNavItems from './navItems';
 import TopBar from './TopBar';
 import MobileTabs from './MobileTabs';
 import ShortcutsDialog from './ShortcutsDialog';
@@ -35,6 +36,10 @@ const whenIdle = (run) => {
   const timer = setTimeout(run, 1500);
   return () => clearTimeout(timer);
 };
+
+// MOB-01: on a phone each page carries its own header, so the bar with the logo is only on the
+// pages without one; the map is under everything, up to the edge of the screen.
+const PHONE_BAR_PAGES = ['/today', '/emulator'];
 
 // True from the first time `open` is true (kept mounted afterwards, for the closing motion).
 const useOpenedOnce = (open) => {
@@ -143,13 +148,29 @@ const AppShell = ({ children }) => {
   // LIV-16: after moving to another screen, the focus goes to its title, not the menu item.
   const { pathname } = useLocation();
   const firstRouteRef = useRef(true);
+  // MOB-01: on a phone a deeper page slides in and "back" slides the other way; moving between
+  // the tabs only fades, as in the phone's own apps.
+  const navigationType = useNavigationType();
+  const navItems = useNavItems();
+  const tabPage = navItems.some((item) => item.path === pathname);
+  const moveRef = useRef(null);
+  moveRef.current =
+    desktop || (tabPage && navigationType !== 'POP')
+      ? PAGE_FADE
+      : pageSlide(theme.direction, navigationType === 'POP');
   useEffect(() => {
     if (firstRouteRef.current) {
       firstRouteRef.current = false;
       return undefined;
     }
     // BRD-03: a short fade between pages (180ms), without remounting the page.
-    beat(document.getElementById('main-content'), PAGE_FADE, motion.duration.base);
+    const slides = moveRef.current !== PAGE_FADE;
+    beat(
+      document.getElementById('main-content'),
+      moveRef.current,
+      slides ? motion.duration.slow : motion.duration.base,
+      slides ? motion.easing.emphasized : motion.easing.standard,
+    );
     const frame = requestAnimationFrame(() => {
       const heading = document.querySelector('#main-content h1');
       if (heading) {
@@ -228,6 +249,9 @@ const AppShell = ({ children }) => {
   const showRail = desktop && chromeVisible;
   const showTabs = !desktop && chromeVisible;
 
+  const showTopBar = desktop || !chromeVisible || PHONE_BAR_PAGES.includes(pathname);
+  const ios = theme.platform === 'ios';
+
   const showAreaNav = hasAreaNav && areaNavOpen;
 
   const railWidth =
@@ -235,11 +259,19 @@ const AppShell = ({ children }) => {
 
   const vars = {
     '--shell-rail': `${railWidth}px`,
-    '--shell-top': `${desktop ? theme.dimensions.topBarHeight : theme.dimensions.topBarHeightMobile}px`,
+    '--shell-top': !showTopBar
+      ? '0px'
+      : `${desktop ? theme.dimensions.topBarHeight : theme.dimensions.topBarHeightMobile}px`,
+    // What a page header or a full-screen map keeps clear of the phone's status bar.
+    '--header-inset': showTopBar ? '0px' : 'env(safe-area-inset-top, 0px)',
+    // The floating bar of iOS sits closer to the home indicator than a full-width bar.
+    '--tabs-inset': ios
+      ? 'max(10px, calc(env(safe-area-inset-bottom, 0px) - 10px))'
+      : 'env(safe-area-inset-bottom, 0px)',
     // Includes the iOS home-indicator inset, so everything anchored to the
     // bottom (FABs, snackbars, status card) clears it.
     '--shell-bottom': showTabs
-      ? `calc(${theme.dimensions.mobileTabsHeight}px + env(safe-area-inset-bottom, 0px))`
+      ? `calc(${theme.dimensions.mobileTabsHeight}px + var(--tabs-inset))`
       : 'env(safe-area-inset-bottom, 0px)',
   };
 
@@ -259,7 +291,7 @@ const AppShell = ({ children }) => {
         </a>
         {showRail && <NavRail />}
         {showAreaNav && <AreaNav area={area} />}
-        <TopBar />
+        {showTopBar && <TopBar />}
         <ImpersonationBanner />
         <main
           id="main-content"

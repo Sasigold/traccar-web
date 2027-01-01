@@ -18,7 +18,7 @@ import { useRestriction } from '../common/util/permissions';
 
 const useStyles = makeStyles()((theme) => ({
   root: {
-    padding: theme.spacing(3, 2, 4),
+    padding: theme.spacing(1, 2, 4),
     width: '100%',
     maxWidth: 560,
     marginInline: 'auto',
@@ -41,6 +41,8 @@ const useStyles = makeStyles()((theme) => ({
   },
   greeting: {
     fontWeight: 600,
+    // MOB-01: a phone tab opens with a large title.
+    [theme.breakpoints.down('md')]: { fontSize: '1.75rem' },
   },
   // The brand mockup's hero tile: navy with the number in white and an aqua label.
   hero: {
@@ -49,7 +51,7 @@ const useStyles = makeStyles()((theme) => ({
     alignItems: 'flex-start',
     gap: theme.spacing(1),
     padding: theme.spacing(3),
-    borderRadius: theme.tokens.radius.xl,
+    borderRadius: theme.tokens.radius.xxl,
     backgroundColor: theme.palette.brand.navy,
     color: theme.palette.brand.white,
     border: theme.palette.mode === 'dark' ? `1px solid ${theme.palette.brand.aqua}` : 'none',
@@ -75,7 +77,7 @@ const useStyles = makeStyles()((theme) => ({
     flexDirection: 'column',
     alignItems: 'flex-start',
     padding: theme.spacing(1.5, 2),
-    borderRadius: theme.tokens.radius.md,
+    borderRadius: theme.tokens.radius.lg,
     backgroundColor: theme.palette.surface.tint,
     color: theme.palette.text.primary,
     textAlign: 'start',
@@ -96,6 +98,16 @@ const useStyles = makeStyles()((theme) => ({
     margin: 0,
     padding: 0,
     listStyle: 'none',
+    // MOB-01: one grouped list on a phone, as in its own settings.
+    [theme.breakpoints.down('md')]: {
+      gap: 0,
+      overflow: 'hidden',
+      borderRadius: theme.tokens.radius.lg,
+      border: `1px solid ${theme.palette.surface.border}`,
+      backgroundColor: theme.palette.background.paper,
+      '& li + li': { borderTop: `1px solid ${theme.palette.surface.border}` },
+      '& .MuiButtonBase-root': { border: 'none', borderRadius: 0 },
+    },
   },
   shortcut: {
     width: '100%',

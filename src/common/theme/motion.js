@@ -34,6 +34,14 @@ export const beat = (
 };
 
 export const PAGE_FADE = [{ opacity: 0 }, { opacity: 1 }];
+// A page going deeper comes from the end side (the left in Hebrew); going back, from the start.
+export const pageSlide = (direction, back = false) => {
+  const end = direction === 'rtl' ? -1 : 1;
+  return [
+    { opacity: 0, transform: `translateX(${(back ? -end : end) * 56}px)` },
+    { opacity: 1, transform: 'none' },
+  ];
+};
 export const BADGE_BUMP = [
   { transform: 'scale(1)' },
   { transform: 'scale(1.15)' },
