@@ -10,6 +10,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import useVisiblePositions from '../common/fleet/usePrivacy';
 import { logPrivacyView } from '../common/fleet/privacyData';
 import DeviceList from './DeviceList';
+import SocketStatusPill from '../common/components/shell/SocketStatusPill';
 import FleetSheet, { PEEK_HEIGHT } from './components/FleetSheet';
 import MorningInsights from './MorningInsights';
 import ActiveFilters from './components/ActiveFilters';
@@ -164,6 +165,13 @@ const useStyles = makeStyles()((theme) => ({
     pointerEvents: 'auto',
     position: 'absolute',
     inset: 0,
+  },
+  connection: {
+    position: 'absolute',
+    top: `calc(var(--header-inset, 0px) + ${theme.spacing(1)})`,
+    insetInlineStart: theme.spacing(1.5),
+    borderRadius: theme.tokens.radius.pill,
+    backgroundColor: theme.palette.background.paper,
   },
   // AI-02: beside the map, clear of the map controls at the end side.
   insights: {
@@ -400,6 +408,12 @@ const MainPage = () => {
             <MainMap filteredPositions={filteredPositions} selectedPosition={selectedPosition} />
           </Suspense>
           <MorningInsights className={classes.insights} />
+          {/* Without the search field (see MainToolbar), the connection's state is on the map. */}
+          {features.disableDeviceList && (
+            <div className={classes.connection}>
+              <SocketStatusPill issuesOnly />
+            </div>
+          )}
         </div>
       )}
       <div

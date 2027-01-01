@@ -38,6 +38,7 @@ import DeviceRow from './DeviceRow';
 import { tokenizeSearch } from '../common/util/deviceSearch';
 import SavedViews from './components/SavedViews';
 import { devicesActions } from '../store';
+import SocketStatusPill from '../common/components/shell/SocketStatusPill';
 
 const useStyles = makeStyles()((theme) => ({
   toolbar: {
@@ -225,6 +226,8 @@ const MainToolbar = ({
         }
         endAdornment={
           <InputAdornment position="end">
+            {/* MOB-01: the phone's map has no top bar; old positions must still say so. */}
+            {!desktop && <SocketStatusPill issuesOnly />}
             <Tooltip title={t('sharedFilter')}>
               <IconButton
                 size="small"

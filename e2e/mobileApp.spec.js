@@ -41,6 +41,18 @@ test.describe('phone app', () => {
     await expect(sheet).toHaveAttribute('data-fleet-sheet', 'open');
   });
 
+  test('the map says when no updates arrive', async ({ page }) => {
+    await page.clock.install();
+    // Connected, one message, then silence.
+    await page.routeWebSocket(/\/api\/socket/, (ws) => ws.send('{"positions":[]}'));
+    await gotoReady(page, '/');
+    await expect(page.locator('[data-fleet-sheet]')).toBeVisible();
+    const status = page.getByRole('status', { name: /אין עדכונים|לא התקבלו|עדכון/ });
+    await expect(status).toHaveCount(0);
+    await page.clock.runFor(150_000);
+    await expect(status).toBeVisible();
+  });
+
   test('the alerts are a sheet that closes when pulled down', async ({ page }) => {
     await gotoReady(page, '/today');
     await page
