@@ -10,6 +10,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import useVisiblePositions from '../common/fleet/usePrivacy';
 import { logPrivacyView } from '../common/fleet/privacyData';
 import DeviceList from './DeviceList';
+import FleetSheet, { PEEK_HEIGHT } from './components/FleetSheet';
 import MorningInsights from './MorningInsights';
 import ActiveFilters from './components/ActiveFilters';
 import DeviceListShimmer from './components/DeviceListShimmer';
@@ -59,6 +60,12 @@ const useStyles = makeStyles()((theme) => ({
     height: '100%',
     minHeight: 0,
     overflow: 'hidden',
+    // MOB-01: on a phone the map fills the screen; what floats on it stays clear of the search
+    // above and the list's sheet below.
+    [theme.breakpoints.down('md')]: {
+      '--map-top': 'calc(var(--header-inset, 0px) + 104px)',
+      '--map-bottom': `${PEEK_HEIGHT}px`,
+    },
   },
   sidebar: {
     pointerEvents: 'none',
@@ -73,6 +80,8 @@ const useStyles = makeStyles()((theme) => ({
       zIndex: theme.layers.panel,
     },
     [theme.breakpoints.down('md')]: {
+      position: 'relative',
+      zIndex: theme.layers.panel,
       height: '100%',
       width: '100%',
     },
@@ -109,8 +118,15 @@ const useStyles = makeStyles()((theme) => ({
     zIndex: 6,
     position: 'relative',
     [theme.breakpoints.down('md')]: {
+      pointerEvents: 'none',
+      paddingTop: 'var(--header-inset, 0px)',
+      '& > *': { pointerEvents: 'auto' },
+      transition: theme.transitions.create('background-color', { duration: 180 }),
+    },
+  },
+  headerOpen: {
+    [theme.breakpoints.down('md')]: {
       backgroundColor: theme.palette.background.paper,
-      borderBottom: `1px solid ${theme.palette.surface.border}`,
     },
   },
   divider: {
@@ -122,6 +138,10 @@ const useStyles = makeStyles()((theme) => ({
     flex: 1,
     display: 'grid',
     minHeight: 0,
+    position: 'relative',
+    [theme.breakpoints.down('md')]: {
+      overflow: 'hidden',
+    },
   },
   middleHidden: {
     [theme.breakpoints.up('md')]: {
@@ -142,8 +162,8 @@ const useStyles = makeStyles()((theme) => ({
   },
   contentMap: {
     pointerEvents: 'auto',
-    gridArea: '1 / 1',
-    position: 'relative',
+    position: 'absolute',
+    inset: 0,
   },
   // AI-02: beside the map, clear of the map controls at the end side.
   insights: {
@@ -154,7 +174,7 @@ const useStyles = makeStyles()((theme) => ({
       insetInlineEnd: 76,
     },
     [theme.breakpoints.down('md')]: {
-      top: theme.spacing(1.5),
+      top: `calc(var(--map-top, 0px) + ${theme.spacing(1)})`,
       insetInlineStart: theme.spacing(1.5),
       zIndex: 3,
     },
@@ -307,6 +327,62 @@ const MainPage = () => {
 
   const showEmpty = devicesLoaded && deviceCount === 0;
 
+  const cardShown = Boolean(selectedDeviceId) && !cardHidden && !features.disableStatusCard;
+
+  const list = showEmpty ? (
+    // Who is looking decides what an empty fleet says (ADM-01): a viewer waits
+    // for the installation, the operator opens the setup wizard, a manager adds
+    // the first vehicle.
+    <EmptyState
+      className={classes.empty}
+      icon={<DnsRoundedIcon />}
+      title={t(deviceReadonly ? 'deviceEmptyReadonly' : 'deviceRegisterFirst')}
+      description={t(deviceReadonly ? 'deviceEmptyReadonlyHelp' : 'deviceRegisterFirstHelp')}
+      action={
+        !deviceReadonly && (
+          <Button
+            variant="contained"
+            onClick={() => navigate(administrator ? '/admin/device' : '/fleet/vehicle/new')}
+          >
+            {t(administrator ? 'deviceSetupWizard' : 'shellAddDevice')}
+          </Button>
+        )
+      }
+    />
+  ) : !devicesLoaded ? (
+    // LIV-11: rows of shimmer while the fleet loads, not an empty list.
+    <DeviceListShimmer />
+  ) : filteredDevices.length === 0 && deviceCount > 0 ? (
+    <EmptyState
+      className={classes.empty}
+      icon={<FilterAltOffRoundedIcon />}
+      title={t('deviceFilterNoMatch')}
+      action={
+        <Button
+          onClick={() => {
+            setFilter({ activities: [], statuses: [], groups: [], geofences: [] });
+            setKeyword('');
+          }}
+        >
+          {t('deviceFilterClear')}
+        </Button>
+      }
+    />
+  ) : (
+    <>
+      <Suspense fallback={null}>
+        {weatherAlerts && <WeatherBanner />}
+        {picking && <PickedBar shown={filteredDevices} />}
+      </Suspense>
+      <DeviceList
+        devices={filteredDevices}
+        grouped={filterSort === 'group'}
+        keyword={keyword}
+        favorites={favorites}
+      />
+    </>
+  );
+
   return (
     <div className={classes.root}>
       <Suspense fallback={null}>
@@ -318,6 +394,14 @@ const MainPage = () => {
         </Suspense>
       )}
       {desktop && <MorningInsights className={classes.insights} />}
+      {!desktop && (
+        <div className={classes.contentMap}>
+          <Suspense fallback={null}>
+            <MainMap filteredPositions={filteredPositions} selectedPosition={selectedPosition} />
+          </Suspense>
+          <MorningInsights className={classes.insights} />
+        </div>
+      )}
       <div
         className={cx(classes.sidebar, desktop && !devicesOpen && classes.sidebarCollapsed)}
         inert={cardDocked}
@@ -325,7 +409,7 @@ const MainPage = () => {
         {(!desktop || !features.disableDeviceList) && (
           <div className={classes.panel}>
             {!features.disableDeviceList && (
-              <div className={classes.header}>
+              <div className={cx(classes.header, devicesOpen && classes.headerOpen)}>
                 <MainToolbar
                   filteredDevices={filteredDevices}
                   devicesOpen={devicesOpen}
@@ -339,7 +423,9 @@ const MainPage = () => {
                   filterMap={filterMap}
                   setFilterMap={setFilterMap}
                 />
-                {devicesOpen && !showEmpty && <FleetStats filter={filter} setFilter={setFilter} />}
+                {(devicesOpen || !desktop) && !showEmpty && (
+                  <FleetStats filter={filter} setFilter={setFilter} />
+                )}
                 {devicesOpen && !showEmpty && (
                   <ActiveFilters
                     filter={filter}
@@ -362,81 +448,23 @@ const MainPage = () => {
                 folding && classes.middleOut,
               )}
             >
-              {!desktop && (
-                <div className={classes.contentMap}>
-                  <Suspense fallback={null}>
-                    <MainMap
-                      filteredPositions={filteredPositions}
-                      selectedPosition={selectedPosition}
-                    />
-                  </Suspense>
-                  <MorningInsights className={classes.insights} />
-                </div>
-              )}
-              {!features.disableDeviceList && (
-                <div
-                  className={classes.contentList}
-                  style={devicesOpen ? {} : { visibility: 'hidden' }}
-                >
-                  {showEmpty ? (
-                    // Who is looking decides what an empty fleet says (ADM-01): a viewer waits
-                    // for the installation, the operator opens the setup wizard, a manager adds
-                    // the first vehicle.
-                    <EmptyState
-                      className={classes.empty}
-                      icon={<DnsRoundedIcon />}
-                      title={t(deviceReadonly ? 'deviceEmptyReadonly' : 'deviceRegisterFirst')}
-                      description={t(
-                        deviceReadonly ? 'deviceEmptyReadonlyHelp' : 'deviceRegisterFirstHelp',
-                      )}
-                      action={
-                        !deviceReadonly && (
-                          <Button
-                            variant="contained"
-                            onClick={() =>
-                              navigate(administrator ? '/admin/device' : '/fleet/vehicle/new')
-                            }
-                          >
-                            {t(administrator ? 'deviceSetupWizard' : 'shellAddDevice')}
-                          </Button>
-                        )
-                      }
-                    />
-                  ) : !devicesLoaded ? (
-                    // LIV-11: rows of shimmer while the fleet loads, not an empty list.
-                    <DeviceListShimmer />
-                  ) : filteredDevices.length === 0 && deviceCount > 0 ? (
-                    <EmptyState
-                      className={classes.empty}
-                      icon={<FilterAltOffRoundedIcon />}
-                      title={t('deviceFilterNoMatch')}
-                      action={
-                        <Button
-                          onClick={() => {
-                            setFilter({ activities: [], statuses: [], groups: [], geofences: [] });
-                            setKeyword('');
-                          }}
-                        >
-                          {t('deviceFilterClear')}
-                        </Button>
-                      }
-                    />
-                  ) : (
-                    <>
-                      <Suspense fallback={null}>
-                        {weatherAlerts && <WeatherBanner />}
-                        {picking && <PickedBar shown={filteredDevices} />}
-                      </Suspense>
-                      <DeviceList
-                        devices={filteredDevices}
-                        grouped={filterSort === 'group'}
-                        keyword={keyword}
-                        favorites={favorites}
-                      />
-                    </>
-                  )}
-                </div>
-              )}
+              {!features.disableDeviceList &&
+                (desktop ? (
+                  <div
+                    className={classes.contentList}
+                    style={devicesOpen ? {} : { visibility: 'hidden' }}
+                  >
+                    {list}
+                  </div>
+                ) : (
+                  <FleetSheet
+                    open={devicesOpen}
+                    onOpenChange={setDevicesOpen}
+                    hidden={cardShown && !devicesOpen}
+                  >
+                    {list}
+                  </FleetSheet>
+                ))}
             </div>
           </div>
         )}

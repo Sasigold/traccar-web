@@ -21,6 +21,7 @@ import {
   ListItemText,
   Tooltip,
   Typography,
+  useMediaQuery,
 } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
 import { useTheme, alpha } from '@mui/material/styles';
@@ -45,7 +46,16 @@ const useStyles = makeStyles()((theme) => ({
     gap: theme.spacing(1),
     padding: theme.spacing(1.5, 2),
     [theme.breakpoints.down('md')]: {
-      padding: theme.spacing(1.25, 1.5),
+      padding: theme.spacing(1, 1.5),
+    },
+  },
+  // MOB-01: over the phone's map, round buttons and a round search field that float on it.
+  floating: {
+    [theme.breakpoints.down('md')]: {
+      width: 48,
+      height: 48,
+      borderRadius: theme.tokens.radius.pill,
+      boxShadow: theme.shadows[2],
     },
   },
   tonal: {
@@ -88,6 +98,14 @@ const useStyles = makeStyles()((theme) => ({
   search: {
     height: 40,
     borderRadius: theme.tokens.radius.sm,
+    [theme.breakpoints.down('md')]: {
+      height: 48,
+      borderRadius: theme.tokens.radius.pill,
+      paddingInlineEnd: theme.spacing(2),
+    },
+  },
+  searchFloating: {
+    boxShadow: theme.shadows[2],
   },
   searchIcon: {
     color: theme.palette.text.secondary,
@@ -135,6 +153,10 @@ const MainToolbar = ({
   const picking = useSelector((state) => state.devices.picked != null);
   const { classes, cx } = useStyles();
   const theme = useTheme();
+  const desktop = useMediaQuery(theme.breakpoints.up('md'));
+  // On a phone the map keeps the search and the way to the list; picking and adding are with
+  // the list.
+  const overMap = !desktop && !devicesOpen;
   const navigate = useNavigate();
   const t = useTranslation();
 
@@ -161,20 +183,27 @@ const MainToolbar = ({
     filter.geofences.length > 0 ||
     (filter.activities || []).length > 0;
 
+  const toggle = (
+    <Tooltip title={devicesOpen ? t('mapTitle') : t('sharedDeviceList')}>
+      <IconButton
+        className={cx(classes.tonal, classes.floating)}
+        onClick={() => setDevicesOpen(!devicesOpen)}
+      >
+        {devicesOpen ? (
+          <MapOutlinedIcon fontSize="small" />
+        ) : (
+          <ViewListRoundedIcon fontSize="small" />
+        )}
+      </IconButton>
+    </Tooltip>
+  );
+
   return (
     <div ref={toolbarRef} className={classes.toolbar}>
-      <Tooltip title={devicesOpen ? t('mapTitle') : t('sharedDeviceList')}>
-        <IconButton className={classes.tonal} onClick={() => setDevicesOpen(!devicesOpen)}>
-          {devicesOpen ? (
-            <MapOutlinedIcon fontSize="small" />
-          ) : (
-            <ViewListRoundedIcon fontSize="small" />
-          )}
-        </IconButton>
-      </Tooltip>
+      {desktop && toggle}
       <OutlinedInput
         ref={inputRef}
-        className={classes.search}
+        className={cx(classes.search, overMap && classes.searchFloating)}
         placeholder={t('deviceSearchPlaceholder')}
         value={keyword}
         onChange={(e) => setKeyword(e.target.value)}
@@ -364,38 +393,47 @@ const MainToolbar = ({
           />
         </div>
       </Popover>
-      {/* LIV-25: pick several vehicles for one action. */}
-      <Tooltip title={t(picking ? 'pickedDone' : 'pickedStart')}>
-        <IconButton
-          className={classes.tonal}
-          onClick={() =>
-            dispatch(picking ? devicesActions.stopPicking() : devicesActions.startPicking())
-          }
-          aria-pressed={picking}
-          aria-label={t(picking ? 'pickedDone' : 'pickedStart')}
-        >
-          <ChecklistRoundedIcon />
-        </IconButton>
-      </Tooltip>
-      <Tooltip
-        open={!deviceReadonly && devicesLoaded && Object.keys(devices).length === 0}
-        title={t('deviceRegisterFirst')}
-        arrow
-      >
-        <span>
-          <IconButton
-            className={cx(
-              classes.primary,
-              devicesLoaded && Object.keys(devices).length === 0 && classes.primaryCta,
-            )}
-            onClick={() => navigate('/fleet/vehicle/new')}
-            disabled={deviceReadonly}
-            aria-label={t('shellAddDevice')}
-          >
-            <AddRoundedIcon />
-          </IconButton>
-        </span>
-      </Tooltip>
+      {!overMap && (
+        <>
+          {' '}
+          {/* LIV-25: pick several vehicles for one action. */}
+          <Tooltip title={t(picking ? 'pickedDone' : 'pickedStart')}>
+            <IconButton
+              className={cx(classes.tonal, classes.floating)}
+              onClick={() =>
+                dispatch(picking ? devicesActions.stopPicking() : devicesActions.startPicking())
+              }
+              aria-pressed={picking}
+              aria-label={t(picking ? 'pickedDone' : 'pickedStart')}
+            >
+              <ChecklistRoundedIcon />
+            </IconButton>
+          </Tooltip>
+          {(desktop || !deviceReadonly) && (
+            <Tooltip
+              open={!deviceReadonly && devicesLoaded && Object.keys(devices).length === 0}
+              title={t('deviceRegisterFirst')}
+              arrow
+            >
+              <span>
+                <IconButton
+                  className={cx(
+                    classes.primary,
+                    classes.floating,
+                    devicesLoaded && Object.keys(devices).length === 0 && classes.primaryCta,
+                  )}
+                  onClick={() => navigate('/fleet/vehicle/new')}
+                  disabled={deviceReadonly}
+                  aria-label={t('shellAddDevice')}
+                >
+                  <AddRoundedIcon />
+                </IconButton>
+              </span>
+            </Tooltip>
+          )}
+        </>
+      )}
+      {!desktop && toggle}
     </div>
   );
 };

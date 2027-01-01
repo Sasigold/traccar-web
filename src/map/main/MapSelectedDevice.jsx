@@ -131,8 +131,15 @@ const MapSelectedDevice = () => {
     });
   };
 
-  const measureOffset = () =>
-    uncoveredOffset(map.getContainer().getBoundingClientRect(), getStatusCardRect());
+  const measureOffset = () => {
+    const container = map.getContainer();
+    const { top, bottom, left, right } = container.getBoundingClientRect();
+    // What the phone's search covers at the top of the map (--map-top, see mapControls.css).
+    const controls = container.querySelector('.maplibregl-ctrl-top-left');
+    const inset = (controls && parseFloat(getComputedStyle(controls).top)) || 0;
+    const visible = { top: top + inset, bottom, left, right };
+    return uncoveredOffset(visible, getStatusCardRect()) + inset / 2;
+  };
 
   // The card opened, closed, grew or was dragged: move the followed vehicle into the uncovered
   // part of the map.
@@ -322,7 +329,7 @@ const MapSelectedDevice = () => {
   const padding = map.getPadding();
   const style = {
     position: 'absolute',
-    top: 16,
+    top: 'calc(var(--map-top, 0px) + 16px)',
     left: `calc(${padding.left}px + (100% - ${padding.left + padding.right}px) / 2)`,
     transform: 'translateX(-50%)',
     zIndex: 2,

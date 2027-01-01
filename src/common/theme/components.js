@@ -48,6 +48,46 @@ const statusChip = (theme, color) => {
   };
 };
 
+// MOB-01: what a phone control answers with. iOS dims what is pressed; Android ripples.
+export const platformComponents = (platform) =>
+  platform === 'ios'
+    ? {
+        MuiButtonBase: {
+          defaultProps: { disableRipple: true },
+          styleOverrides: {
+            root: {
+              '&:active': { opacity: 0.55 },
+            },
+          },
+        },
+      }
+    : {};
+
+// On a phone a menu is a sheet at the bottom of the screen, in reach of the thumb. The position
+// MUI computes is an inline style, so it is overridden with !important.
+const phoneMenuSheet = (theme) => ({
+  [theme.breakpoints.down('sm')]: {
+    top: 'auto !important',
+    bottom: '0 !important',
+    left: '0 !important',
+    right: '0 !important',
+    width: '100%',
+    maxWidth: '100%',
+    minWidth: '0 !important',
+    maxHeight: '75dvh',
+    transformOrigin: 'bottom center !important',
+    borderRadius: `${radius.xl}px ${radius.xl}px 0 0`,
+    paddingBottom: 'env(safe-area-inset-bottom, 0px)',
+    boxShadow: tokenShadows(theme).xl,
+    animation: `vf-menu-in ${theme.tokens.motion.duration.enter}ms ${theme.tokens.motion.easing.emphasized}`,
+    '@keyframes vf-menu-in': {
+      from: { opacity: 1, transform: 'translateY(100%)' },
+      to: { opacity: 1, transform: 'none' },
+    },
+    '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
+  },
+});
+
 export default {
   MuiUseMediaQuery: {
     defaultProps: {
@@ -98,6 +138,21 @@ export default {
         {
           unicodeBidi: 'plaintext',
         },
+      // MOB-01: 16px in a phone's fields; below that iOS zooms the page when a field is opened.
+      '@media (max-width: 899.95px) and (pointer: coarse)': {
+        '.MuiInputBase-input': {
+          fontSize: '1rem',
+        },
+      },
+      // The title a new screen moves the focus to is not a control: no ring around it.
+      ':root #main-content h1[tabindex="-1"]:focus-visible': {
+        outline: 'none',
+      },
+      // The app's frame is not text: a long press does not select it or open a link preview.
+      '.app-tabs, .app-topbar, .app-page-header, [data-grabber]': {
+        userSelect: 'none',
+        WebkitTouchCallout: 'none',
+      },
       // Addresses, passwords and phone numbers are always typed left to right.
       'input[type="email"], input[type="password"], input[type="url"], input[type="tel"]': {
         direction: 'ltr',
@@ -286,9 +341,13 @@ export default {
         height: 34,
         fontSize: '0.8125rem',
       },
-      sizeMedium: {
+      sizeMedium: ({ theme }) => ({
         height: 40,
-      },
+        [theme.breakpoints.down('sm')]: {
+          height: 44,
+          borderRadius: radius.md,
+        },
+      }),
       sizeLarge: {
         height: 48,
         fontSize: '0.9375rem',
@@ -665,15 +724,27 @@ export default {
   },
   MuiMenu: {
     styleOverrides: {
+      root: ({ theme }) => ({
+        [theme.breakpoints.down('sm')]: {
+          '& > .MuiBackdrop-root.MuiBackdrop-invisible': {
+            backgroundColor: alpha(brandColors.ink, 0.5),
+          },
+        },
+      }),
       paper: ({ theme }) => ({
         borderRadius: radius.md,
         border: `1px solid ${theme.palette.surface.border}`,
         boxShadow: tokenShadows(theme).lg,
         backgroundImage: 'none',
+        ...phoneMenuSheet(theme),
       }),
-      list: {
+      list: ({ theme }) => ({
         padding: 4,
-      },
+        [theme.breakpoints.down('sm')]: {
+          width: '100% !important',
+          padding: `${theme.spacing(1)} !important`,
+        },
+      }),
     },
   },
   MuiPopover: {
@@ -693,6 +764,12 @@ export default {
         margin: '2px 4px',
         minHeight: 36,
         fontSize: '0.875rem',
+        [theme.breakpoints.down('sm')]: {
+          minHeight: 52,
+          fontSize: '1rem',
+          paddingInline: theme.spacing(1.5),
+          borderRadius: radius.md,
+        },
         '&.Mui-selected': {
           backgroundColor: theme.palette.surface.tint,
           '&:hover': {

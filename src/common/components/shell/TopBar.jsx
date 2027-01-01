@@ -33,7 +33,9 @@ const useStyles = makeStyles()((theme) => ({
       // so the status bar sits on its solid paper fill instead of blurred content.
       height: `calc(${theme.dimensions.topBarHeightMobile}px + env(safe-area-inset-top, 0px))`,
       paddingTop: 'env(safe-area-inset-top, 0px)',
-      paddingInline: theme.spacing(1),
+      paddingInline: theme.spacing(1.5),
+      backgroundColor: theme.palette.background.default,
+      borderBottom: 'none',
     },
     '@media print': {
       display: 'none',

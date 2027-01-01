@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Badge, BottomNavigation, BottomNavigationAction } from '@mui/material';
@@ -8,22 +8,64 @@ import { makeStyles } from 'tss-react/mui';
 import { ctaFill } from '../../theme/surfaces';
 import { useTranslation } from '../LocalizationProvider';
 import useNavItems from './navItems';
-import MoreSheet from './MoreSheet';
 import { useShell } from './ShellContext';
 import useFeatures from '../../util/useFeatures';
 import { unreadCount } from '../../util/eventSeverity';
 import { useConfirm } from '../confirm/ConfirmProvider';
 import { useLeaveGuard } from '../confirm/unsavedChanges';
 
+// Fetched right after the tabs are drawn, so it is not part of the first load.
+const MoreSheet = lazy(() => import('./MoreSheet'));
+
 const useStyles = makeStyles()((theme) => ({
   root: {
     flexShrink: 0,
-    height: `calc(${theme.dimensions.mobileTabsHeight}px + env(safe-area-inset-bottom, 0px))`,
-    paddingBottom: 'env(safe-area-inset-bottom, 0px)',
+    boxSizing: 'border-box',
+    height: 'var(--shell-bottom)',
+    paddingBottom: 'var(--tabs-inset)',
     zIndex: theme.layers.mobileTabs,
     '@media print': {
       display: 'none',
     },
+  },
+  // MOB-01: on an iPhone the tabs are a floating capsule, and the active one is an aqua pill
+  // around the icon and the word.
+  floating: {
+    backgroundColor: 'transparent',
+    borderTop: 'none',
+    paddingInline: theme.spacing(2),
+    position: 'relative',
+    '&::before': {
+      content: '""',
+      position: 'absolute',
+      insetInline: theme.spacing(2),
+      top: 4,
+      bottom: 'var(--tabs-inset)',
+      borderRadius: theme.tokens.radius.pill,
+      backgroundColor: theme.palette.background.paper,
+      border: `1px solid ${theme.palette.surface.border}`,
+      boxShadow: theme.shadows[2],
+    },
+    '& .MuiBottomNavigationAction-root': {
+      position: 'relative',
+      height: theme.dimensions.mobileTabsHeight - 12,
+      margin: theme.spacing(1, 0.5, 0.5),
+      padding: 0,
+      gap: 1,
+      borderRadius: theme.tokens.radius.pill,
+      transition: theme.transitions.create('background-color', { duration: 160 }),
+      '&.Mui-selected': {
+        ...ctaFill(theme),
+      },
+      '& .vf-tab-indicator, &.Mui-selected .vf-tab-indicator, &:hover .vf-tab-indicator': {
+        width: 'auto',
+        height: 26,
+        backgroundColor: 'transparent',
+      },
+    },
+  },
+  overMap: {
+    backgroundColor: theme.palette.background.paper,
   },
   action: {
     minWidth: 0,
@@ -68,7 +110,7 @@ const TAB_ORDER = ['today', 'map', 'fleet', 'driver', 'reports'];
 const TAB_COUNT = 3;
 
 const MobileTabs = () => {
-  const { classes } = useStyles();
+  const { classes, cx, theme } = useStyles();
   const navigate = useNavigate();
   const location = useLocation();
   const t = useTranslation();
@@ -109,7 +151,13 @@ const MobileTabs = () => {
       <BottomNavigation
         component="nav"
         aria-label={t('shellNavigation')}
-        className={`${classes.root} app-tabs`}
+        className={cx(
+          classes.root,
+          theme.platform === 'ios' && classes.floating,
+          // The sheets over the map run into the bar.
+          theme.platform === 'ios' && location.pathname === '/' && classes.overMap,
+          'app-tabs',
+        )}
         value={current}
         onChange={(event, value) => {
           if (value === 'more') {
@@ -176,7 +224,9 @@ const MobileTabs = () => {
           value="more"
         />
       </BottomNavigation>
-      <MoreSheet open={moreOpen} onClose={() => setMoreOpen(false)} items={moreItems} />
+      <Suspense fallback={null}>
+        <MoreSheet open={moreOpen} onClose={() => setMoreOpen(false)} items={moreItems} />
+      </Suspense>
     </>
   );
 };

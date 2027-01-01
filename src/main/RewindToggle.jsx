@@ -18,7 +18,7 @@ export const useDockStyles = makeStyles()((theme) => ({
     pointerEvents: 'none',
     zIndex: 3,
     [theme.breakpoints.down('md')]: {
-      bottom: theme.spacing(10),
+      bottom: `calc(var(--map-bottom, 0px) + ${theme.spacing(3)})`,
     },
   },
 }));

@@ -2,6 +2,7 @@ import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
+  Button,
   Dialog,
   InputBase,
   List,
@@ -10,6 +11,7 @@ import {
   ListItemText,
   ListSubheader,
   Typography,
+  useMediaQuery,
 } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import { makeStyles } from 'tss-react/mui';
@@ -67,8 +69,19 @@ const useStyles = makeStyles()((theme) => ({
     overflow: 'hidden',
     margin: 0,
     marginTop: '10vh',
+    // MOB-01: on a phone the search is a screen of its own.
     [theme.breakpoints.down('sm')]: {
-      marginTop: `calc(${theme.spacing(2)} + env(safe-area-inset-top, 0px))`,
+      display: 'flex',
+      flexDirection: 'column',
+      width: '100%',
+      maxWidth: '100%',
+      height: '100%',
+      maxHeight: '100%',
+      margin: 0,
+      border: 'none',
+      borderRadius: 0,
+      backgroundColor: theme.palette.background.paper,
+      paddingTop: 'env(safe-area-inset-top, 0px)',
     },
   },
   container: {
@@ -104,6 +117,11 @@ const useStyles = makeStyles()((theme) => ({
     maxHeight: '56vh',
     overflowY: 'auto',
     padding: theme.spacing(1),
+    [theme.breakpoints.down('sm')]: {
+      flex: 1,
+      maxHeight: 'none',
+      paddingBottom: `calc(${theme.spacing(2)} + env(safe-area-inset-bottom, 0px))`,
+    },
   },
   subheader: {
     lineHeight: '28px',
@@ -162,7 +180,8 @@ const useStyles = makeStyles()((theme) => ({
 const normalize = (value) => normalizeSearch(value);
 
 const CommandPalette = ({ open, onClose }) => {
-  const { classes, cx } = useStyles();
+  const { classes, cx, theme } = useStyles();
+  const phone = useMediaQuery(theme.breakpoints.down('sm'));
   const t = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
@@ -596,7 +615,11 @@ const CommandPalette = ({ open, onClose }) => {
               : undefined,
           }}
         />
-        <span className={classes.kbd}>Esc</span>
+        {phone ? (
+          <Button onClick={onClose}>{t('sharedCancel')}</Button>
+        ) : (
+          <span className={classes.kbd}>Esc</span>
+        )}
       </div>
       <Typography component="div" role="status" className={classes.srOnly}>
         {t('shellResultCount').replace('{0}', flat.length)}

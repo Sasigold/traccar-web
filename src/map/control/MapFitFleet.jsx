@@ -25,7 +25,7 @@ const useStyles = makeStyles()((theme) => ({
 
 // Fits the map to the vehicles in the list (after filters and search); shortcut 0. Clears the
 // selection first, so following one vehicle does not pull the camera back.
-const MapFitFleet = ({ positions }) => {
+const MapFitFleet = ({ positions, padding = 64 }) => {
   const theme = useTheme();
   const t = useTranslation();
   const dispatch = useDispatch();
@@ -33,6 +33,8 @@ const MapFitFleet = ({ positions }) => {
 
   const positionsRef = useRef(positions);
   positionsRef.current = positions;
+  const paddingRef = useRef(padding);
+  paddingRef.current = padding;
 
   useEffect(() => {
     const fit = () => {
@@ -52,7 +54,7 @@ const MapFitFleet = ({ positions }) => {
         (result, item) => result.extend(item),
         new maplibregl.LngLatBounds(coordinates[0], coordinates[0]),
       );
-      map.fitBounds(bounds, { padding: 64, maxZoom: 15, duration });
+      map.fitBounds(bounds, { padding: paddingRef.current, maxZoom: 15, duration });
     };
 
     const label = `${t('mapFitFleet')} (0)`;

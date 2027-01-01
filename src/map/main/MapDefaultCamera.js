@@ -12,7 +12,7 @@ export const ISRAEL = [
   [35.9, 33.35],
 ];
 
-const MapDefaultCamera = ({ filteredPositions }) => {
+const MapDefaultCamera = ({ filteredPositions, padding }) => {
   const selectedDeviceId = useSelector((state) => state.devices.selectedId);
   const positions = useSelector((state) => state.session.positions);
 
@@ -52,7 +52,7 @@ const MapDefaultCamera = ({ filteredPositions }) => {
           const canvas = map.getCanvas();
           map.fitBounds(bounds, {
             duration: 0,
-            padding: Math.min(canvas.width, canvas.height) * 0.1,
+            padding: padding ?? Math.min(canvas.width, canvas.height) * 0.1,
           });
           setInitialized(true);
         } else if (coordinates.length) {
@@ -73,6 +73,7 @@ const MapDefaultCamera = ({ filteredPositions }) => {
     initialized,
     defaultLatitude,
     defaultLongitude,
+    padding,
     defaultZoom,
     positions,
     filteredPositions,

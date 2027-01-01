@@ -17,7 +17,7 @@ const useStyles = makeStyles()((theme) => ({
   failed: {
     position: 'absolute',
     insetInline: 0,
-    top: theme.spacing(2),
+    top: `calc(var(--map-top, 0px) + ${theme.spacing(2)})`,
     marginInline: 'auto',
     width: 'fit-content',
     maxWidth: 'calc(100% - 32px)',

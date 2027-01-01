@@ -23,6 +23,8 @@ import { useLocalization, useTranslation } from '../LocalizationProvider';
 import { useRestriction } from '../../util/permissions';
 import useLogout from '../../util/useLogout';
 import useThemeMode from '../../theme/useThemeMode';
+import InstallAppItem from './InstallAppItem';
+import useSheetDismiss from '../useSheetDismiss';
 import { userInitial } from './UserMenu';
 
 const useStyles = makeStyles()((theme) => ({
@@ -30,9 +32,9 @@ const useStyles = makeStyles()((theme) => ({
     // The navy of the navigation, in both modes (brand book page 14).
     backgroundColor: theme.palette.chrome.background,
     color: theme.palette.chrome.text,
-    borderStartStartRadius: theme.tokens.radius.lg,
-    borderStartEndRadius: theme.tokens.radius.lg,
-    maxHeight: '85%',
+    borderStartStartRadius: theme.tokens.radius.xl,
+    borderStartEndRadius: theme.tokens.radius.xl,
+    maxHeight: '88%',
     paddingBottom: 'env(safe-area-inset-bottom, 0px)',
   },
   handle: {
@@ -67,8 +69,8 @@ const useStyles = makeStyles()((theme) => ({
     gap: 2,
   },
   item: {
-    minHeight: 48,
-    borderRadius: theme.tokens.radius.sm,
+    minHeight: 52,
+    borderRadius: theme.tokens.radius.md,
     color: theme.palette.chrome.text,
     '& .MuiListItemIcon-root': {
       color: 'inherit',
@@ -123,6 +125,7 @@ const MoreSheet = ({ open, onClose, items }) => {
     (state) =>
       state.session.user?.attributes?.language || state.session.server?.attributes?.language,
   );
+  const dismiss = useSheetDismiss(onClose);
   const [languagesOpen, setLanguagesOpen] = useState(false);
 
   const link = (to, icon, label, selected) => (
@@ -147,16 +150,18 @@ const MoreSheet = ({ open, onClose, items }) => {
       onClose={onClose}
       slotProps={{ paper: { className: classes.paper, 'aria-label': t('shellMore') } }}
     >
-      <div className={classes.handle} aria-hidden />
-      <div className={classes.user}>
-        <Avatar>{userInitial(user)}</Avatar>
-        <div className={classes.userText}>
-          <Typography variant="subtitle2" noWrap className={classes.name}>
-            {user?.name}
-          </Typography>
-          <Typography variant="caption" noWrap className={classes.email}>
-            {user?.email}
-          </Typography>
+      <div {...dismiss}>
+        <div className={classes.handle} aria-hidden />
+        <div className={classes.user}>
+          <Avatar>{userInitial(user)}</Avatar>
+          <div className={classes.userText}>
+            <Typography variant="subtitle2" noWrap className={classes.name}>
+              {user?.name}
+            </Typography>
+            <Typography variant="caption" noWrap className={classes.email}>
+              {user?.email}
+            </Typography>
+          </div>
         </div>
       </div>
       <List component="nav" aria-label={t('shellMore')} className={classes.list}>
@@ -211,6 +216,7 @@ const MoreSheet = ({ open, onClose, items }) => {
             </Collapse>
           </>
         )}
+        <InstallAppItem className={classes.item} />
         {!forced && (
           <ListItemButton
             className={classes.item}

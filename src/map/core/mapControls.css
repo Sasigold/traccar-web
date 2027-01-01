@@ -26,6 +26,29 @@
   margin-top: 10px;
 }
 
+/* MOB-01: where a phone's full-screen map has the search above it or a sheet below it, the
+   controls start clear of them (the variables come from the page). */
+.maplibregl-ctrl-top-left,
+.maplibregl-ctrl-top-right {
+  top: var(--map-top, 0px);
+}
+
+.maplibregl-ctrl-bottom-left,
+.maplibregl-ctrl-bottom-right {
+  bottom: var(--map-bottom, 0px);
+}
+
+@media (max-width: 899.95px) {
+  .maplibregl-ctrl-top-left .maplibregl-ctrl:first-child {
+    margin-top: 8px;
+  }
+
+  .maplibregl-ctrl.maplibregl-ctrl-group button {
+    width: 42px;
+    height: 42px;
+  }
+}
+
 .maplibregl-ctrl.maplibregl-ctrl-group {
   /* Flat paper buttons (brand: no colored glass). Colors come from the theme (MapView.jsx). */
   background: var(--map-ctrl-bg);

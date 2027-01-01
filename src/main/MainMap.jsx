@@ -28,6 +28,9 @@ import useFeatures from '../common/util/useFeatures';
 import { useStableArray } from '../common/util/stableArray';
 import RewindToggle from './RewindToggle';
 
+// On a phone the search is over the top of the map and the list's sheet over its bottom.
+const PHONE_PADDING = { top: 200, bottom: 110, left: 64, right: 64 };
+
 const MainMap = ({ filteredPositions, selectedPosition }) => {
   const theme = useTheme();
   const dispatch = useDispatch();
@@ -108,11 +111,17 @@ const MainMap = ({ filteredPositions, selectedPosition }) => {
           selectionRing
           disabled={rulerActive}
         />
-        <MapDefaultCamera filteredPositions={filteredPositions} />
+        <MapDefaultCamera
+          filteredPositions={filteredPositions}
+          padding={desktop ? undefined : PHONE_PADDING}
+        />
         <MapSelectedDevice />
         <MapFocusedEvent />
         <MapRuler positions={filteredPositions} onActiveChange={setRulerActive} />
-        <MapFitFleet positions={rewound || filteredPositions} />
+        <MapFitFleet
+          positions={rewound || filteredPositions}
+          padding={desktop ? undefined : PHONE_PADDING}
+        />
         <MapAreaSelect positions={rewound || filteredPositions} />
       </MapView>
       <MapScale />

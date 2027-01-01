@@ -23,12 +23,13 @@ test.describe('vehicle search', () => {
   });
 
   for (const mode of ['light', 'dark']) {
-    test(`quick search finds a vehicle by its driver (${mode})`, async ({ page }) => {
+    test(`quick search finds a vehicle by its driver (${mode})`, async ({ page, isMobile }) => {
       await page.addInitScript(
         (value) => localStorage.setItem('themeMode', JSON.stringify(value)),
         mode,
       );
-      await gotoReady(page, '/');
+      // On a phone the map has its own search; the quick search is on the other pages.
+      await gotoReady(page, isMobile ? '/today' : '/');
       await page.getByRole('button', { name: 'חיפוש או מעבר מהיר…' }).click();
       const dialog = page.getByRole('dialog');
       await dialog.getByRole('combobox').fill('לוי');
