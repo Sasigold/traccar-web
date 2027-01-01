@@ -1,4 +1,4 @@
-import { test, expect, gotoReady } from './fixtures';
+import { test, expect, gotoReady, gotoReport } from './fixtures';
 import { fakeFleet, writeMode } from './fakeFleet';
 
 // SAF-02: a manager prints the vehicle's check-in QR; trips nobody drove show apart.
@@ -43,7 +43,7 @@ test('the trips report shows the trips with no identified driver', async ({ page
   });
   const from = new Date();
   from.setHours(0, 0, 0, 0);
-  await gotoReady(
+  await gotoReport(
     page,
     `/reports/trips?deviceId=1&deviceId=2&deviceId=3&deviceId=4&deviceId=5&deviceId=6&from=${encodeURIComponent(new Date(from.getTime() - 6 * 86400000).toISOString())}&to=${encodeURIComponent(new Date().toISOString())}`,
   );

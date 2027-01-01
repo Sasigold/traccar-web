@@ -110,7 +110,7 @@ const TollsReportPage = () => {
       breadcrumbs={['reportTitle', 'reportTolls']}
       description={t('reportTollsDescription')}
     >
-      <Stack spacing={2} sx={{ mx: 3, mb: 2 }}>
+      <Stack spacing={2} sx={{ mx: { xs: 2, md: 3 }, mt: { xs: 2, md: 0 }, mb: 2 }}>
         <div>
           <Button
             variant="contained"

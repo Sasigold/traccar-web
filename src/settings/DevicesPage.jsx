@@ -41,14 +41,15 @@ import usePersistedState from '../common/util/usePersistedState';
 import fetchOrThrow from '../common/util/fetchOrThrow';
 import AddressValue from '../common/components/AddressValue';
 import exportExcel from '../common/util/exportExcel';
-import { statusColor } from '../common/theme/surfaces';
+import { VehicleDriver, VehicleStatus } from '../common/components/VehicleStatus';
 import DeviceTile from '../common/components/brand/DeviceTile';
 import { entityExpiryStatus, vehicleExpiryFields } from '../common/fleet/fleetFields';
 import ExpiryBadge from '../fleet/components/ExpiryBadge';
 import ColumnsMenu from '../common/components/table/ColumnsMenu';
 
-// ADM-25: the vehicle (name and plate), status, group and validity by default; the rest on demand.
-const DEFAULT_COLUMNS = ['group', 'validity'];
+// ADM-25: the vehicle (name and plate), what it does now, who drives it, where it is, its group
+// and validity by default; the rest on demand.
+const DEFAULT_COLUMNS = ['driver', 'address', 'group', 'validity'];
 
 const useStyles = makeStyles()((theme) => ({
   name: {
@@ -56,17 +57,6 @@ const useStyles = makeStyles()((theme) => ({
     alignItems: 'center',
     gap: theme.spacing(1.5),
     fontWeight: 600,
-  },
-  status: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: theme.spacing(0.75),
-    whiteSpace: 'nowrap',
-  },
-  dot: {
-    width: 8,
-    height: 8,
-    borderRadius: '50%',
   },
   muted: {
     color: theme.palette.text.secondary,
@@ -209,6 +199,8 @@ const DevicesPage = () => {
   };
 
   const optionalColumns = [
+    { key: 'driver', label: t('sharedDriver') },
+    { key: 'address', label: t('positionAddress') },
     { key: 'group', label: t('groupParent') },
     { key: 'validity', label: t('fleetValidity') },
     { key: 'identifier', label: t('deviceIdentifier') },
@@ -216,7 +208,6 @@ const DevicesPage = () => {
     { key: 'model', label: t('deviceModel') },
     { key: 'contact', label: t('deviceContact') },
     { key: 'serviceExpiry', label: t('deviceServiceExpiry') },
-    { key: 'address', label: t('positionAddress') },
     ...(manager ? [{ key: 'users', label: t('settingsUsers') }] : []),
   ];
   const on = (key) => columns.includes(key) && optionalColumns.some((c) => c.key === key);
@@ -316,7 +307,8 @@ const DevicesPage = () => {
         </TableHead>
         <TableBody>
           {items.map((item) => {
-            const color = statusColor(theme, item.status);
+            // The live copy moves on between reloads of the page.
+            const live = storeDevices[item.id] || item;
             const validity = entityExpiryStatus(item, vehicleExpiryFields);
             return (
               <TableRow key={item.id} hover selected={selected.has(item.id)}>
@@ -348,16 +340,29 @@ const DevicesPage = () => {
                   </span>
                 </TableCell>
                 <TableCell>
-                  <span className={classes.status}>
-                    <span className={classes.dot} style={{ backgroundColor: color }} />
-                    {formatStatus(item.status, t)}
-                    {item.lastUpdate && (
-                      <Typography variant="caption" className={classes.muted}>
-                        · {formatTime(item.lastUpdate, 'minutes')}
-                      </Typography>
-                    )}
-                  </span>
+                  <VehicleStatus device={live} />
+                  {live.lastUpdate && (
+                    <Typography variant="caption" className={classes.muted}>
+                      {formatTime(live.lastUpdate, 'minutes')}
+                    </Typography>
+                  )}
                 </TableCell>
+                {on('driver') && (
+                  <TableCell>
+                    <VehicleDriver deviceId={item.id} />
+                  </TableCell>
+                )}
+                {on('address') && (
+                  <TableCell>
+                    {positions[item.id] && (
+                      <AddressValue
+                        latitude={positions[item.id].latitude}
+                        longitude={positions[item.id].longitude}
+                        originalAddress={positions[item.id]?.address}
+                      />
+                    )}
+                  </TableCell>
+                )}
                 {on('group') && (
                   <TableCell>{item.groupId ? groups[item.groupId]?.name : null}</TableCell>
                 )}
@@ -378,17 +383,6 @@ const DevicesPage = () => {
                 {on('contact') && <TableCell>{item.contact}</TableCell>}
                 {on('serviceExpiry') && (
                   <TableCell>{formatTime(item.expirationTime, 'date')}</TableCell>
-                )}
-                {on('address') && (
-                  <TableCell>
-                    {positions[item.id] && (
-                      <AddressValue
-                        latitude={positions[item.id].latitude}
-                        longitude={positions[item.id].longitude}
-                        originalAddress={positions[item.id]?.address}
-                      />
-                    )}
-                  </TableCell>
                 )}
                 {on('users') && (
                   <TableCell>

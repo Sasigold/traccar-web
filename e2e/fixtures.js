@@ -45,6 +45,18 @@ export const gotoReady = async (page, path) => {
   await settleAnimations(page);
 };
 
+// A report whose link already names the vehicles opens on phones with its filter folded to one
+// line; this opens it, for tests that work with the fields.
+export const openReportFilter = async (page) => {
+  const summary = page.locator('[data-folded="true"] > button').first();
+  if (await summary.isVisible()) await summary.click();
+};
+
+export const gotoReport = async (page, path) => {
+  await gotoReady(page, path);
+  await openReportFilter(page);
+};
+
 // Entrance animations (login reveal, card slides) fade text in; contrast is only meaningful at
 // rest. Waits for every finite animation, ignoring looping ones such as the brand loader.
 export const settleAnimations = (page) =>

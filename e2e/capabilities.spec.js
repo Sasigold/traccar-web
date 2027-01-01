@@ -15,7 +15,7 @@ test('areas the database does not have are not offered', async ({ page, isMobile
     rpc: { fleet_features: ['workOrders', 'alerts'] },
   });
   await gotoReady(page, '/fleet/work-orders');
-  const menu = page.locator('.app-section-nav');
+  const menu = page.locator('.app-area-nav');
   await expect(menu.getByRole('link', { name: 'הזמנות עבודה' })).toBeVisible();
   await expect(menu.getByRole('link', { name: 'שיגור' })).toHaveCount(0);
   await expect(menu.getByRole('link', { name: 'נקודות עניין' })).toHaveCount(0);

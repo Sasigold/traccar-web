@@ -1,4 +1,4 @@
-import { test, expect, gotoReady } from './fixtures';
+import { test, expect, gotoReport } from './fixtures';
 import { fakeFleet, writeMode } from './fakeFleet';
 
 const day = () => {
@@ -42,7 +42,7 @@ test('the jobs report shows each driver on time and late', async ({ page }) => {
       })),
     },
   });
-  await gotoReady(page, `/reports/jobs?deviceId=1&${query}`);
+  await gotoReport(page, `/reports/jobs?deviceId=1&${query}`);
   await page.getByRole('button', { name: 'הצג', exact: true }).click();
   const row = page.getByRole('main').getByRole('row', { name: /דנה כהן/ });
   await expect(row).toContainText('67%');
@@ -70,7 +70,7 @@ test('the lease report weighs the period against the quota', async ({ page }) =>
   await page.route('**/api/reports/summary?*', (route) =>
     route.fulfill({ json: [{ deviceId: 1, distance: 200000 }] }),
   );
-  await gotoReady(page, `/reports/lease?deviceId=1&deviceId=2&${query}`);
+  await gotoReport(page, `/reports/lease?deviceId=1&deviceId=2&${query}`);
   await page.getByRole('button', { name: 'הצג', exact: true }).click();
   const main = page.getByRole('main');
   const row = main.getByRole('row', { name: /Delivery Van/ });
@@ -94,7 +94,7 @@ test('the management summary weighs the month against the one before', async ({ 
   await page.addInitScript(() =>
     localStorage.setItem('managementMonth', JSON.stringify('2026-10')),
   );
-  await gotoReady(page, '/reports/management');
+  await gotoReport(page, '/reports/management');
   const main = page.getByRole('main');
   await expect(main.getByText('▲ 50% מהתקופה הקודמת')).toBeVisible();
   await expect(main.getByRole('heading', { name: 'הכי הרבה ק"מ' })).toBeVisible();
@@ -127,7 +127,7 @@ test('the cold chain report counts the excursions out of range', async ({ page }
       ],
     },
   });
-  await gotoReady(page, `/reports/cold-chain?deviceId=1&deviceId=2&${query}`);
+  await gotoReport(page, `/reports/cold-chain?deviceId=1&deviceId=2&${query}`);
   await page.getByRole('button', { name: 'הצג', exact: true }).click();
   const main = page.getByRole('main');
   const row = main.getByRole('row', { name: /Delivery Van/ });

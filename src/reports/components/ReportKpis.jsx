@@ -10,6 +10,7 @@ const useStyles = makeStyles()((theme) => ({
     [theme.breakpoints.down('md')]: {
       margin: theme.spacing(0, 2, 1.5),
       gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+      gap: theme.spacing(1),
     },
     '@media print': {
       margin: theme.spacing(0, 0, 2),

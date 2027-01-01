@@ -38,6 +38,9 @@ const useStyles = makeStyles()((theme) => ({
     padding: theme.spacing(1, 3, 4),
     maxWidth: 960,
     width: '100%',
+    [theme.breakpoints.down('md')]: {
+      padding: theme.spacing(2),
+    },
     '@media print': {
       padding: 0,
       maxWidth: 'none',

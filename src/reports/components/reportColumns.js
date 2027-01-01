@@ -4,4 +4,7 @@ import { createContext } from 'react';
 // ColumnSelect keeps it current.
 const ReportColumnsContext = createContext(null);
 
+// Where the filter's quiet options go: the line under its fields.
+export const ReportFilterOptionsContext = createContext(null);
+
 export default ReportColumnsContext;

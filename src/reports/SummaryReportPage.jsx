@@ -11,8 +11,6 @@ import {
   TableBody,
   TableCell,
   Link,
-  FormControlLabel,
-  Switch,
 } from '@mui/material';
 import { delta, formatDelta, previousRange } from './common/compare';
 import { useTheme } from '@mui/material/styles';
@@ -30,6 +28,7 @@ import { useTranslation } from '../common/components/LocalizationProvider';
 import PageLayout from '../common/components/PageLayout';
 import ReportsMenu from './components/ReportsMenu';
 import usePersistedState from '../common/util/usePersistedState';
+import CompareSwitch from './components/CompareSwitch';
 import ColumnSelect from './components/ColumnSelect';
 import ReportKpis from './components/ReportKpis';
 import RouteRoundedIcon from '@mui/icons-material/RouteRounded';
@@ -343,16 +342,7 @@ const SummaryReportPage = () => {
             </FormControl>
           </div>
           <ColumnSelect columns={columns} setColumns={setColumns} columnsArray={columnsArray} />
-          {!daily && (
-            <div className={classes.filterItem}>
-              <FormControlLabel
-                control={
-                  <Switch checked={compare} onChange={(e) => setCompare(e.target.checked)} />
-                }
-                label={t('reportComparePrevious')}
-              />
-            </div>
-          )}
+          {!daily && <CompareSwitch checked={compare} onChange={setCompare} />}
         </ReportFilter>
       </div>
       {!loading && <ReportKpis items={kpis} />}

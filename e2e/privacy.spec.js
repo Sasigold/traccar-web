@@ -1,5 +1,5 @@
 import { Buffer } from 'node:buffer';
-import { test, expect, gotoReady, FLEET } from './fixtures';
+import { test, expect, gotoReady, gotoReport, FLEET } from './fixtures';
 import { fakeFleet, writeMode } from './fakeFleet';
 
 const MINUTE = 60 * 1000;
@@ -163,7 +163,7 @@ test('the positions report refuses a file download that would include hidden loc
   });
   const from = new Date(now - 60 * MINUTE).toISOString();
   const to = new Date(now).toISOString();
-  await gotoReady(page, `/reports/route?deviceId=1&from=${from}&to=${to}`);
+  await gotoReport(page, `/reports/route?deviceId=1&from=${from}&to=${to}`);
   await page.getByRole('button', { name: 'פעולות נוספות' }).click();
   await page.getByRole('menuitem', { name: 'ייצוא (CSV)' }).click();
   await expect(page.getByText(/אי אפשר להוריד אותם כקובץ/)).toBeVisible();

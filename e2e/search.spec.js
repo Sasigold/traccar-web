@@ -7,7 +7,10 @@ test.describe('vehicle search', () => {
     await gotoReady(page, '/');
     const input = page.getByPlaceholder('חיפוש לפי שם, לוחית או נהג');
     await input.fill('1234567');
-    const rows = page.getByRole('listitem').filter({ has: page.getByRole('button') });
+    const rows = page
+      .locator('main')
+      .getByRole('listitem')
+      .filter({ has: page.getByRole('button') });
     await expect(rows).toHaveCount(1);
     await expect(rows.first()).toContainText('Delivery Van');
     await expect(rows.first().locator('mark')).toHaveText('12-345-67');

@@ -1,4 +1,4 @@
-import { test, expect, gotoReady } from './fixtures';
+import { test, expect, gotoReport } from './fixtures';
 
 // REP-09: the trips report compares its tiles with the period before.
 test('the trips tiles show the change from the previous period', async ({ page }) => {
@@ -19,7 +19,7 @@ test('the trips tiles show the change from the previous period', async ({ page }
     });
     return route.fulfill({ json: today ? [trip(12000), trip(12000)] : [trip(20000)] });
   });
-  await gotoReady(
+  await gotoReport(
     page,
     `/reports/trips?deviceId=1&from=${encodeURIComponent(from.toISOString())}&to=${encodeURIComponent(to.toISOString())}`,
   );

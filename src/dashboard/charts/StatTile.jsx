@@ -19,6 +19,42 @@ const useStyles = makeStyles()((theme) => ({
     overflow: 'hidden',
     transition: `opacity ${theme.tokens.motion.duration.base}ms`,
   },
+  // With room to spare the tile spreads out: the name and its icon on top, the figure under
+  // them, and at the foot the change beside a small trend line.
+  card: {
+    justifyContent: 'space-between',
+    gap: 0,
+    padding: theme.spacing(1.75, 2),
+  },
+  cardTop: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: theme.spacing(1),
+    minWidth: 0,
+  },
+  cardIcon: {
+    display: 'inline-flex',
+    color: theme.palette.primary.main,
+    '& svg': { fontSize: 20 },
+  },
+  cardLabel: {
+    fontSize: '0.8125rem',
+  },
+  cardFoot: {
+    display: 'flex',
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
+    gap: theme.spacing(1.5),
+    minWidth: 0,
+  },
+  cardChange: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: theme.spacing(0.75),
+    minWidth: 0,
+    whiteSpace: 'nowrap',
+  },
   flat: {
     backgroundColor: 'transparent',
     padding: 0,
@@ -136,6 +172,66 @@ const StatTile = ({
   const deltaColor = chart.text;
   const compact = basis < 160 || height < 76;
   const sparkHeight = Math.min(48, height - 84);
+  const delta = deltaText && (
+    <span className={classes.delta} style={{ color: deltaColor }} dir="ltr">
+      {deltaValue > 0 && <ArrowUpwardRoundedIcon className={classes.deltaIcon} />}
+      {deltaValue < 0 && <ArrowDownwardRoundedIcon className={classes.deltaIcon} />}
+      {deltaValue ? deltaText.replace(/^[+−]/, '') : deltaText}
+    </span>
+  );
+  const figure = (
+    <div className={classes.line}>
+      <span className={cx(classes.value, compact && classes.small)} dir="ltr">
+        {shown}
+        {unit === '%' && value != null ? '%' : ''}
+      </span>
+      {unit && unit !== '%' && <span className={classes.unit}>{unit}</span>}
+    </div>
+  );
+
+  if (!flat && !compact && height >= 96) {
+    const trend = points?.length > 1;
+    return (
+      <div
+        className={cx(classes.root, classes.card)}
+        style={{ opacity: stale ? 0.6 : 1 }}
+        title={title}
+      >
+        <div className={classes.cardTop}>
+          <span className={cx(classes.label, classes.cardLabel)} title={label}>
+            {label}
+          </span>
+          {icon && (
+            <span className={classes.cardIcon} aria-hidden>
+              {icon}
+            </span>
+          )}
+        </div>
+        {figure}
+        {(deltaText || targetText || trend) && (
+          <div className={classes.cardFoot}>
+            <span className={classes.cardChange}>
+              {delta}
+              <span className={classes.context}>
+                {[deltaText && deltaContext, targetText].filter(Boolean).join(', ')}
+              </span>
+            </span>
+            {trend && basis >= 210 && (
+              <Sparkline
+                values={points}
+                width={Math.round(Math.min(120, width * 0.34))}
+                height={24}
+                color={chart.axis}
+                accent={chart.accent}
+                surface={chart.surface}
+              />
+            )}
+          </div>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div
       className={cx(classes.root, flat && classes.flat)}
@@ -158,21 +254,9 @@ const StatTile = ({
             <span className={classes.label} title={label}>
               {label}
             </span>
-            {deltaText && (
-              <span className={classes.delta} style={{ color: deltaColor }} dir="ltr">
-                {deltaValue > 0 && <ArrowUpwardRoundedIcon className={classes.deltaIcon} />}
-                {deltaValue < 0 && <ArrowDownwardRoundedIcon className={classes.deltaIcon} />}
-                {deltaValue ? deltaText.replace(/^[+−]/, '') : deltaText}
-              </span>
-            )}
+            {delta}
           </div>
-          <div className={classes.line}>
-            <span className={cx(classes.value, compact && classes.small)} dir="ltr">
-              {shown}
-              {unit === '%' && value != null ? '%' : ''}
-            </span>
-            {unit && unit !== '%' && <span className={classes.unit}>{unit}</span>}
-          </div>
+          {figure}
         </div>
       </div>
       {!compact && height >= 96 && ((deltaText && deltaContext) || targetText) ? (

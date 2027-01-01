@@ -8,7 +8,10 @@ const openList = async (page, isMobile) => {
 test('a pinned vehicle comes first and is marked', async ({ page, isMobile }) => {
   await gotoReady(page, '/');
   await openList(page, isMobile);
-  const rows = page.getByRole('listitem').filter({ has: page.getByRole('button') });
+  const rows = page
+    .locator('main')
+    .getByRole('listitem')
+    .filter({ has: page.getByRole('button') });
   await page.getByText('Service Van').first().click();
   await page.getByRole('button', { name: 'פעולות נוספות' }).click();
   await page.getByRole('menuitem', { name: 'הצמדה לראש הרשימה' }).click();

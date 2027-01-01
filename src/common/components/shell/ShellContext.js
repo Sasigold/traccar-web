@@ -9,8 +9,9 @@ const ShellContext = createContext({
   eventsOpen: false,
   openEvents: noop,
   closeEvents: noop,
-  railCollapsed: false,
-  toggleRail: noop,
+  hasAreaNav: false,
+  areaNavOpen: true,
+  toggleAreaNav: noop,
   chromeVisible: true,
   openAssistant: null,
 });

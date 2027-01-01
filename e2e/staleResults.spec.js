@@ -1,4 +1,4 @@
-import { test, expect, gotoReady } from './fixtures';
+import { test, expect, gotoReport } from './fixtures';
 
 // REP-10: results made for another filter are dimmed, with a bar to update them.
 const day = () => {
@@ -10,7 +10,7 @@ const day = () => {
 
 // The positions report is heavy, so it waits for "Show" (REP-10's auto-run is for cheap ones).
 test('a changed filter dims the results until they are updated', async ({ page }) => {
-  await gotoReady(page, `/reports/route?deviceId=1&${day()}`);
+  await gotoReport(page, `/reports/route?deviceId=1&${day()}`);
   const bar = page.getByRole('status').filter({ hasText: 'הסינון השתנה' });
   await expect(page.getByRole('table')).toBeVisible();
   await expect(bar).toHaveCount(0);
@@ -29,7 +29,7 @@ test('a changed filter dims the results until they are updated', async ({ page }
 
 // REP-10: a cheap report (a short period, a few vehicles) updates by itself after a change.
 test('a cheap report runs again by itself after the filter changes', async ({ page }) => {
-  await gotoReady(page, `/reports/trips?deviceId=1&${day()}`);
+  await gotoReport(page, `/reports/trips?deviceId=1&${day()}`);
   await expect(page.getByRole('table')).toBeVisible();
   const before = new URL(page.url()).searchParams.get('from');
   await page.getByRole('combobox', { name: 'תקופה' }).click();

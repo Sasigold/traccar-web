@@ -67,7 +67,8 @@ const useStyles = makeStyles()((theme) => ({
     minHeight: 0,
     overflow: 'hidden',
     display: 'grid',
-    gap: theme.spacing(0.75, 1),
+    gap: theme.spacing(0.75, 2),
+    marginInline: theme.spacing(-1),
     alignContent: 'start',
   },
   row: {
@@ -77,8 +78,7 @@ const useStyles = makeStyles()((theme) => ({
     gap: theme.spacing(1.25),
     minHeight: ROW - ROW_GAP,
     padding: theme.spacing(0.5, 1),
-    border: `1px solid ${theme.palette.surface.border}`,
-    borderRadius: theme.tokens.radius.md,
+    borderRadius: theme.tokens.radius.sm,
     textAlign: 'start',
     color: 'inherit',
     '&:hover, &:focus-visible': {

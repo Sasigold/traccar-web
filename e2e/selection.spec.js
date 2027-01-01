@@ -17,7 +17,11 @@ test.describe('selecting and following a vehicle', () => {
   }) => {
     await gotoReady(page, '/');
     await selectVan(page, isMobile);
-    await page.getByRole('button', { name: 'סגירה' }).first().click();
+    await page
+      .getByRole('region')
+      .getByRole('button', { name: isMobile ? 'סגירה' : 'כל הרכבים' })
+      .first()
+      .click();
     await expect(page.getByText('עוקבים אחרי Delivery Van')).toBeVisible();
     await page.getByRole('button', { name: 'ביטול הבחירה' }).click();
     await expect(page.getByText('עוקבים אחרי Delivery Van')).toHaveCount(0);
@@ -109,7 +113,7 @@ test('the vehicle card plays its exit before closing', async ({ page, isMobile }
   test.skip(isMobile, 'the list is folded on a phone');
   await gotoReady(page, '/');
   await page.locator('[data-row="0"]').click();
-  const close = page.getByRole('region').getByRole('button', { name: 'סגירה' }).first();
+  const close = page.getByRole('region').getByRole('button', { name: 'כל הרכבים' }).first();
   await expect(close).toBeVisible();
   // Right after the click, before the card goes, something around the button plays another
   // animation: the exit.
@@ -131,4 +135,23 @@ test('the vehicle card plays its exit before closing', async ({ page, isMobile }
   });
   expect(animating).toBe(true);
   await expect(close).toBeHidden();
+});
+
+// On a computer the vehicle takes the list's place: its day, the next vehicle, and the way back.
+test('the docked card shows the day, steps between vehicles and goes back to the list', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'a phone shows the card as a sheet');
+  await gotoReady(page, '/');
+  await selectVan(page, isMobile);
+  const card = page.getByRole('region', { name: 'Delivery Van' });
+  const day = card.getByRole('region', { name: 'היום' });
+  await expect(day.getByText('מרחק')).toBeVisible();
+  await card.getByRole('button', { name: 'הרכב הבא ברשימה' }).click();
+  await expect(card).toHaveCount(0);
+  await page.getByRole('button', { name: 'הרכב הקודם ברשימה' }).click();
+  await expect(card).toBeVisible();
+  await day.getByRole('listitem').first().getByRole('button').click();
+  await expect(page).toHaveURL(/\/replay\?deviceId=1&from=/);
 });

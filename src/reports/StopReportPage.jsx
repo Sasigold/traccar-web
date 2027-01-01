@@ -320,12 +320,11 @@ const StopReportPage = () => {
                     {t(columnsMap.get(key))}
                   </SortCell>
                 ))}
-                <TableCell className={classes.columnAction} />
               </TableRow>
             </TableHead>
             <TableBody>
               {!loading && !items.length && (
-                <ReportEmptyRow colSpan={columns.length + 3} prompt={!queried} />
+                <ReportEmptyRow colSpan={columns.length + 2} prompt={!queried} />
               )}
               {!loading ? (
                 sortedItems.map((item) => (
@@ -334,7 +333,11 @@ const StopReportPage = () => {
                     ref={selectedItem === item ? selectedRowRef : undefined}
                     className={selectedItem === item ? classes.selectedRow : undefined}
                   >
-                    <TableCell className={classes.columnAction} padding="none">
+                    <TableCell
+                      className={classes.columnAction}
+                      padding="none"
+                      sx={{ whiteSpace: 'nowrap' }}
+                    >
                       {selectedItem === item ? (
                         <IconButton
                           aria-label={t('a11yHideOnMap')}
@@ -353,16 +356,6 @@ const StopReportPage = () => {
                           <LocationSearchingIcon fontSize="small" />
                         </IconButton>
                       )}
-                    </TableCell>
-                    <TableCell>
-                      <VehicleCell deviceId={item.deviceId} />
-                    </TableCell>
-                    {columns.map((key) => (
-                      <TableCell key={key} align={alignOf(key)}>
-                        {formatValue(item, key)}
-                      </TableCell>
-                    ))}
-                    <TableCell className={classes.columnAction} padding="none">
                       {/* REP-07: replay from ten minutes before the stop to ten after. */}
                       <IconButton
                         size="small"
@@ -374,10 +367,18 @@ const StopReportPage = () => {
                         <ReplayRoundedIcon fontSize="small" />
                       </IconButton>
                     </TableCell>
+                    <TableCell>
+                      <VehicleCell deviceId={item.deviceId} />
+                    </TableCell>
+                    {columns.map((key) => (
+                      <TableCell key={key} align={alignOf(key)}>
+                        {formatValue(item, key)}
+                      </TableCell>
+                    ))}
                   </TableRow>
                 ))
               ) : (
-                <TableShimmer columns={columns.length + 3} startAction endAction />
+                <TableShimmer columns={columns.length + 2} startAction />
               )}
             </TableBody>
             {!loading && (

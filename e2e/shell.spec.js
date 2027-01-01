@@ -29,3 +29,39 @@ test('hovering a navigation item loads its screen ahead', async ({ page, isMobil
   await page.getByRole('navigation').getByRole('link', { name: 'דשבורד' }).hover();
   await request;
 });
+
+test('the area panel lists the pages of the area, folds and remembers it', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'the two-level menu is a desktop navigation');
+  await gotoReady(page, '/settings/preferences');
+  const panel = page.locator('.app-area-nav');
+  await expect(panel.getByRole('link', { name: 'העדפות' })).toHaveAttribute('aria-current', 'page');
+  await expect(
+    page.locator('.app-rail').getByRole('link', { name: 'הגדרות', exact: true }),
+  ).toHaveAttribute('aria-current', 'page');
+  await page.getByRole('button', { name: 'כיווץ התפריט' }).click();
+  await expect(panel).toHaveCount(0);
+  await page.reload();
+  await page.getByRole('button', { name: 'הרחבת התפריט' }).click();
+  await expect(panel).toBeVisible();
+  // The map stands alone.
+  await page.locator('.app-rail').getByRole('link', { name: 'מפה', exact: true }).click();
+  await expect(panel).toHaveCount(0);
+});
+
+test('without the rail, the pages of an area open from the header', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'phones always have the drawer');
+  await page.route('**/api/server', async (route) => {
+    const response = await route.fetch();
+    const server = await response.json();
+    await route.fulfill({
+      json: { ...server, attributes: { ...server.attributes, 'ui.disableTabs': true } },
+    });
+  });
+  await gotoReady(page, '/settings/preferences');
+  await expect(page.locator('.app-rail')).toHaveCount(0);
+  await page.getByRole('button', { name: 'פתיחת התפריט' }).click();
+  await expect(page.getByRole('link', { name: 'העדפות' })).toBeVisible();
+});

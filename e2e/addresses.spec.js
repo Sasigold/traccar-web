@@ -1,4 +1,4 @@
-import { test, expect, gotoReady } from './fixtures';
+import { test, expect, gotoReport } from './fixtures';
 
 // REP-13: all the addresses of a report with one click, three requests at a time.
 const day = () => {
@@ -38,7 +38,7 @@ test('"show all addresses" fills every row', async ({ page }) => {
     const latitude = new URL(route.request().url()).searchParams.get('latitude');
     await route.fulfill({ body: `רחוב ${latitude}` });
   });
-  await gotoReady(page, `/reports/stops?deviceId=3&${day()}`);
+  await gotoReport(page, `/reports/stops?deviceId=3&${day()}`);
   await expect(page.getByRole('link', { name: 'הצג כתובת' }).first()).toBeVisible();
   const links = await page.getByRole('link', { name: 'הצג כתובת' }).count();
 

@@ -77,6 +77,25 @@ const useStyles = makeStyles()((theme) => ({
       color: theme.palette.brand.paper,
     },
   },
+  // A group of figures has no card of its own: the title is a heading on the page and each
+  // figure is the card.
+  tiles: {
+    backgroundColor: 'transparent',
+    borderColor: 'transparent',
+    borderRadius: theme.tokens.radius.md,
+    overflow: 'visible',
+    '& > header': {
+      alignItems: 'center',
+      minHeight: 36,
+      padding: theme.spacing(0, 0, 0.75),
+    },
+    '& > header .widget-titles': {
+      display: 'flex',
+      alignItems: 'baseline',
+      gap: theme.spacing(1),
+      paddingTop: 0,
+    },
+  },
   highlight: {
     boxShadow: `0 0 0 3px ${alpha(theme.palette.secondary.main, 0.55)}`,
   },
@@ -184,6 +203,7 @@ const WidgetFrame = ({
   highlight,
   bare = false,
   flush = false,
+  tiles = false,
   table,
   onTable,
   onFocusView,
@@ -203,6 +223,7 @@ const WidgetFrame = ({
       className={cx(
         classes.root,
         bare && classes.bare,
+        tiles && classes.tiles,
         editing && classes.editing,
         dragging && classes.dragging,
         highlight && classes.highlight,
@@ -298,7 +319,7 @@ const WidgetFrame = ({
           )}
         </div>
       </header>
-      <div ref={ref} className={cx(classes.body, (flush || bare) && classes.bodyFlush)}>
+      <div ref={ref} className={cx(classes.body, (flush || bare || tiles) && classes.bodyFlush)}>
         {size.width > 0 &&
           size.height > 0 &&
           children({ ...size, size: sizeClass(size.width, size.height) })}

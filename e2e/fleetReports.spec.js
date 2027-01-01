@@ -1,4 +1,4 @@
-import { test, expect, axe, formatViolations, gotoReady } from './fixtures';
+import { test, expect, axe, formatViolations, gotoReport } from './fixtures';
 import { fakeFleet, writeMode } from './fakeFleet';
 
 const ids = [1, 2, 3, 4, 5, 6].map((id) => `deviceId=${id}`).join('&');
@@ -10,7 +10,7 @@ for (const [name, path] of [
   ['emissions', 'emissions'],
 ]) {
   test(`the ${name} report lists every chosen vehicle`, async ({ page }) => {
-    await gotoReady(page, `/reports/${path}?${ids}&period=today`);
+    await gotoReport(page, `/reports/${path}?${ids}&period=today`);
     await page.getByRole('button', { name: 'הצג', exact: true }).click();
     const main = page.getByRole('main');
     await expect(main.getByRole('link', { name: 'Delivery Van' })).toHaveAttribute(
@@ -24,7 +24,7 @@ for (const [name, path] of [
 }
 
 test('the usage report prices idle fuel once a price is set', async ({ page }) => {
-  await gotoReady(page, `/reports/usage?deviceId=1&period=today`);
+  await gotoReport(page, `/reports/usage?deviceId=1&period=today`);
   await page.getByLabel(/מחיר דלק/).fill('7.4');
   await page.getByRole('button', { name: 'הצג', exact: true }).click();
   await expect(page.getByRole('main').getByRole('link', { name: 'Delivery Van' })).toBeVisible();
@@ -42,7 +42,7 @@ test('the usage report suggests a smaller fleet', async ({ page }) => {
   await page.route('**/api/reports/stops?*', (route) => route.fulfill({ json: [] }));
   const from = new Date();
   from.setDate(from.getDate() - 14);
-  await gotoReady(
+  await gotoReport(
     page,
     `/reports/usage?deviceId=1&deviceId=2&from=${encodeURIComponent(from.toISOString())}&to=${encodeURIComponent(new Date().toISOString())}`,
   );
@@ -56,7 +56,7 @@ test('the usage report suggests a smaller fleet', async ({ page }) => {
 for (const report of ['usage', 'trips', 'stops', 'summary']) {
   test(`number columns line up on the right: ${report}`, async ({ page, isMobile }) => {
     test.skip(isMobile, 'a phone shows the rows as cards');
-    await gotoReady(page, `/reports/${report}?${ids}&period=today`);
+    await gotoReport(page, `/reports/${report}?${ids}&period=today`);
     await page.getByRole('button', { name: 'הצג', exact: true }).click();
     // Trips and stops have several rows per vehicle; the first is enough.
     const row = page
@@ -88,7 +88,7 @@ test('the emissions report estimates CO2 from kilometers', async ({ page }) => {
   await page.route('**/api/reports/summary?*', (route) =>
     route.fulfill({ json: [{ deviceId: 1, distance: 100000 }] }),
   );
-  await gotoReady(page, `/reports/emissions?deviceId=1&period=today`);
+  await gotoReport(page, `/reports/emissions?deviceId=1&period=today`);
   await page.getByRole('button', { name: 'הצג', exact: true }).click();
   const row = page.getByRole('main').getByRole('row', { name: /Delivery Van/ });
   await expect(row).toContainText('164');
@@ -132,7 +132,7 @@ test('a stop at a point of interest shows its name', async ({ page }) => {
       ],
     }),
   );
-  await gotoReady(page, '/reports/stops?deviceId=1&period=today');
+  await gotoReport(page, '/reports/stops?deviceId=1&period=today');
   await page.getByRole('button', { name: 'הצג', exact: true }).click();
   await expect(page.getByRole('main').getByText('מחסן צפון')).toBeVisible();
 });
@@ -143,7 +143,7 @@ test('the usage report gives engine hours a day and compares within the group', 
   isMobile,
 }) => {
   test.skip(isMobile, 'the columns are checked on the table');
-  await gotoReady(page, `/reports/usage?${ids}&period=today`);
+  await gotoReport(page, `/reports/usage?${ids}&period=today`);
   await page.getByRole('button', { name: 'הצג', exact: true }).click();
   const main = page.getByRole('main');
   await expect(main.getByRole('columnheader', { name: 'שעות מנוע ליום' })).toBeVisible();

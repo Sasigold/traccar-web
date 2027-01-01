@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nextVehicle } from '../MainShortcuts';
+import { nextVehicle } from '../nextVehicle';
 
 const devices = [{ id: 4 }, { id: 2 }, { id: 9 }];
 

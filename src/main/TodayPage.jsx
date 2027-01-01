@@ -13,6 +13,8 @@ import { useShell } from '../common/components/shell/ShellContext';
 import { savePersistedState } from '../common/util/usePersistedState';
 import { unreadCount } from '../common/util/eventSeverity';
 import { todaySummary } from './today';
+import ExpiryAttention from '../fleet/components/ExpiryAttention';
+import { useRestriction } from '../common/util/permissions';
 
 const useStyles = makeStyles()((theme) => ({
   root: {
@@ -25,15 +27,16 @@ const useStyles = makeStyles()((theme) => ({
     gap: theme.spacing(2),
     // On a computer: the figures beside the shortcuts, using the page's width.
     [theme.breakpoints.up('md')]: {
-      maxWidth: 1080,
+      maxWidth: 1280,
       marginInline: 0,
       padding: theme.spacing(3),
       display: 'grid',
       gridTemplateColumns: 'minmax(0, 3fr) minmax(0, 2fr)',
-      gridTemplateRows: 'auto auto auto 1fr',
+      gridTemplateRows: 'auto auto auto auto 1fr',
       gap: theme.spacing(2, 3),
       '& > div:first-of-type': { gridColumn: '1 / -1' },
       '& > ul': { gridColumn: 2, gridRow: '2 / span 2' },
+      '& > section': { gridColumn: '1 / -1' },
     },
   },
   greeting: {
@@ -147,6 +150,8 @@ const TodayPage = () => {
   const firstName = (user?.name || '').trim().split(/\s+/)[0];
   const Chevron = theme.direction === 'rtl' ? ChevronLeftRoundedIcon : ChevronRightRoundedIcon;
 
+  const readonly = useRestriction('readonly');
+
   // A tile opens the map filtered to what it counts.
   const showOnMap = (activity) => {
     savePersistedState('deviceFilter', { ...EMPTY_FILTER, activities: activity ? [activity] : [] });
@@ -228,6 +233,7 @@ const TodayPage = () => {
           </li>
         ))}
       </ul>
+      {!readonly && <ExpiryAttention />}
     </div>
   );
 };

@@ -42,6 +42,9 @@ const useStyles = makeStyles()((theme) => ({
   },
   title: {
     fontWeight: 600,
+    // A title that opens with a Latin word still starts where the page starts; the RTL plugin
+    // turns this to the right.
+    textAlign: 'left',
     letterSpacing: '-0.015em',
     lineHeight: 1.25,
     [theme.breakpoints.down('md')]: {
@@ -63,6 +66,10 @@ const useStyles = makeStyles()((theme) => ({
     alignItems: 'center',
     gap: theme.spacing(1),
     flexShrink: 0,
+    [theme.breakpoints.down('md')]: {
+      flexShrink: 1,
+      minWidth: 0,
+    },
     '@media print': {
       display: 'none',
     },
@@ -141,7 +148,7 @@ const PageHeader = ({ breadcrumbs, title, description, actions, onOpenMenu, back
         )}
       </div>
       {actions && <div className={classes.actions}>{actions}</div>}
-      {!desktop && onOpenMenu && (
+      {onOpenMenu && (
         <Tooltip title={t('shellOpenMenu')}>
           <IconButton edge="end" onClick={onOpenMenu} aria-label={t('shellOpenMenu')}>
             <MenuOpenRoundedIcon />

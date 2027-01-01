@@ -4,16 +4,9 @@ import { useNavigate } from 'react-router-dom';
 import { devicesActions } from '../store';
 import { shortcutAllowed } from '../common/util/keyboard';
 import { useRestriction } from '../common/util/permissions';
+import { nextVehicle } from './nextVehicle';
 
 const CommandDialog = lazy(() => import('../common/components/commands/CommandDialog'));
-
-// The next or previous vehicle in the list's order (wrapping), or the first one.
-export const nextVehicle = (devices, selectedId, step) => {
-  if (!devices.length) return null;
-  const index = devices.findIndex((device) => device.id === selectedId);
-  if (index < 0) return devices[step > 0 ? 0 : devices.length - 1].id;
-  return devices[(index + step + devices.length) % devices.length].id;
-};
 
 // LIV-15: single keys on the map (by physical key, so a Hebrew layout works too): J and K the
 // next and previous vehicle in the list, R today's replay of the selected one, C a command to

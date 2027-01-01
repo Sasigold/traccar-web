@@ -125,6 +125,14 @@ const useStyles = makeStyles()((theme) => ({
     gap: theme.spacing(1.25),
     padding: theme.spacing(0, 3, 1.5),
     backgroundColor: theme.palette.background.default,
+    // With room for both, the boards and the filters share one line.
+    '@media (min-width: 1360px)': {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      alignItems: 'center',
+      columnGap: theme.spacing(2),
+      '& > :first-of-type': { flex: '1 1 0', minWidth: 200, borderBottom: 0 },
+    },
     [theme.breakpoints.down('md')]: {
       position: 'static',
       padding: theme.spacing(1, 1.5, 1.25),
@@ -140,6 +148,7 @@ const useStyles = makeStyles()((theme) => ({
     },
   },
   editBar: {
+    flexBasis: '100%',
     display: 'flex',
     alignItems: 'center',
     gap: theme.spacing(1),
@@ -821,11 +830,7 @@ const DashboardPage = () => {
   }
 
   return (
-    <PageLayout
-      title={t('dashboardTitle')}
-      description={dashboardName(dashboard, t)}
-      actions={actions}
-    >
+    <PageLayout title={t('dashboardTitle')} actions={actions}>
       <FleetSetupCard className={classes.setup} quiet />
       {content}
       <NameDialog

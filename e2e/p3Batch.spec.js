@@ -1,5 +1,5 @@
 import { Buffer } from 'node:buffer';
-import { test, expect, gotoReady } from './fixtures';
+import { test, expect, gotoReady, gotoReport } from './fixtures';
 import { fakeFleet, writeMode } from './fakeFleet';
 
 const admin = (permissions) => ({
@@ -338,7 +338,7 @@ test('the usage report says which vehicles could be electric', async ({ page }) 
   }));
   await page.route('**/api/reports/trips?*', (route) => route.fulfill({ json: days }));
   await page.route('**/api/reports/stops?*', (route) => route.fulfill({ json: [] }));
-  await gotoReady(page, '/reports/usage?deviceId=1&period=last7');
+  await gotoReport(page, '/reports/usage?deviceId=1&period=last7');
   await page.getByRole('button', { name: 'הצג', exact: true }).click();
   const row = page.getByRole('main').getByRole('row', { name: /Delivery Van/ });
   await expect(row).toContainText(/לא \(היום הארוך: 320/);

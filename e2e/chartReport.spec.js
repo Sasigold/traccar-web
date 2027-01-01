@@ -1,4 +1,4 @@
-import { test, expect, gotoReady } from './fixtures';
+import { test, expect, gotoReport } from './fixtures';
 
 // REP-15: one chart per value with its unit and a round axis from zero, and an export.
 const day = () => {
@@ -9,7 +9,7 @@ const day = () => {
 };
 
 test('a value per chart, a round axis from zero, and an export', async ({ page }) => {
-  await gotoReady(page, `/reports/chart?deviceId=1&${day()}`);
+  await gotoReport(page, `/reports/chart?deviceId=1&${day()}`);
   const speed = page.getByRole('region', { name: 'מהירות' });
   await expect(speed).toBeVisible();
   await expect(speed).toContainText(/\(קמ"ש\)|\(ק"מ\/שעה\)/);

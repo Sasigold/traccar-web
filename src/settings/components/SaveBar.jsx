@@ -32,8 +32,14 @@ const useStyles = makeStyles()((theme) => ({
     alignItems: 'center',
     gap: theme.spacing(1),
   },
+  // On a phone the buttons share the row, one line each.
   button: {
     minWidth: 120,
+    [theme.breakpoints.down('sm')]: {
+      flex: '1 1 0',
+      minWidth: 0,
+      whiteSpace: 'nowrap',
+    },
   },
   hint: {
     color: theme.palette.text.secondary,
@@ -80,6 +86,7 @@ const SaveBar = ({
         <Button
           variant="outlined"
           color="inherit"
+          className={classes.button}
           onClick={onSaveAndContinue}
           disabled={disabled || saving}
         >

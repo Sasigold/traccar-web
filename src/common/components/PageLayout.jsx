@@ -5,6 +5,7 @@ import { makeStyles } from 'tss-react/mui';
 import { useSearchParams } from 'react-router-dom';
 import PageHeader from './shell/PageHeader';
 import { useTranslation } from './LocalizationProvider';
+import useFeatures from '../util/useFeatures';
 
 const useStyles = makeStyles()((theme) => ({
   root: {
@@ -17,19 +18,6 @@ const useStyles = makeStyles()((theme) => ({
     '@media print': {
       height: 'auto',
       display: 'block',
-    },
-  },
-  sectionNav: {
-    width: theme.dimensions.sectionNavWidth,
-    flexShrink: 0,
-    display: 'flex',
-    flexDirection: 'column',
-    backgroundColor: theme.palette.background.paper,
-    borderInlineEnd: `1px solid ${theme.palette.surface.border}`,
-    overflowY: 'auto',
-    paddingBlock: theme.spacing(1),
-    '@media print': {
-      display: 'none',
     },
   },
   main: {
@@ -89,9 +77,9 @@ const useStyles = makeStyles()((theme) => ({
   },
 }));
 
-// Standard non-map page: an optional section navigation column, a page
-// header and a scrolling content area. On phones the section navigation
-// opens as a drawer from the header (or with ?menu=true).
+// Standard non-map page: a page header and a scrolling content area. On the desktop the area's
+// pages are in the rail; on phones, and where the rail is turned off (ui.disableTabs), the area's
+// menu opens as a drawer from the header (or with ?menu=true).
 const PageLayout = ({ menu, breadcrumbs, title, description, actions, backTo, children }) => {
   const t = useTranslation();
   const { classes } = useStyles();
@@ -99,13 +87,15 @@ const PageLayout = ({ menu, breadcrumbs, title, description, actions, backTo, ch
 
   const desktop = useMediaQuery(theme.breakpoints.up('md'));
 
+  const { disableTabs } = useFeatures();
+  const menuInDrawer = Boolean(menu) && (!desktop || disableTabs);
+
   const [searchParams] = useSearchParams();
-  const [openDrawer, setOpenDrawer] = useState(() => !desktop && searchParams.has('menu'));
+  const [openDrawer, setOpenDrawer] = useState(() => menuInDrawer && searchParams.has('menu'));
 
   return (
     <div className={classes.root}>
-      {desktop && menu && <aside className={`${classes.sectionNav} app-section-nav`}>{menu}</aside>}
-      {!desktop && menu && (
+      {menuInDrawer && (
         <Drawer
           anchor="left"
           open={openDrawer}
@@ -122,7 +112,7 @@ const PageLayout = ({ menu, breadcrumbs, title, description, actions, backTo, ch
           description={description}
           actions={actions}
           backTo={backTo}
-          onOpenMenu={!desktop && menu ? () => setOpenDrawer(true) : undefined}
+          onOpenMenu={menuInDrawer ? () => setOpenDrawer(true) : undefined}
         />
         <div className={classes.content}>{children}</div>
       </div>

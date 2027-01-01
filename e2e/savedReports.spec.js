@@ -1,4 +1,4 @@
-import { test, expect, gotoReady } from './fixtures';
+import { test, expect, gotoReady, gotoReport } from './fixtures';
 
 // REP-09: a report view saved under a name opens from the reports page on the current dates of
 // its period; the summary compares with the period before.
@@ -10,7 +10,7 @@ const day = () => {
 };
 
 test('a saved view opens from the reports page', async ({ page }) => {
-  await gotoReady(page, `/reports/trips?deviceId=1&period=today&${day()}`);
+  await gotoReport(page, `/reports/trips?deviceId=1&period=today&${day()}`);
   await page.getByRole('button', { name: 'שמירת תצוגה' }).click();
   const dialog = page.getByRole('dialog', { name: 'שמירת תצוגה' });
   await dialog.getByLabel('שם התצוגה').fill('ואן · היום');
@@ -44,7 +44,7 @@ test('the summary shows the change from the previous period', async ({ page }) =
       ],
     });
   });
-  await gotoReady(page, `/reports/summary?deviceId=1&${day()}`);
+  await gotoReport(page, `/reports/summary?deviceId=1&${day()}`);
   await page.getByLabel('השוואה לתקופה הקודמת').check();
   await page.getByRole('button', { name: 'הצג' }).first().click();
   await expect(page.getByLabel('שינוי מהתקופה הקודמת: ▲ 20%')).toBeVisible();
@@ -58,7 +58,7 @@ test('a saved view opens with its columns and options', async ({ page }) => {
       sessionStorage.setItem('seeded', '1');
     }
   });
-  await gotoReady(page, `/reports/summary?deviceId=1&period=today&daily=true&${day()}`);
+  await gotoReport(page, `/reports/summary?deviceId=1&period=today&daily=true&${day()}`);
   await page.getByRole('button', { name: 'שמירת תצוגה' }).click();
   const dialog = page.getByRole('dialog', { name: 'שמירת תצוגה' });
   await dialog.getByLabel('שם התצוגה').fill('מהירות יומית');

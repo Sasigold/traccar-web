@@ -72,7 +72,7 @@ const useStyles = makeStyles()((theme) => ({
   },
   toggles: {
     display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))',
+    gridTemplateColumns: 'minmax(0, 1fr)',
     gap: theme.spacing(1),
   },
   toggle: {

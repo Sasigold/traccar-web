@@ -74,7 +74,7 @@ const cleanQuery = (query) => {
   if (query.c === true) {
     result.c = true;
   }
-  if (query.w === 'months6' || query.w === 'months12') {
+  if (['days7', 'months6', 'months12'].includes(query.w)) {
     result.w = query.w;
   }
   return Object.keys(result).length ? result : undefined;

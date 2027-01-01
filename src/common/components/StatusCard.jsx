@@ -34,6 +34,10 @@ import HexagonRoundedIcon from '@mui/icons-material/HexagonRounded';
 import OpenInNewRoundedIcon from '@mui/icons-material/OpenInNewRounded';
 import ShareRoundedIcon from '@mui/icons-material/ShareRounded';
 import SpeedRoundedIcon from '@mui/icons-material/SpeedRounded';
+import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
+import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
+import KeyboardArrowUpRoundedIcon from '@mui/icons-material/KeyboardArrowUpRounded';
+import KeyboardArrowDownRoundedIcon from '@mui/icons-material/KeyboardArrowDownRounded';
 import PersonRoundedIcon from '@mui/icons-material/PersonRounded';
 import PhoneRoundedIcon from '@mui/icons-material/PhoneRounded';
 import ChatRoundedIcon from '@mui/icons-material/ChatRounded';
@@ -47,12 +51,13 @@ import TelemetryStrip from './telemetry/TelemetryStrip';
 import { setStatusCardElement, statusCardMoved } from './statusCardArea';
 import { useTranslation } from './LocalizationProvider';
 import PositionValue from './PositionValue';
+import DayActivity from '../../fleet/components/DayActivity';
 import FaultCodes from '../../fleet/components/FaultCodes';
 import { faultCodes } from '../fleet/fleetFields';
 import { useDeviceReadonly, useRestriction } from '../util/permissions';
 import usePositionAttributes from '../attributes/usePositionAttributes';
 import { useAttributePreference } from '../util/preferences';
-import { formatSpeed } from '../util/formatter';
+import { formatSpeed, formatTime } from '../util/formatter';
 import useActivityText, { toneColor } from './useActivityText';
 import { whatsappLink } from '../fleet/dispatch';
 import CommandDialog from './commands/CommandDialog';
@@ -262,6 +267,102 @@ const useStyles = makeStyles()((theme, { desktopPadding }) => ({
       to: { opacity: 0 },
     },
   },
+  // On a desktop map the vehicle takes the list's place beside the map, and nothing covers the map.
+  dock: {
+    position: 'absolute',
+    insetInlineStart: 0,
+    insetBlock: 0,
+    width: theme.dimensions.devicePanelWidth,
+    zIndex: theme.layers.statusCard,
+    display: 'flex',
+    flexDirection: 'column',
+    backgroundColor: theme.palette.background.paper,
+    borderInlineEnd: `1px solid ${theme.palette.surface.border}`,
+    borderRadius: 0,
+    animation: 'vf-card-fade 160ms linear',
+    '@keyframes vf-card-fade': {
+      from: { opacity: 0 },
+      to: { opacity: 1 },
+    },
+  },
+  dockExit: {
+    animation: 'vf-dock-out 160ms linear forwards',
+    '@keyframes vf-dock-out': {
+      from: { opacity: 1 },
+      to: { opacity: 0 },
+    },
+  },
+  dockBar: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: theme.spacing(0.25),
+    flexShrink: 0,
+    height: 52,
+    paddingInline: theme.spacing(1),
+    borderBottom: `1px solid ${theme.palette.surface.border}`,
+  },
+  dockScroll: {
+    flex: 1,
+    minHeight: 0,
+    overflowY: 'auto',
+    scrollbarWidth: 'thin',
+  },
+  dockPhoto: {
+    height: 160,
+  },
+  dockHead: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: theme.spacing(1.5),
+    padding: theme.spacing(2, 2, 1.5),
+  },
+  dockTitle: {
+    fontSize: '1.1875rem',
+    fontWeight: 600,
+    lineHeight: 1.3,
+    letterSpacing: '-0.01em',
+  },
+  dockWhere: {
+    padding: theme.spacing(0, 2, 1.5),
+    '& p + p': {
+      marginTop: 2,
+    },
+  },
+  dockDriver: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: theme.spacing(1),
+    marginInline: theme.spacing(2),
+    paddingBlock: theme.spacing(1),
+    borderTop: `1px solid ${theme.palette.surface.border}`,
+    fontSize: '0.875rem',
+    fontWeight: 500,
+    '& > span': {
+      flex: 1,
+      minWidth: 0,
+    },
+  },
+  dockSection: {
+    margin: theme.spacing(0, 2),
+    paddingBlock: theme.spacing(2),
+    borderTop: `1px solid ${theme.palette.surface.border}`,
+  },
+  dockLive: {
+    margin: theme.spacing(0, 2, 1),
+    paddingTop: theme.spacing(2),
+    borderTop: `1px solid ${theme.palette.surface.border}`,
+    fontWeight: 600,
+  },
+  dockContent: {
+    maxHeight: 'none',
+    overflow: 'visible',
+    paddingBottom: theme.spacing(2),
+  },
+  dockFoot: {
+    flexShrink: 0,
+    paddingTop: theme.spacing(1.5),
+    borderTop: `1px solid ${theme.palette.surface.border}`,
+  },
   sheetRoot: {
     [theme.breakpoints.down('md')]: {
       left: 0,
@@ -284,6 +385,9 @@ const StatusCard = ({
   onClose,
   disableActions,
   desktopPadding = '0px',
+  // The live map docks the card in the place of the list; the other maps float it.
+  docked = false,
+  onStep,
 }) => {
   const { classes, cx, theme } = useStyles({ desktopPadding });
   const phone = useMediaQuery(theme.breakpoints.down('md'));
@@ -342,8 +446,26 @@ const StatusCard = ({
       })}`,
     );
 
+  const dock = docked && !phone;
   const moving = activity === 'moving';
   const plateNumber = device?.attributes?.plateNumber;
+
+  const statusLine = (
+    <Typography
+      component="span"
+      color={deviceImage && !dock ? 'inherit' : 'textSecondary'}
+      className={classes.status}
+    >
+      <span className={classes.dot} style={{ backgroundColor: toneColor(theme, tone) }} />
+      {activityLabel}
+      {moving && position && (
+        <span className={classes.speedChip}>
+          {' · '}
+          {formatSpeed(position.speed, speedUnit, t)}
+        </span>
+      )}
+    </Typography>
+  );
 
   const header = device && (
     <div className={cx(classes.header, deviceImage && classes.headerMedia)}>
@@ -358,20 +480,7 @@ const StatusCard = ({
               {plateNumber}
             </span>
           )}
-          <Typography
-            component="span"
-            color={deviceImage ? 'inherit' : 'textSecondary'}
-            className={classes.status}
-          >
-            <span className={classes.dot} style={{ backgroundColor: toneColor(theme, tone) }} />
-            {activityLabel}
-            {moving && position && (
-              <span className={classes.speedChip}>
-                {' · '}
-                {formatSpeed(position.speed, speedUnit, t)}
-              </span>
-            )}
-          </Typography>
+          {statusLine}
         </div>
       </div>
       <IconButton aria-label={t('a11yClose')} color="inherit" onClick={close}>
@@ -416,12 +525,14 @@ const StatusCard = ({
     <>
       {position && <TelemetryStrip position={position} device={device} />}
       {position && (
-        <div className={classes.content}>
+        <div className={cx(classes.content, dock && classes.dockContent)}>
           {positionItems
             .split(',')
             .filter(
               (key) =>
                 key !== 'dtcs' &&
+                // The docked card says these at its top.
+                !(dock && ['fixTime', 'address', 'speed'].includes(key)) &&
                 (position.hasOwnProperty(key) || position.attributes.hasOwnProperty(key)),
             )
             .map((key) => (
@@ -454,7 +565,7 @@ const StatusCard = ({
           </Link>
         </div>
       )}
-      {driverName && (
+      {driverName && !dock && (
         <div className={classes.driverLine}>
           <PersonRoundedIcon fontSize="inherit" />
           {t('cardDriverName').replace('{0}', driverName)}
@@ -463,79 +574,183 @@ const StatusCard = ({
     </>
   );
 
+  const quickActions = (
+    <div className={classes.actions}>
+      {moving ? (
+        <ButtonBase
+          className={classes.action}
+          onClick={() => navigate(`/replay?deviceId=${deviceId}`)}
+          disabled={disableActions || !position}
+        >
+          <RouteRoundedIcon fontSize="small" />
+          {t('cardReplay')}
+        </ButtonBase>
+      ) : (
+        <ButtonBase
+          className={classes.action}
+          onClick={() => navigate(`/telemetry/${deviceId}`)}
+          disabled={disableActions || !position}
+        >
+          <SpeedRoundedIcon fontSize="small" />
+          {t('cardDials')}
+        </ButtonBase>
+      )}
+      <ButtonBase
+        className={classes.action}
+        onClick={() => setCommandOpen(true)}
+        disabled={disableActions}
+        aria-haspopup="dialog"
+      >
+        <SendRoundedIcon fontSize="small" />
+        {t('cardCommand')}
+      </ButtonBase>
+      <Tooltip
+        title={!driverName ? t('cardNoDriver') : !driverPhone ? t('cardNoDriverPhone') : ''}
+        describeChild
+      >
+        <span style={{ display: 'grid' }}>
+          <ButtonBase
+            className={classes.action}
+            onClick={(e) => setDriverAnchor(e.currentTarget)}
+            disabled={!driverPhone}
+            aria-haspopup="menu"
+          >
+            <PhoneRoundedIcon fontSize="small" />
+            {t('cardDriver')}
+          </ButtonBase>
+        </span>
+      </Tooltip>
+      <ButtonBase
+        className={classes.action}
+        onClick={(e) => setAnchorEl(e.currentTarget)}
+        aria-haspopup="menu"
+        aria-label={t('sharedExtra')}
+      >
+        <MoreHorizRoundedIcon fontSize="small" />
+        {t('cardMore')}
+      </ButtonBase>
+    </div>
+  );
+
+  const mainAction = (
+    <Button
+      variant="contained"
+      className={classes.primaryAction}
+      startIcon={moving ? <SpeedRoundedIcon /> : <RouteRoundedIcon />}
+      onClick={() => navigate(moving ? `/telemetry/${deviceId}` : `/replay?deviceId=${deviceId}`)}
+      disabled={disableActions || !position}
+    >
+      {moving ? t('cardLiveDials') : t('cardReplayToday')}
+    </Button>
+  );
+
   const actionsBlock = (
     <>
-      <div className={classes.actions}>
-        {moving ? (
-          <ButtonBase
-            className={classes.action}
-            onClick={() => navigate(`/replay?deviceId=${deviceId}`)}
-            disabled={disableActions || !position}
-          >
-            <RouteRoundedIcon fontSize="small" />
-            {t('cardReplay')}
-          </ButtonBase>
-        ) : (
-          <ButtonBase
-            className={classes.action}
-            onClick={() => navigate(`/telemetry/${deviceId}`)}
-            disabled={disableActions || !position}
-          >
-            <SpeedRoundedIcon fontSize="small" />
-            {t('cardDials')}
-          </ButtonBase>
-        )}
-        <ButtonBase
-          className={classes.action}
-          onClick={() => setCommandOpen(true)}
-          disabled={disableActions}
-          aria-haspopup="dialog"
-        >
-          <SendRoundedIcon fontSize="small" />
-          {t('cardCommand')}
-        </ButtonBase>
-        <Tooltip
-          title={!driverName ? t('cardNoDriver') : !driverPhone ? t('cardNoDriverPhone') : ''}
-          describeChild
-        >
-          <span style={{ display: 'grid' }}>
-            <ButtonBase
-              className={classes.action}
-              onClick={(e) => setDriverAnchor(e.currentTarget)}
-              disabled={!driverPhone}
-              aria-haspopup="menu"
-            >
-              <PhoneRoundedIcon fontSize="small" />
-              {t('cardDriver')}
-            </ButtonBase>
-          </span>
-        </Tooltip>
-        <ButtonBase
-          className={classes.action}
-          onClick={(e) => setAnchorEl(e.currentTarget)}
-          aria-haspopup="menu"
-          aria-label={t('sharedExtra')}
-        >
-          <MoreHorizRoundedIcon fontSize="small" />
-          {t('cardMore')}
-        </ButtonBase>
-      </div>
-      <Button
-        variant="contained"
-        className={classes.primaryAction}
-        startIcon={moving ? <SpeedRoundedIcon /> : <RouteRoundedIcon />}
-        onClick={() => navigate(moving ? `/telemetry/${deviceId}` : `/replay?deviceId=${deviceId}`)}
-        disabled={disableActions || !position}
-      >
-        {moving ? t('cardLiveDials') : t('cardReplayToday')}
-      </Button>
+      {quickActions}
+      {mainAction}
     </>
+  );
+
+  const BackIcon = theme.direction === 'rtl' ? ArrowForwardRoundedIcon : ArrowBackRoundedIcon;
+
+  const dockedCard = dock && device && (
+    <section className={cx(classes.dock, closing && classes.dockExit)} aria-label={device.name}>
+      <div className={classes.dockBar}>
+        <Button size="small" startIcon={<BackIcon />} onClick={close}>
+          {t('cardAllVehicles')}
+        </Button>
+        <span style={{ flex: 1 }} />
+        {onStep && (
+          <>
+            <Tooltip title={t('cardPreviousVehicle')}>
+              <IconButton size="small" onClick={() => onStep(-1)}>
+                <KeyboardArrowUpRoundedIcon fontSize="small" />
+              </IconButton>
+            </Tooltip>
+            <Tooltip title={t('cardNextVehicle')}>
+              <IconButton size="small" onClick={() => onStep(1)}>
+                <KeyboardArrowDownRoundedIcon fontSize="small" />
+              </IconButton>
+            </Tooltip>
+          </>
+        )}
+        <Tooltip title={t(favorite ? 'deviceUnpin' : 'devicePin')}>
+          <IconButton
+            size="small"
+            aria-pressed={favorite}
+            onClick={() => setFavorites(toggleFavorite(favorites, deviceId))}
+          >
+            {favorite ? (
+              <StarRoundedIcon fontSize="small" />
+            ) : (
+              <StarOutlineRoundedIcon fontSize="small" />
+            )}
+          </IconButton>
+        </Tooltip>
+      </div>
+      <div className={classes.dockScroll} key={deviceId}>
+        {deviceImage && (
+          <CardMedia
+            className={classes.dockPhoto}
+            image={`api/media/${device.uniqueId}/${deviceImage}`}
+          />
+        )}
+        <div className={classes.dockHead}>
+          <DeviceTile category={device.category} status={device.status} size={48} />
+          <div className={classes.titles}>
+            <Typography component="h2" className={classes.dockTitle}>
+              {device.name}
+            </Typography>
+            <div className={classes.subline}>
+              {plateNumber && (
+                <span className={classes.plate} dir="ltr">
+                  {plateNumber}
+                </span>
+              )}
+              {statusLine}
+            </div>
+          </div>
+        </div>
+        {position && (
+          <div className={classes.dockWhere}>
+            <Typography variant="body2">
+              <PositionValue position={position} property="address" />
+            </Typography>
+            <Typography variant="caption" component="p" color="textSecondary">
+              {t('cardUpdatedAt').replace('{0}', formatTime(position.fixTime, 'seconds'))}
+            </Typography>
+          </div>
+        )}
+        {quickActions}
+        {notices}
+        {driverName && (
+          <div className={classes.dockDriver}>
+            <PersonRoundedIcon fontSize="small" color="action" />
+            <span>{t('cardDriverName').replace('{0}', driverName)}</span>
+          </div>
+        )}
+        {position && !user.temporary && (
+          <div className={classes.dockSection}>
+            <DayActivity deviceId={deviceId} motion={moving} />
+          </div>
+        )}
+        {position && (
+          <Typography variant="subtitle2" component="h3" className={classes.dockLive}>
+            {t('cardLiveData')}
+          </Typography>
+        )}
+        {details}
+      </div>
+      <div className={classes.dockFoot}>{mainAction}</div>
+    </section>
   );
 
   return (
     <>
+      {dockedCard}
       <div className={cx(classes.root, phone && classes.sheetRoot)}>
         {device &&
+          !dock &&
           (phone ? (
             // LIV-09: on a phone the card is a sheet at the bottom: a peek with the name, the
             // status and the actions, then half and full height for the details.

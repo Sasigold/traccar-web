@@ -40,29 +40,20 @@ import {
   rulesOn,
 } from '../common/fleet/fuelChecks';
 import { money } from './fleetData';
+import KpiTile from '../common/components/KpiTile';
 import FleetNotice from './components/FleetNotice';
 import { capitalize } from '../common/util/stringUtils';
 
 const useStyles = makeStyles()((theme) => ({
   tiles: {
-    display: 'flex',
-    flexWrap: 'wrap',
+    display: 'grid',
+    gridTemplateColumns: 'repeat(2, minmax(0, 300px))',
     gap: theme.spacing(1.5),
-    marginBottom: theme.spacing(2),
+    margin: theme.spacing(0, 3, 2),
     [theme.breakpoints.down('md')]: {
-      padding: theme.spacing(2, 2, 0),
+      gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+      margin: theme.spacing(2, 2, 0),
     },
-  },
-  tile: {
-    minWidth: 160,
-    padding: theme.spacing(1.5, 2),
-    borderRadius: theme.tokens.radius.md,
-    backgroundColor: theme.palette.surface.sunken,
-  },
-  value: {
-    fontSize: '1.5rem',
-    fontWeight: 700,
-    fontVariantNumeric: 'tabular-nums',
   },
   rules: {
     display: 'flex',
@@ -246,27 +237,23 @@ const FuelChecksPage = () => {
       <FleetNotice permission="costs.read" />
       {data && (
         <div className={classes.tiles}>
-          <div className={classes.tile} role="status">
-            <Typography variant="caption" color="textSecondary">
-              {t('fuelChecksFindings')}
-            </Typography>
-            <div className={classes.value}>{findings.length}</div>
+          <div role="status">
+            <KpiTile label={t('fuelChecksFindings')} value={findings.length} />
           </div>
-          <div className={classes.tile}>
-            <Typography variant="caption" color="textSecondary">
-              {t('fuelIdleCost')}
-            </Typography>
-            <div className={classes.value}>
-              {idle?.total != null
+          <KpiTile
+            label={t('fuelIdleCost')}
+            value={
+              idle?.total != null
                 ? money(idle.total)
-                : `${idle?.hours ?? 0} ${t('sharedHourAbbreviation')}`}
-            </div>
-            <Typography variant="caption" color="textSecondary">
-              {idle?.total != null
+                : `${idle?.hours ?? 0} ${t('sharedHourAbbreviation')}`
+            }
+            wrapHint
+            hint={
+              idle?.total != null
                 ? t('fuelIdleHelp').replace('{0}', idle.hours)
-                : t('fuelIdleNoPrice')}
-            </Typography>
-          </div>
+                : t('fuelIdleNoPrice')
+            }
+          />
         </div>
       )}
       <DataTable
